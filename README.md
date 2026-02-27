@@ -6,3 +6,7 @@ Il à été conçu par :
 
 - Thinezsh SELVARADJOU
 - Guillaume GROSJEAN
+
+## requis
+
+`pip install -r requirements.txt`
