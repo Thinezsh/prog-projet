@@ -1,7 +1,9 @@
+from random import Random
 import pygame
 
 from src.card import Card
 from src.card_area import CardArea
+from src.deck import Deck
 from src.drawable import Drawable
 
 # pygame setup
@@ -13,14 +15,17 @@ running = True
 font = pygame.font.Font(None, 64)
 scene:list[Drawable] = []
 
-card_area:CardArea = CardArea((1000, 64*3))
-card_area.x = (1280-1000)/2
-card_area.y = (720-64*3)
-for i in range(10):
-    test_card:Card = Card(i+1,0)
-    test_card.font = font
-    card_area.children.append(test_card)
+card_area:CardArea = CardArea((1000, 64*3.5))
+card_area.x = 50
+card_area.y = (720-64*3.5)
 scene.append(card_area)
+
+deck:Deck = Deck(font)
+deck.player_hand = card_area
+deck.x = screen.get_width()*0.95 - Card.width
+deck.y = screen.get_height()*0.95 - Card.height
+scene.append(deck)
+deck.shuffle(Random())
 
 while running:
     # poll for events

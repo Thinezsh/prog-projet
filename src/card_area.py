@@ -4,16 +4,19 @@ from src.drawable import Drawable, pygame
 
 
 class CardArea(Drawable):
+    card_limit:int = 10
     #
     size:tuple[float, float] = (0,0)
     # Number of cards to reach the whole width.
     def __init__(self, size:tuple[float, float]) -> None:
+        super().__init__()
         self.size = size
 
     def process(self):
         i = 0
         card_count = len(self.children)
-        effective_width = min(self.size[0], self.children[0].width*0.8*card_count)
+        effective_width = min(self.size[0], Card.width*0.8*card_count)
+        offset = (self.size[0] - effective_width)/2.0
         for card in self.children: # Held detection
             if type(card) is Card and card.held:
                 # we found the held card
@@ -29,7 +32,7 @@ class CardArea(Drawable):
 
         for card in self.children:
             if type(card) is Card and not card.held:
-                card.x = i/card_count * effective_width - card.width*0.1 + self.x
+                card.x = i/card_count * effective_width - card.width*0.1 + self.x + offset
                 card.y = self.y
             i += 1
             card.process()
@@ -38,6 +41,16 @@ class CardArea(Drawable):
         pygame.draw.rect(screen, (0,0,0,50), pygame.Rect(self.x, self.y, self.size[0], self.size[1]))
         for card in self.children:
             card.draw(screen)
+
+
+    def add_card(self, card:Card) -> bool:
+        if len(self.children) >= self.card_limit:
+            return False
+        self.children.append(card)
+        return True
+
+    def pop_card(self) -> Card:
+        return self.children.pop()
 
     def process_event(self, event) -> bool | None:
         value = False

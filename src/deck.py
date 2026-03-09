@@ -1,0 +1,47 @@
+
+
+from pygame.font import Font
+from src.card import Card
+from src.card_area import CardArea
+from random import Random
+import pygame
+
+
+class Deck(CardArea):
+    player_hand:CardArea
+    font:Font
+
+    def __init__(self, font) -> None:
+        super().__init__((Card.width, Card.height))
+        self.font = font
+        for i in range(40):
+            new_card = Card(i%10, i//10)
+            new_card.font = font
+            self.children.append(new_card)
+
+    def draw(self, screen: pygame.Surface):
+        top_card_offset = min(len(self.children), 32)
+        if len(self.children) > 0:
+            pygame.draw.rect(screen, (0, 255, 8*16+8),
+                pygame.Rect(self.x, self.y - top_card_offset, Card.width, Card.height)
+            )
+            pygame.draw.rect(screen, (255, 255, 255),
+                pygame.Rect(self.x, self.y+Card.height - top_card_offset, Card.width, min(len(self.children), 32))
+            )
+
+    def shuffle(self, random: Random):
+        random.shuffle(self.children)
+
+    def add_card(self, card: Card) -> bool:
+        self.children.append(card)
+        return True
+
+    def process_event(self, event) -> bool | None:
+        if len(self.children) == 0:
+            return
+        if event.type == pygame.MOUSEBUTTONDOWN and self.is_pos_in_rect(event.pos, pygame.Rect(
+            self.x, self.y, Card.width, Card.height
+        )):
+            card = self.pop_card()
+            if not self.player_hand.add_card(card):
+                self.add_card(card)

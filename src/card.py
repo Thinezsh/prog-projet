@@ -13,6 +13,7 @@ class Card(Drawable):
     held:bool = False
 
     def __init__(self, weapon_type, suit) -> None:
+        super().__init__()
         self.weapon_type = weapon_type
         self.suit = suit
 
@@ -30,8 +31,9 @@ class Card(Drawable):
 
     ## Returns whether or not the position is over the card
     def is_in_region(self, pos):
-        return pos[0] > self.x and pos[0] < self.x + self.width \
-           and pos[1] > self.y and pos[1] < self.y + self.height
+        return self.is_pos_in_rect(pos, pygame.Rect(
+            self.x, self.y, self.width,self.height
+        ))
 
     def process(self):
         if self.held:
