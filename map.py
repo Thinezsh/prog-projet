@@ -6,8 +6,7 @@ pg.font.init()
 pg.base.init()
 ###############################################################################
 class screen():
-    width = 640
-    height = 480
+    size = (640, 480)
     flags = pg.RESIZABLE
     surface = pg.display.get_surface()
 
@@ -24,15 +23,20 @@ class screen():
         potential = np.array(pg.display.list_modes())
         potential = potential[np.argsort(potential[:, 1])]
         best = potential[potential[:, 1].searchsorted(available[1])]
-        screen.width, screen.height = best[0]
+        screen.size = best[0]
 
     @staticmethod
     def update_display() -> None:
-        canvas.cxt = pg.display.set_mode((screen.width, screen.height), screen.flags)
+        canvas.cxt = pg.display.set_mode(screen.size, screen.flags)
     
     @staticmethod
     def resize_handler(e:pg.event) -> None:
-        screen.width, screen.height = e.w, e.h
+        screen.size = e.w, e.h
+        canvas.resize()
+
+class logic():
+    clock = pg.time.Clock()
+    running = True
 
 class world():
     class grid():
@@ -108,37 +112,78 @@ class world():
         world.img.rect = world.img.data.get_rect()
         return world.img.data
 
-class logic():
-    clock = pg.time.Clock()
-    running = True
-
 class canvas():
     consoleFont = pg.font.SysFont('Arial', 20)
     cxt = None
+    children = []
     
     @staticmethod
-    def draw_text(text:str, position:tuple=(0,0), mainColor:pg.Color="red", bgColor:pg.Color="black") -> pg.Surface:
-        canvas.cxt.blit(canvas.consoleFont.render(text, False, mainColor, bgColor), position)
+    #def draw_text(text:str, position:tuple=(0,0), mainColor:pg.Color="red", bgColor:pg.Color="black") -> pg.Surface:
+    #    canvas.cxt.blit(, position)
     @staticmethod
     def clear() -> None:
         canvas.cxt.fill("grey")
-    def draw_map():
-        canvas.cxt.blit(world.img.noiseMaps[0].data, (100, 50))
+    def draw():
+        for el in canvas.children:
+            #el.update()
+            el.draw()
+    def resize():
+        for el in canvas.children:
+            el.resize()
+
+class DrawNode:
+    def __init__(self, surface, position, parent=None):
+        self.parent = parent
+        self.children = []
+        self.surface = surface
+        self.rect = self.surface.get_rect()
+        if self.parent:
+            self.rect.topleft = self.parent.rect.topleft
+        self.position = position
+        self.rect.x += self.position[0]
+        self.rect.y += self.position[1]
+    def draw(self) -> None:
+        return
+    def resize(self) -> None:
+        return
+
+class NoiseNode(DrawNode):
+    def __init__(self, surface, position, parent):
+        super().__init__(surface, position, parent)
+    def draw(self) -> None:
+        canvas.cxt.blit(self.surface, self.rect)
+    def resize(self) -> None:
+        self.position = ((canvas.cxt.get_width()-self.rect.width)/2, (canvas.cxt.get_height()-self.rect.height)/2)
+        self.rect.x, self.rect.y = self.position
+
+class TextNode(DrawNode):
+    def __init__(self, text, mainColor, bgColor, position, parent):
+        super().__init__(canvas.consoleFont.render(text, False, mainColor, bgColor), position, parent)
+        self.mainColor = mainColor
+        self.bgColor = bgColor
+    def draw(self) -> None:
+        self.surface = canvas.consoleFont.render(str(int(logic.clock.get_fps()*10)/10), False, self.mainColor, self.bgColor)
+        canvas.cxt.blit(self.surface, self.rect)
+    def resize(self) -> None:
+        return
 
 screen.set_caption("SLIDESWIPE")
 screen.update_display()
+world.setup()
 world.img.generate_noise_texture(4, 64)
+canvas.children.append(NoiseNode(world.img.noiseMaps[0].data, (100, 50), None))
+canvas.children.append(TextNode("TEST", "red", "black", (0,0), None))
 
 while logic.running:
     for event in pg.event.get():
         if event.type == pg.QUIT:
             logic.running = False
         if event.type == pg.VIDEORESIZE:
-            print("HEY")
+            screen.resize_handler(event)
     
     canvas.clear()
-    canvas.draw_text(str(int(logic.clock.get_fps()*10)/10), (0, 0), "red", "black")
-    canvas.draw_map()
+    #canvas.draw_text(str(int(logic.clock.get_fps()*10)/10), (0, 0), "red", "black")
+    canvas.draw()
 
     pg.display.flip()
     logic.clock.tick(10)
