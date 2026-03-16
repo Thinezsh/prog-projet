@@ -1,4 +1,7 @@
 
+from colorsys import hsv_to_rgb
+from typing import Callable
+from pygame import Color
 from src.card import Card
 from src.drawable import Drawable, pygame
 
@@ -7,10 +10,13 @@ class CardArea(Drawable):
     card_limit:int = 10
     #
     size:tuple[float, float] = (0,0)
+    on_reordered:list[Callable[ [list[list[Card]]], None ]] = []
+
     # Number of cards to reach the whole width.
     def __init__(self, size:tuple[float, float]) -> None:
         super().__init__()
         self.size = size
+        self.on_reordered.append(self.color_cards_based_on_group)
 
     def process(self):
         i = 0
@@ -21,10 +27,11 @@ class CardArea(Drawable):
             if type(card) is Card and card.held:
                 # we found the held card
                 # get its position among the stack, and if different from i, just move it
-                pos_in_hand = round(((card.x - self.x)/effective_width) * card_count)
-                if pos_in_hand != i and pos_in_hand >= 0 and pos_in_hand < card_count:
+                pos_in_hand = ((card.x - (self.x+offset))/effective_width) * card_count
+                rounded_pos:int = round(pos_in_hand)
+                if rounded_pos != i and rounded_pos >= 0 and rounded_pos < card_count and abs(pos_in_hand-i) > 1.0:
                     self.children.remove(card)
-                    self.children.insert(pos_in_hand, card)
+                    self.children.insert(rounded_pos, card)
                 break # no need for the rest of the loop lmao
             i += 1
 
@@ -32,15 +39,25 @@ class CardArea(Drawable):
 
         for card in self.children:
             if type(card) is Card and not card.held:
-                card.x = i/card_count * effective_width - card.width*0.1 + self.x + offset
+                card.x = pygame.math.lerp(
+                    card.x,
+                    i/card_count * effective_width - card.width*0.1 + self.x + offset,
+                    0.3
+                )
                 card.y = self.y
             i += 1
             card.process()
 
     def draw(self, screen: pygame.Surface):
         pygame.draw.rect(screen, (0,0,0,50), pygame.Rect(self.x, self.y, self.size[0], self.size[1]))
-        for card in self.children:
-            card.draw(screen)
+        if len(self.children) > 0:
+            held_card = self.children[len(self.children)-1]
+            for card in self.children:
+                if card.held:
+                    held_card = card
+                    continue
+                card.draw(screen)
+            held_card.draw(screen)
 
 
     def add_card(self, card:Card) -> bool:
@@ -56,9 +73,56 @@ class CardArea(Drawable):
         value = False
         reversed_array = self.children.copy()
         reversed_array.reverse()
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_h:
+                print(self.check_combinations())
         for card in reversed_array:
             if event.type == pygame.MOUSEMOTION:
                 card.hovered = False
             if not value:
                 value = card.process_event(event)
+        if event.type == pygame.MOUSEBUTTONUP:
+            combos = self.check_combinations()
+            for func in self.on_reordered:
+                func(combos)
         return value
+
+    def color_cards_based_on_group(self, combos):
+        combonum = 0
+        for card in self.children:
+            card.background_color = Card.background_color
+        for combo in combos:
+            col = hsv_to_rgb(combonum/7.0, 1, 1)
+            for card in combo:
+                card.background_color = Color(
+                    round(col[0]*255),
+                    round(col[1]*255),
+                    round(col[2]*255)
+                )
+            combonum += 1
+
+    def check_combinations(self) -> list[list[Card]]:
+        output:list[list[Card]] = []
+
+        current_combo:list[Card] = []
+
+        # HACK: That's a really ugly way to define a card that's not compatible with any other cards.
+        prev_card:Card = Card(-1,-1)
+
+        # check suits
+        for card in self.children:
+            if issubclass(card.__class__, Card):
+                if card.suit == prev_card.suit:
+                    if len(current_combo) == 0:
+                        current_combo.append(prev_card)
+                    current_combo.append(card)
+                else:
+                    if len(current_combo) > 0:
+                        output.append(current_combo)
+                    current_combo = []
+                prev_card = card
+        if len(current_combo) > 0:
+            output.append(current_combo)
+
+
+        return output

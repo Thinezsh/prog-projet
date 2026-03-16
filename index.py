@@ -3,8 +3,10 @@ import pygame
 
 from src.card import Card
 from src.card_area import CardArea
+from src.card_group_manager import CardGroupManager
 from src.deck import Deck
 from src.drawable import Drawable
+from src.soldier_data import StatBuff
 
 # pygame setup
 pygame.init()
@@ -20,12 +22,19 @@ card_area.x = 50
 card_area.y = (720-64*3.5)
 scene.append(card_area)
 
+rand = Random()
+rand.seed(0)
+
 deck:Deck = Deck(font)
 deck.player_hand = card_area
 deck.x = screen.get_width()*0.95 - Card.width
 deck.y = screen.get_height()*0.95 - Card.height
 scene.append(deck)
-deck.shuffle(Random())
+deck.shuffle(rand)
+
+cardgroup = CardGroupManager(rand)
+scene.append(cardgroup)
+card_area.on_reordered.append(cardgroup.check_bonus_from_area)
 
 while running:
     # poll for events
