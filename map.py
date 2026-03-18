@@ -7,32 +7,32 @@ pg.base.init()
 ###############################################################################
 class screen():
     size = (640, 480)
+    sizeFullscreen = (1200, 800)
+    aspectRatio = "16:9"
+    isWiderThanTall = True
+    aspectRatioValues = {
+        "16:9":16/9,
+        "4:3":4/3,
+    }
+    sizeMode = 0
     flags = pg.RESIZABLE
     surface = pg.display.get_surface()
 
-    @staticmethod
-    def set_caption(caption:str) -> None:
-        pg.display.set_caption(caption)
-    @staticmethod
     def set_icon(icon:pg.Surface) -> None:
         pg.display.set_icon(icon)
 
-    @staticmethod
     def setup() -> None:
+        pg.display.set_caption("SLIDESWIPE")
         available = pg.display.get_desktop_sizes()[0]
         potential = np.array(pg.display.list_modes())
         potential = potential[np.argsort(potential[:, 1])]
         best = potential[potential[:, 1].searchsorted(available[1])]
-        screen.size = best[0]
-
-    @staticmethod
-    def update_display() -> None:
-        canvas.cxt = pg.display.set_mode(screen.size, screen.flags)
+        screen.sizeFullscreen = best
     
     @staticmethod
     def resize_handler(e:pg.event) -> None:
         screen.size = e.w, e.h
-        canvas.resize()
+        canvas.layout()
 
 class logic():
     clock = pg.time.Clock()
@@ -99,80 +99,117 @@ class world():
         data = None
         rect = None
         
-        @staticmethod
         def generate_noise_texture(tilePerRow, samplesPerTile):
             world.noise(world.img.size, tilePerRow, samplesPerTile)
         
-    @staticmethod
-    def setup(sizeGrid:tuple=(16,16), sizeImg:tuple=(512,512)) -> pg.Surface:
+    def setup(sizeGrid:tuple=(16,16), sizeImg:tuple=(512,512)) -> None:
         world.grid.width, world.grid.height = sizeGrid
         world.grid.data = np.zeros(sizeGrid)
         world.img.size = sizeImg
         world.img.data = pg.Surface(sizeImg)
         world.img.rect = world.img.data.get_rect()
-        return world.img.data
+        #return world.img.data
 
 class canvas():
     consoleFont = pg.font.SysFont('Arial', 20)
     cxt = None
+    rect = None
     children = []
-    
-    @staticmethod
-    #def draw_text(text:str, position:tuple=(0,0), mainColor:pg.Color="red", bgColor:pg.Color="black") -> pg.Surface:
-    #    canvas.cxt.blit(, position)
-    @staticmethod
-    def clear() -> None:
-        canvas.cxt.fill("grey")
+    borderSize = 0
+    crossAxisSize = 0
+
+    def setup():
+        canvas.cxt = pg.display.set_mode(screen.size, screen.flags)
+        canvas.rect = canvas.cxt.get_rect()
+        canvas.fit_screen()
+
+    def fit_screen() -> None:
+        aspectRatioRaw = canvas.rect.width/canvas.rect.height
+        if screen.aspectRatioValues[screen.aspectRatio] < aspectRatioRaw:   # 16/9 > 15/9 more wide than tall
+            screen.isWiderThanTall = True
+            widthRaw = canvas.rect.width
+            widthTarget = int(canvas.rect.height*(screen.aspectRatioValues[screen.aspectRatio]))
+            canvas.borderSize = int((widthRaw - widthTarget)/2)
+            canvas.crossAxisSize = widthRaw
+            canvas.rect.left = canvas.borderSize
+            canvas.rect.width = widthTarget
+        else:                                                               # 4/3 > 16/9 more tall than wide
+            screen.isWiderThanTall = False
+            heightRaw = canvas.rect.height
+            heightTarget = int(canvas.rect.width/(screen.aspectRatioValues[screen.aspectRatio]))
+            canvas.borderSize = int((heightRaw - heightTarget)/2)
+            canvas.crossAxisSize = heightRaw
+            canvas.rect.top = canvas.borderSize
+            canvas.rect.height = heightTarget
+
     def draw():
-        for el in canvas.children:
-            #el.update()
-            el.draw()
-    def resize():
-        for el in canvas.children:
-            el.resize()
+        canvas.cxt.fill("grey")
+        stack = canvas.children[:]
+        while len(stack):
+            thing = stack.pop()
+            thing.update()
+            stack += thing.draw()
+        if screen.isWiderThanTall:
+            pg.draw.rect(canvas.cxt, "black", ((0,0),(canvas.borderSize, canvas.rect.height)))
+            pg.draw.rect(canvas.cxt, "black", ((canvas.rect.width+canvas.borderSize,0),(canvas.borderSize, canvas.rect.height)))
+        else:
+            pg.draw.rect(canvas.cxt, "black", ((0,0),(canvas.rect.width, canvas.borderSize)))
+            pg.draw.rect(canvas.cxt, "black", ((0, canvas.rect.height+canvas.borderSize),(canvas.rect.width, canvas.borderSize)))
+        pg.display.flip()
+        
+    def layout():
+        canvas.rect = canvas.cxt.get_rect()
+        canvas.fit_screen()
+        stack = canvas.children[:]
+        while len(stack):
+            thing = stack.pop()
+            stack += thing.layout()
+    
 
 class DrawNode:
-    def __init__(self, surface, position, parent=None):
+    def __init__(self, surface, position, parent, alignment=0):
         self.parent = parent
         self.children = []
         self.surface = surface
+        self.alignment = alignment
         self.rect = self.surface.get_rect()
-        if self.parent:
-            self.rect.topleft = self.parent.rect.topleft
         self.position = position
-        self.rect.x += self.position[0]
-        self.rect.y += self.position[1]
-    def draw(self) -> None:
-        return
-    def resize(self) -> None:
-        return
+        self.layout()
+        self.parent.children.append(self)
 
-class NoiseNode(DrawNode):
-    def __init__(self, surface, position, parent):
-        super().__init__(surface, position, parent)
+    def layout(self) -> None:
+        if not self.alignment:
+            self.rect.topleft = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
+            #print(self.rect.topleft)
+        else:
+            self.position = (self.parent.rect.left+(self.parent.rect.width - self.rect.width)/2, self.parent.rect.top+(self.parent.rect.height - self.rect.height)/2)
+            self.rect.topleft = self.position
+        return self.children
+
     def draw(self) -> None:
         canvas.cxt.blit(self.surface, self.rect)
-    def resize(self) -> None:
-        self.position = ((canvas.cxt.get_width()-self.rect.width)/2, (canvas.cxt.get_height()-self.rect.height)/2)
-        self.rect.x, self.rect.y = self.position
+        return self.children
+
+    def update(self) -> None:
+        return
 
 class TextNode(DrawNode):
-    def __init__(self, text, mainColor, bgColor, position, parent):
-        super().__init__(canvas.consoleFont.render(text, False, mainColor, bgColor), position, parent)
+    def __init__(self, text, mainColor, bgColor, position, parent, alignment=0):
+        super().__init__(canvas.consoleFont.render(text, False, mainColor, bgColor), position, parent, alignment)
         self.mainColor = mainColor
         self.bgColor = bgColor
-    def draw(self) -> None:
-        self.surface = canvas.consoleFont.render(str(int(logic.clock.get_fps()*10)/10), False, self.mainColor, self.bgColor)
-        canvas.cxt.blit(self.surface, self.rect)
-    def resize(self) -> None:
-        return
+        self.text = text
+    def update(self) -> None:
+        self.text = str(int(logic.clock.get_fps()*10)/10)
+        self.surface = canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
 
-screen.set_caption("SLIDESWIPE")
-screen.update_display()
+screen.setup()
+canvas.setup()
 world.setup()
 world.img.generate_noise_texture(4, 64)
-canvas.children.append(NoiseNode(world.img.noiseMaps[0].data, (100, 50), None))
-canvas.children.append(TextNode("TEST", "red", "black", (0,0), None))
+board = DrawNode(world.img.noiseMaps[0].data, (100, 50), canvas, 1)
+fpscounter = TextNode("TEST", "red", "black", (0,0), canvas, 0)
+debugText = TextNode("TEST2", "red", "black", (0,0), board, 0)
 
 while logic.running:
     for event in pg.event.get():
@@ -180,11 +217,10 @@ while logic.running:
             logic.running = False
         if event.type == pg.VIDEORESIZE:
             screen.resize_handler(event)
-    
-    canvas.clear()
-    #canvas.draw_text(str(int(logic.clock.get_fps()*10)/10), (0, 0), "red", "black")
+        #if event.type == pg.KEYDOWN:
+        #    pg.display.toggle_fullscreen()
+
     canvas.draw()
 
-    pg.display.flip()
     logic.clock.tick(10)
-pg.quit()
+pg.quit()#TODO: MAKE A BORDER THAT RESPECTS 16:9 OR SOMETHING. ASPECT RATIO CAN BE CHANGED IN THE PARAMETERS.
