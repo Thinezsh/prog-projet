@@ -21,7 +21,7 @@ class screen():
     }
     WINDOWED = 0
     FULLSCREEN = 1
-    sizeMode = 0
+    mode = 0
     mousePos = (0, 0)
     flags = pg.RESIZABLE
     surface = pg.display.get_surface()
@@ -37,18 +37,18 @@ class screen():
         screen.sizeWindowed = potential[0]
         screen.sizeFullscreen = best
         screen.size = screen.sizeWindowed
-        screen.sizeMode = screen.WINDOWED
+        screen.mode = screen.WINDOWED
     
     def handle_resize(e:pg.event) -> None:
         screen.size = e.w, e.h
-        if screen.sizeMode == screen.WINDOWED:
+        if screen.mode == screen.WINDOWED:
             screen.sizeWindowed = screen.size
         canvas.setup()
         canvas.layout()
     
     def toggle_fullscreen():
-        screen.sizeMode = not screen.sizeMode
-        if(screen.sizeMode == screen.FULLSCREEN):
+        screen.mode = not screen.mode
+        if(screen.mode == screen.FULLSCREEN):
             screen.flags = pg.NOFRAME | pg.FULLSCREEN
             screen.size = screen.sizeFullscreen
         else:
@@ -80,6 +80,7 @@ class world():
         def __init__(self, size, tilePerRow, samplesPerTile):
             def cubic(w) -> float: return (3 - 2*w ) * w * w
             def cubicD(w) -> float: return 6*w*(1-w)
+            def derivModifier(w) -> float: return 1/(1+8*w)
             self.size = size
             self.data = pg.Surface(size)
             self.gradientVectors = np.random.uniform(0.0, np.pi*2,(tilePerRow+1,tilePerRow+1))
@@ -87,7 +88,8 @@ class world():
             tileWidth = int(world.img.size[0] / tilePerRow)
             sampleWidth = int(tileWidth / int(samplesPerTile**0.5))
             samplesPerRow = int(samplesPerTile**0.5)
-            productMax = (2**0.5)*tileWidth
+            productMax = (0.71*sampleWidth)*(0.71*sampleWidth)#productMax = (size[0]//samplesPerRow)*2
+            derivMax = 2.1213*tileWidth
             for y in range(tilePerRow):
                 for x in range(tilePerRow):
                     corner1Angle = self.gradientVectors[y, x]
@@ -103,26 +105,22 @@ class world():
                     corner3Position = pg.Vector2(((x+1)*tileWidth, (y+1)*tileWidth))
                     corner4Position = pg.Vector2((x*tileWidth, (y+1)*tileWidth))
                     for s in range(samplesPerTile):
-                        point = corner1Position + pg.Vector2((s%samplesPerRow, int(s/samplesPerRow)))*sampleWidth
-                        corner1Product = corner1Angle.dot(point - corner1Position)
-                        corner2Product = corner2Angle.dot(point - corner2Position)
-                        corner3Product = corner3Angle.dot(point - corner3Position)
-                        corner4Product = corner4Angle.dot(point - corner4Position)
-                        u = ((point - corner1Position) / tileWidth).x
-                        u = max(0.0, min(1.0, cubic(u)))
-                        v = ((point - corner1Position) / tileWidth).y
-                        v = max(0.0, min(1.0, cubic(v)))
+                        point = corner1Position + pg.Vector2(sampleWidth>>1, sampleWidth>>1) + pg.Vector2((s%samplesPerRow, int(s/samplesPerRow)))*sampleWidth
+                        corner1Product = corner1Angle.dot(-(point - corner1Position))
+                        corner2Product = corner2Angle.dot(-(point - corner2Position))
+                        corner3Product = corner3Angle.dot(-(point - corner3Position))
+                        corner4Product = corner4Angle.dot(-(point - corner4Position))
+                        u = max(0.0, min(1.0, ((point - corner1Position) / tileWidth).x))
+                        v = max(0.0, min(1.0, ((point - corner1Position) / tileWidth).y))
+                        du = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(v)) + (corner2Product-corner1Product))*cubicD(u)
+                        dv = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(u)) + (corner4Product-corner1Product))*cubicD(v)
+                        u = cubic(u)
+                        v = cubic(v)
                         finalValue = pg.math.lerp(pg.math.lerp(corner1Product, corner2Product, u), pg.math.lerp(corner4Product, corner3Product, u), v)
-                        finalValue = int(((finalValue + productMax)/(productMax*2))*255)
-                        finalValue = max(0, min(255, ((finalValue>>3))<<3))
-                        pg.draw.rect(self.data, pg.Color(finalValue, finalValue, finalValue), (point.x, point.y, sampleWidth, sampleWidth))
-                        #du = ((pointCorner1Product-pointCorner2Product+pointCorner3Product-pointCorner4Product)*(v*v*(3-2*v)) + (pointCorner2Product-pointCorner1Product))*(6*u*(1-u))
-                        #dv = ((pointCorner1Product-pointCorner2Product+pointCorner3Product-pointCorner4Product)*(u*u*(3-2*u)) + (pointCorner4Product-pointCorner1Product))*(6*v*(1-v))
-                        #finalValueDeriv = int(max(min((pg.Vector2(du, dv).length()/1000)*255, 255), 0))
-                        #finalValueDeriv = pg.Vector2(du, dv) / 10
-                        #pg.draw.rect(self.data, pg.Color(finalValueDeriv, finalValueDeriv, finalValueDeriv), (point.x+512, point.y, sampleWidth, sampleWidth))
-                        #displaceUVdraw = sampleWidth/2
-                        #pg.draw.line(self.data, "blue", point+pg.Vector2(512, 0), point+pg.Vector2(512, 0)+finalValueDeriv)
+                        finalValueDeriv = derivModifier((pg.Vector2(du, dv) / derivMax).length())
+                        finalValue = int(((finalValue + productMax)/(productMax*2))*finalValueDeriv*255)
+                        finalValue = max(0, min(255, finalValue))
+                        pg.draw.rect(self.data, pg.Color(finalValue, finalValue, finalValue), (point.x-(sampleWidth>>1), point.y-(sampleWidth>>1), sampleWidth, sampleWidth))
             world.img.noiseMaps.append(self)
 
     class img():
@@ -237,7 +235,7 @@ class TextNode(DrawNode):
 screen.setup()
 canvas.setup()
 world.setup()
-world.img.generate_noise_texture(4, 64)
+world.img.generate_noise_texture(4, 256)
 board = DrawNode(world.img.noiseMaps[0].data, (100, 50), canvas, 1)
 fpscounter = TextNode("TEST", "red", "black", (0,0), canvas, 0)
 debugText = TextNode("TEST2", "red", "black", (0,0), board, 0)
