@@ -1,12 +1,17 @@
 import pygame as pg
 import numpy as np
-import ctypes
+import os
 pg.display.init()
 pg.font.init()
 pg.base.init()
+main_dir = main_dir = os.path.split(os.path.abspath(__file__))[0]
+img_dir = os.path.join(main_dir, "img")
+icon = pg.image.load(os.path.join(img_dir, "icon.png"))
+pointer = pg.image.load(os.path.join(img_dir, "pointer.png"))
 ###############################################################################
 class screen():
     size = (640, 480)
+    sizeWindowed = (640, 480)
     sizeFullscreen = (1200, 800)
     aspectRatio = "16:9"
     isWiderThanTall = True
@@ -14,25 +19,52 @@ class screen():
         "16:9":16/9,
         "4:3":4/3,
     }
+    WINDOWED = 0
+    FULLSCREEN = 1
     sizeMode = 0
+    mousePos = (0, 0)
     flags = pg.RESIZABLE
     surface = pg.display.get_surface()
 
-    def set_icon(icon:pg.Surface) -> None:
-        pg.display.set_icon(icon)
-
     def setup() -> None:
         pg.display.set_caption("SLIDESWIPE")
+        pg.display.set_icon(icon)
+        pg.mouse.set_visible(False)
         available = pg.display.get_desktop_sizes()[0]
         potential = np.array(pg.display.list_modes())
         potential = potential[np.argsort(potential[:, 1])]
         best = potential[potential[:, 1].searchsorted(available[1])]
+        screen.sizeWindowed = potential[0]
         screen.sizeFullscreen = best
+        screen.size = screen.sizeWindowed
+        screen.sizeMode = screen.WINDOWED
     
-    @staticmethod
-    def resize_handler(e:pg.event) -> None:
+    def handle_resize(e:pg.event) -> None:
         screen.size = e.w, e.h
+        if screen.sizeMode == screen.WINDOWED:
+            screen.sizeWindowed = screen.size
+        canvas.setup()
         canvas.layout()
+    
+    def toggle_fullscreen():
+        screen.sizeMode = not screen.sizeMode
+        if(screen.sizeMode == screen.FULLSCREEN):
+            screen.flags = pg.NOFRAME | pg.FULLSCREEN
+            screen.size = screen.sizeFullscreen
+        else:
+            screen.flags = pg.RESIZABLE
+            screen.size = screen.sizeWindowed
+        canvas.setup()
+        canvas.layout()
+
+    def handle_key(e:pg.event):
+        if e.key == pg.K_F11:
+            screen.toggle_fullscreen()
+        if e.key == pg.K_ESCAPE:
+            logic.running = False
+    
+    def handle_mouse(e:pg.event):
+        screen.mousePos = e.pos
 
 class logic():
     clock = pg.time.Clock()
@@ -151,15 +183,14 @@ class canvas():
             stack += thing.draw()
         if screen.isWiderThanTall:
             pg.draw.rect(canvas.cxt, "black", ((0,0),(canvas.borderSize, canvas.rect.height)))
-            pg.draw.rect(canvas.cxt, "black", ((canvas.rect.width+canvas.borderSize,0),(canvas.borderSize, canvas.rect.height)))
+            pg.draw.rect(canvas.cxt, "black", ((canvas.rect.width+canvas.borderSize,0),(canvas.borderSize+1, canvas.rect.height)))
         else:
             pg.draw.rect(canvas.cxt, "black", ((0,0),(canvas.rect.width, canvas.borderSize)))
-            pg.draw.rect(canvas.cxt, "black", ((0, canvas.rect.height+canvas.borderSize),(canvas.rect.width, canvas.borderSize)))
+            pg.draw.rect(canvas.cxt, "black", ((0, canvas.rect.height+canvas.borderSize),(canvas.rect.width, canvas.borderSize+1)))
+        canvas.cxt.blit(pointer, screen.mousePos)
         pg.display.flip()
         
     def layout():
-        canvas.rect = canvas.cxt.get_rect()
-        canvas.fit_screen()
         stack = canvas.children[:]
         while len(stack):
             thing = stack.pop()
@@ -216,11 +247,13 @@ while logic.running:
         if event.type == pg.QUIT:
             logic.running = False
         if event.type == pg.VIDEORESIZE:
-            screen.resize_handler(event)
-        #if event.type == pg.KEYDOWN:
-        #    pg.display.toggle_fullscreen()
+            screen.handle_resize(event)
+        if event.type == pg.KEYDOWN:
+            screen.handle_key(event)
+        if event.type == pg.MOUSEMOTION:
+            screen.handle_mouse(event)
 
     canvas.draw()
 
-    logic.clock.tick(10)
-pg.quit()#TODO: MAKE A BORDER THAT RESPECTS 16:9 OR SOMETHING. ASPECT RATIO CAN BE CHANGED IN THE PARAMETERS.
+    logic.clock.tick(30)
+pg.quit()
