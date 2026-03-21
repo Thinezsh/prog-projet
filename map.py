@@ -103,14 +103,6 @@ class Canvas():
             Canvas.crossAxisSize = heightRaw
             Canvas.rect.top = Canvas.borderSize
             Canvas.rect.height = heightTarget
-    
-    def draw_borders():
-        if Screen.isWiderThanTall:
-            pg.draw.rect(Canvas.cxt, "black", ((0,0),(Canvas.borderSize, Canvas.rect.height)))
-            pg.draw.rect(Canvas.cxt, "black", ((Canvas.rect.width+Canvas.borderSize,0),(Canvas.borderSize+1, Canvas.rect.height)))
-        else:
-            pg.draw.rect(Canvas.cxt, "black", ((0,0),(Canvas.rect.width, Canvas.borderSize)))
-            pg.draw.rect(Canvas.cxt, "black", ((0, Canvas.rect.height+Canvas.borderSize),(Canvas.rect.width, Canvas.borderSize+1)))
 
     def draw():
         Canvas.cxt.fill("grey")
@@ -119,8 +111,6 @@ class Canvas():
             thing = stack.pop()
             thing.update()
             stack += thing.draw()
-        Canvas.draw_borders()
-        Canvas.cxt.blit(pointer, Screen.mousePos)
         pg.display.flip()
         
     def layout():
@@ -129,7 +119,6 @@ class Canvas():
             thing = stack.pop()
             stack += thing.layout()
     
-
 class DrawNode:
     def __init__(self, surface, position, parent):
         self.parent = parent
@@ -158,8 +147,8 @@ class World():
     
     class Node(DrawNode):
         noise = []
-        def __init__(self, sizeImg:tuple=(512,512)):
-            super().__init__(pg.Surface(sizeImg).convert(), (0,0), Canvas)
+        def __init__(self, sizeImg:tuple=(512,512), position=(0,0), parent=Canvas):
+            super().__init__(pg.Surface(sizeImg).convert(), position, parent)
             self.tileWidth = (self.rect.width//World.Grid.size[0], self.rect.height//World.Grid.size[1])
             self.surface.fill("purple")
             self.surface = pg.Surface.copy(World.Node.noise[0].data)
@@ -232,6 +221,14 @@ class World():
                         dataArray[y0:y1, x0:x1] = finalValue
                         #dataArray[int(point.x)-(self.sampleWidth>>1):int(point.x)+(self.sampleWidth>>1),int(point.y)-(self.sampleWidth>>1):int(point.y)+(self.sampleWidth>>1)] = finalValue
 
+class PointerNode(DrawNode):
+    def __init__(self, surface, position, parent):
+        super().__init__(surface, position, parent)
+        self.surface.set_colorkey("#FF00FF")
+
+    def update(self):
+        self.rect.topleft = Screen.mousePos
+
 class TextNode(DrawNode):
     def __init__(self, text, mainColor, bgColor, position, parent):
         super().__init__(Canvas.consoleFont.render(text, False, mainColor, bgColor), position, parent)
@@ -242,17 +239,39 @@ class TextNode(DrawNode):
         self.text = str(int(Logic.clock.get_fps()*10)/10)
         self.surface = Canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
 
+class BorderNode(DrawNode):
+    def __init__(self, isLeftBorder, parent):
+        self.isLeftBorder = isLeftBorder
+        super().__init__(pg.Surface((10,10)), (0, 0), parent)
+    def layout(self):
+        self.rect.topleft = (0,0)
+        if Screen.isWiderThanTall:
+            self.rect.width = Canvas.borderSize+1
+            self.rect.height = Canvas.rect.height
+            if self.isLeftBorder:
+                self.rect.topleft = (Canvas.crossAxisSize-Canvas.borderSize,0)
+        else:
+            self.rect.width = Canvas.rect.width
+            self.rect.height = Canvas.borderSize+1
+            if self.isLeftBorder:
+                self.rect.topleft = (0, Canvas.crossAxisSize-Canvas.borderSize)
+        return self.children
+    def draw(self):
+        pg.draw.rect(Canvas.cxt, "black", self.rect)
+        return self.children
+
 Screen.setup()
 Canvas.setup()
-pointer = pg.image.load(os.path.join(img_dir, "pointer.png")).convert()
-pointer.set_colorkey("#FF00FF")
 
 World.Grid.size = (16,16)
 World.Grid.data = np.zeros(World.Grid.size)
 World.Node.noise.append(World.noise((512, 512), 4, 16))
-board = World.Node((512,512))
 
+pointer = PointerNode(pg.image.load(os.path.join(img_dir, "pointer.png")).convert(), (0,0), Canvas)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
+leftBorder = BorderNode(1, Canvas)
+rightBorder = BorderNode(0, Canvas)
+board = World.Node((512,512), (0,0), Canvas)
 debugText = TextNode("TEST2", "red", "black", (0,0), board)
 
 while Logic.running:
