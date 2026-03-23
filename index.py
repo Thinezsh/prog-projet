@@ -1,4 +1,5 @@
 from random import Random
+from time import time
 import pygame
 
 from src.card import Card
@@ -23,7 +24,7 @@ card_area.y = (720-64*3.5)
 scene.append(card_area)
 
 rand = Random()
-rand.seed(0)
+rand.seed(time())
 
 deck:Deck = Deck(font)
 deck.player_hand = card_area

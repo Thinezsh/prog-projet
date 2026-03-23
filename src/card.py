@@ -4,8 +4,6 @@ from src.drawable import Drawable, pygame
 
 
 class Card(Drawable):
-    weapon_type:int
-    suit:int
     font:pygame.font.Font
     width:float = 64*2.5
     height:float = 64*3.5
@@ -14,11 +12,14 @@ class Card(Drawable):
     held:bool = False
     background_color:Color = Color(255,255,255)
     orig_pos:tuple[float, float]
+    border_texture:pygame.Surface
+    border:pygame.Surface|None = None
 
-    def __init__(self, weapon_type, suit) -> None:
+    def __init__(self) -> None:
+        self.shadow = pygame.Surface((self.width, self.height))
+        self.shadow.set_alpha(100)
+        self.border_texture = pygame.image.load('assets/carte_border.png').convert_alpha()
         super().__init__()
-        self.weapon_type = weapon_type
-        self.suit = suit
 
     def draw(self, screen:pygame.Surface):
         offset = -5
@@ -27,12 +28,11 @@ class Card(Drawable):
         if self.selected:
             offset = -20
         # this is very much a placeholder: we're just drawing rectangles with text on them
-        pygame.draw.rect(screen, (0,0,0,100), pygame.Rect(self.x, self.y, self.width, self.height))
+        screen.blit(self.shadow, (self.x, self.y))
+        # pygame.draw.rect(screen, (0,0,0,100), pygame.Rect(self.x, self.y, self.width, self.height))
         pygame.draw.rect(screen, self.background_color, pygame.Rect(self.x, self.y + offset, self.width, self.height))
-        text = self.font.render(str(self.weapon_type), True, (0,0,0))
-        screen.blit(text, (self.x,self.y+offset))
-        text = self.font.render(str(self.suit), True, (0,0,0))
-        screen.blit(text, (self.x,self.y+48+offset))
+        if self.border:
+            screen.blit(self.border, (self.x,self.y+offset))
 
     ## Returns whether or not the position is over the card
     def is_in_region(self, pos):
@@ -45,6 +45,14 @@ class Card(Drawable):
             target = pygame.mouse.get_pos()
             self.x = pygame.math.lerp(self.x, target[0] - self.width / 2, 0.3)
             self.y = pygame.math.lerp(self.y, target[1] - self.height/ 2, 0.3)
+
+    def set_border(self, color:Color|None):
+        if color is None:
+            self.border = None
+            return
+        self.border = self.border_texture.copy()
+        self.border.fill(color, None, pygame.BLEND_RGBA_MULT)
+
 
     def process_event(self, event):
         if event.type == pygame.MOUSEMOTION and not self.held:

@@ -6,6 +6,10 @@ from src.card_area import CardArea
 from random import Random
 import pygame
 
+from src.modifier_card import ModifierCard
+from src.soldier_card import SoldierCard
+from src.soldier_data import SoldierData
+
 
 class Deck(CardArea):
     player_hand:CardArea
@@ -14,8 +18,13 @@ class Deck(CardArea):
     def __init__(self, font) -> None:
         super().__init__((Card.width, Card.height))
         self.font = font
+        for i in range(10):
+            new_card = ModifierCard()
+            new_card.font = font
+            self.children.append(new_card)
         for i in range(40):
-            new_card = Card(i%10, i//10)
+            stats = SoldierData(i%10, i//10)
+            new_card = SoldierCard(stats)
             new_card.font = font
             self.children.append(new_card)
 

@@ -26,6 +26,8 @@ class StatBuff:
 
 
 class SoldierData:
+    weapon_type = 0
+    suit = 0
     type_name:str = ""
     attack:int = 0
     defense:int = 0
@@ -35,15 +37,39 @@ class SoldierData:
     health:int = 20
     status_effect:str = "" # WARNING: this type may change because im dumb
 
-    def __init__(self, type_name, attack, defense, range, speed) -> None:
-        self.type_name = type_name
-        self.attack = attack
-        self.defense = defense
-        self.range = range
-        self.speed = speed
+    def __init__(self, weapon_type, suit) -> None:
+        stats = number_card_stats[weapon_type]
+        self.weapon_type = weapon_type
+        self.suit = suit
+        # self.type_name = type_name
+        self.attack = stats[0]
+        self.defense = stats[2]
+        self.range = stats[1]
+        self.speed = stats[3]
 
     def apply_buff(self, buff:StatBuff):
         self.attack += buff.attack
         self.defense += buff.defense
         self.range += buff.range
         self.speed += buff.speed
+
+
+suit_color = [
+    "#5b66b2", # Spades
+    "#b2625b", # Hearts
+    "#5bb265", # Clubs
+    "#afb25b", # Diamonds
+]
+
+number_card_stats:list[tuple[int,int,int,int]] = [
+    (3, 1, 2, 5),
+    (3, 1, 3, 4),
+    (4, 1, 2, 3),
+    (4, 1, 3, 2),
+    (3, 2, 4, 2),
+    (3, 2, 2, 3),
+    (2, 3, 1, 5),
+    (2, 3, 2, 3),
+    (2, 2, 3, 3),
+    (1, 1, 3, 5)
+]

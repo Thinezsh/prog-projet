@@ -4,6 +4,8 @@ from typing import Callable
 from pygame import Color
 from src.card import Card
 from src.drawable import Drawable, pygame
+from src.soldier_card import SoldierCard
+from src.soldier_data import SoldierData
 
 
 class CardArea(Drawable):
@@ -24,7 +26,7 @@ class CardArea(Drawable):
         effective_width = min(self.size[0], Card.width*0.8*card_count)
         offset = (self.size[0] - effective_width)/2.0
         for card in self.children: # Held detection
-            if type(card) is Card and card.held:
+            if issubclass(card.__class__, Card) and card.held:
                 # we found the held card
                 # get its position among the stack, and if different from i, just move it
                 pos_in_hand = ((card.x - (self.x+offset))/effective_width) * card_count
@@ -38,7 +40,7 @@ class CardArea(Drawable):
         i = 0 # reusing variables in the big 26 :skull:
 
         for card in self.children:
-            if type(card) is Card and not card.held:
+            if issubclass(card.__class__, Card) and not card.held:
                 card.x = pygame.math.lerp(
                     card.x,
                     i/card_count * effective_width - card.width*0.1 + self.x + offset,
@@ -94,11 +96,11 @@ class CardArea(Drawable):
         for combo in combos:
             col = hsv_to_rgb(combonum/7.0, 1, 1)
             for card in combo:
-                card.background_color = Color(
+                card.set_border(Color(
                     round(col[0]*255),
                     round(col[1]*255),
                     round(col[2]*255)
-                )
+                ))
             combonum += 1
 
     def check_combinations(self) -> list[list[Card]]:
@@ -106,13 +108,13 @@ class CardArea(Drawable):
 
         current_combo:list[Card] = []
 
-        # HACK: That's a really ugly way to define a card that's not compatible with any other cards.
-        prev_card:Card = Card(-1,-1)
+        # HACK: That's *still* a really ugly way to define a card that's not compatible with any other cards.
+        prev_card:SoldierCard = SoldierCard(SoldierData(-1,-1))
 
         # check suits
         for card in self.children:
-            if issubclass(card.__class__, Card):
-                if card.suit == prev_card.suit:
+            if issubclass(card.__class__, SoldierCard):
+                if card.soldier.suit == prev_card.soldier.suit:
                     if len(current_combo) == 0:
                         current_combo.append(prev_card)
                     current_combo.append(card)
