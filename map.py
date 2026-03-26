@@ -142,16 +142,33 @@ class DrawNode:
 
 class World():
     class Grid():
-        size = (16, 16)
+        size = np.array((16, 16))
         data = []
     
     class Node(DrawNode):
-        noise = []
+        noiseMaps = []
         def __init__(self, sizeImg:tuple=(512,512), position=(0,0), parent=Canvas):
-            super().__init__(pg.Surface(sizeImg).convert(), position, parent)
-            self.tileWidth = (self.rect.width//World.Grid.size[0], self.rect.height//World.Grid.size[1])
+            super().__init__(pg.Surface(sizeImg, 0, 24).convert(), position, parent)
+            self.tileWidth = np.array((sizeImg[0]//World.Grid.size[0], sizeImg[1]//World.Grid.size[1]))
+            
             self.surface.fill("purple")
-            self.surface = pg.Surface.copy(World.Node.noise[0].data)
+            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//4, 4))
+            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//2, 2))
+            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size, 1))
+
+            dataArrayNoise1 = pg.surfarray.pixels2d(World.Node.noiseMaps[0].data)
+            dataArrayNoise2 = pg.surfarray.pixels2d(World.Node.noiseMaps[1].data)
+            dataArrayNoise3 = pg.surfarray.pixels2d(World.Node.noiseMaps[2].data)
+            dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
+            for y in range(sizeImg[1]):
+                for x in range(sizeImg[0]):
+                    finalValue = int(dataArrayNoise1[x, y]*0.7 + dataArrayNoise2[x, y]*0.2 + dataArrayNoise3[x, y]*0.1)
+                    if finalValue < 90:
+                        dataArrayFinal[x, y] = (int(20-(1/(finalValue-90))*135),int(20-(1/(finalValue-90))*149),120-finalValue)
+                    elif finalValue > 150:
+                        dataArrayFinal[x, y] = (finalValue-130)*2
+                    else:
+                        dataArrayFinal[x, y] = (40,finalValue,40)
         
         def layout(self):
             self.position = (self.parent.rect.left+(self.parent.rect.width - self.rect.width)/2, self.parent.rect.top+(self.parent.rect.height - self.rect.height)/2)
@@ -159,25 +176,28 @@ class World():
             return self.children            
     
     class noise():
-        def __init__(self, size, tilePerRow, samplesPerRow):
+        def __init__(self, size, tilesPerSide, samplesPerRow):
             def cubic(w) -> float: return (3 - 2*w ) * w * w
             def cubicD(w) -> float: return 6*w*(1-w)
             def derivModifier(w) -> float: return 1/(1+8*w)
             
+            #print(tilesPerSide)
+
             self.size = size
+            #print(size)
             self.data = pg.Surface(size)
-            self.gradientVectors = np.random.uniform(0.0, np.pi*2,(tilePerRow+1,tilePerRow+1))
+            self.gradientVectors = np.random.uniform(0.0, np.pi*2,(tilesPerSide[1]+1,tilesPerSide[0]+1))
             self.data.fill('pink')
             dataArray = pg.surfarray.pixels2d(self.data)
             self.samplesPerRow = samplesPerRow
             
-            self.tileWidth = self.size[0] // tilePerRow
+            self.tileWidth = self.size[0] // tilesPerSide[0]
             self.sampleWidth = self.tileWidth // samplesPerRow
             
-            productMax = (0.71*self.sampleWidth)*(0.71*self.sampleWidth)#TODO: CHECK IF THIS IS TRUE
-            derivMax = 2.1213*self.tileWidth#TODO: CHECK IF THIS IS TRUE
-            for y in range(tilePerRow):
-                for x in range(tilePerRow):
+            productMax = self.tileWidth/(2**0.5)
+            derivMax = 2.1213*self.tileWidth
+            for y in range(tilesPerSide[1]):
+                for x in range(tilesPerSide[0]):
                     corner1Angle = self.gradientVectors[y, x]
                     corner2Angle = self.gradientVectors[y, x+1]
                     corner3Angle = self.gradientVectors[y+1, x+1]
@@ -203,23 +223,22 @@ class World():
                         u = max(0.0, min(1.0, ((point - corner1Position) / self.tileWidth).x))
                         v = max(0.0, min(1.0, ((point - corner1Position) / self.tileWidth).y))
                         
-                        du = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(v)) + (corner2Product-corner1Product))*cubicD(u)
-                        dv = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(u)) + (corner4Product-corner1Product))*cubicD(v)
+                        #du = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(v)) + (corner2Product-corner1Product))*cubicD(u)
+                        #dv = ((corner1Product-corner2Product+corner3Product-corner4Product)*(cubic(u)) + (corner4Product-corner1Product))*cubicD(v)
                         
                         u, v = cubic(u), cubic(v)
                         
                         finalValue = pg.math.lerp(pg.math.lerp(corner1Product, corner2Product, u), pg.math.lerp(corner4Product, corner3Product, u), v)
-                        finalValueDeriv = derivModifier((pg.Vector2(du, dv) / derivMax).length())
+                        finalValueDeriv = 1#derivModifier((pg.Vector2(du, dv) / derivMax).length())
                         finalValue = int(((finalValue + productMax)/(productMax*2))*finalValueDeriv*255)
                         finalValue = max(0, min(255, finalValue))
                         
-                        half = self.sampleWidth // 2
+                        half = self.sampleWidth>>1
                         x0 = int(point.x) - half
                         x1 = int(point.x) + half
                         y0 = int(point.y) - half
                         y1 = int(point.y) + half
-                        dataArray[y0:y1, x0:x1] = finalValue
-                        #dataArray[int(point.x)-(self.sampleWidth>>1):int(point.x)+(self.sampleWidth>>1),int(point.y)-(self.sampleWidth>>1):int(point.y)+(self.sampleWidth>>1)] = finalValue
+                        dataArray[x0:x1, y0:y1] = finalValue
 
 class PointerNode(DrawNode):
     def __init__(self, surface, position, parent):
@@ -263,16 +282,15 @@ class BorderNode(DrawNode):
 Screen.setup()
 Canvas.setup()
 
-World.Grid.size = (16,16)
+World.Grid.size = np.array((32,32))
 World.Grid.data = np.zeros(World.Grid.size)
-World.Node.noise.append(World.noise((512, 512), 4, 16))
 
 pointer = PointerNode(pg.image.load(os.path.join(img_dir, "pointer.png")).convert(), (0,0), Canvas)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
 board = World.Node((512,512), (0,0), Canvas)
-debugText = TextNode("TEST2", "red", "black", (0,0), board)
+#debugText = TextNode("TEST2", "red", "black", (0,0), board)
 
 while Logic.running:
     for event in pg.event.get():
