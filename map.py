@@ -60,35 +60,55 @@ class Screen():
 
 class Logic():
     clock = pg.time.Clock()
+    tick = 0
     running = True
+    FPS = 30
     #CUSTOM_EVENT = pygame.event.custom_type()
     events = [
-        pg.QUIT, pg.KEYDOWN, pg.KEYUP, pg.MOUSEMOTION, pg.MOUSEBUTTONUP, pg.MOUSEBUTTONDOWN, pg.USEREVENT,
+        pg.QUIT, pg.KEYDOWN, pg.KEYUP, pg.MOUSEMOTION, pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP, pg.USEREVENT,
         pg.WINDOWRESIZED, pg.WINDOWENTER, pg.WINDOWLEAVE, pg.WINDOWFOCUSGAINED, pg.WINDOWFOCUSLOST
     ]
     #np.random.seed(1973)
 
     def setup():
+        pg.key.set_repeat(250, 100)
         pg.event.set_allowed(Logic.events)
+
     def handle_events():
         for event in pg.event.get(None, True):
-            if event.type == pg.QUIT:
-                Logic.running = False
-            if event.type == pg.WINDOWRESIZED:
-                Screen.handle_resize(event)
-            if event.type == pg.KEYDOWN:
-                Logic.handle_key(event)
-            if event.type == pg.MOUSEMOTION:
-                Logic.handle_mouse(event)
-    
-    def handle_key(event):
+            if   event.type == pg.QUIT:               Logic.running = False
+            elif event.type == pg.KEYDOWN:            Logic.handle_keydown(event)
+            elif event.type == pg.KEYUP:              Logic.handle_keyup(event)
+            elif event.type == pg.MOUSEMOTION:        Logic.handle_mousemotion(event)
+            elif event.type == pg.MOUSEBUTTONDOWN:    Logic.handle_mousedown(event)
+            elif event.type == pg.MOUSEBUTTONUP:      Logic.handle_mouseup(event)
+            #elif event.type == pg.USEREVENT:          Logic.handle_userevent(event)
+            elif event.type == pg.WINDOWRESIZED:      Screen.handle_windowresize(event)
+            elif event.type == pg.WINDOWENTER:        Logic.handle_windowenter(event)
+            elif event.type == pg.WINDOWLEAVE:        Logic.handle_windowleave(event)
+            elif event.type == pg.WINDOWFOCUSGAINED:  Logic.handle_windowfocusgain(event)
+            elif event.type == pg.WINDOWFOCUSLOST:    Logic.handle_windowfocuslose(event)
+            #else:                                     raise AssertionError("Unkown new event type ${0}".format(event))
+
+    def handle_keydown(event):
         if event.key == pg.K_F11:
             Screen.toggle_fullscreen()
         if event.key == pg.K_ESCAPE:
             Logic.running = False
     
-    def handle_mouse(event):
+    def handle_keyup(event): return
+    
+    def handle_mousemotion(event):
         Screen.mousePos = event.pos
+
+    def handle_mousedown(event): return
+    def handle_mouseup(event): return
+    def handle_userevent(event): return
+    def handle_windowresize(event): return
+    def handle_windowenter(event): return
+    def handle_windowleave(event): return
+    def handle_windowfocusgain(event): return
+    def handle_windowfocuslose(event): return
 
 class Canvas():
     consoleFont = pg.font.SysFont('Arial', 20)
@@ -320,5 +340,6 @@ while Logic.running:
 
     Canvas.draw()
 
-    Logic.clock.tick(30)
+    Logic.clock.tick(Logic.FPS)
+    tick+=1
 pg.quit()
