@@ -40,8 +40,8 @@ class Screen():
         Screen.size = Screen.sizeWindowed
         Screen.mode = Screen.WINDOWED
     
-    def handle_resize(e:pg.event) -> None:
-        Screen.size = e.w, e.h
+    def handle_resize(event:pg.event) -> None:
+        Screen.size = event.x, event.y
         if Screen.mode == Screen.WINDOWED:
             Screen.sizeWindowed = Screen.size
         Canvas.setup()
@@ -58,19 +58,37 @@ class Screen():
         Canvas.setup()
         Canvas.layout()
 
-    def handle_key(e:pg.event):
-        if e.key == pg.K_F11:
-            Screen.toggle_fullscreen()
-        if e.key == pg.K_ESCAPE:
-            Logic.running = False
-    
-    def handle_mouse(e:pg.event):
-        Screen.mousePos = e.pos
-
 class Logic():
     clock = pg.time.Clock()
     running = True
+    #CUSTOM_EVENT = pygame.event.custom_type()
+    events = [
+        pg.QUIT, pg.KEYDOWN, pg.KEYUP, pg.MOUSEMOTION, pg.MOUSEBUTTONUP, pg.MOUSEBUTTONDOWN, pg.USEREVENT,
+        pg.WINDOWRESIZED, pg.WINDOWENTER, pg.WINDOWLEAVE, pg.WINDOWFOCUSGAINED, pg.WINDOWFOCUSLOST
+    ]
     #np.random.seed(1973)
+
+    def setup():
+        pg.event.set_allowed(Logic.events)
+    def handle_events():
+        for event in pg.event.get(None, True):
+            if event.type == pg.QUIT:
+                Logic.running = False
+            if event.type == pg.WINDOWRESIZED:
+                Screen.handle_resize(event)
+            if event.type == pg.KEYDOWN:
+                Logic.handle_key(event)
+            if event.type == pg.MOUSEMOTION:
+                Logic.handle_mouse(event)
+    
+    def handle_key(event):
+        if event.key == pg.K_F11:
+            Screen.toggle_fullscreen()
+        if event.key == pg.K_ESCAPE:
+            Logic.running = False
+    
+    def handle_mouse(event):
+        Screen.mousePos = event.pos
 
 class Canvas():
     consoleFont = pg.font.SysFont('Arial', 20)
@@ -152,6 +170,12 @@ class World():
             self.tileWidth = np.array((sizeImg[0]//World.Grid.size[0], sizeImg[1]//World.Grid.size[1]))
             
             self.surface.fill("purple")
+            #'''
+            dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
+            for y in range(0, sizeImg[1], 8):
+                for x in range(0, sizeImg[0], 8):
+                    dataArrayFinal[x:x+8,y:y+8,0]= int((x/1024 + y/1024)*255)
+            '''
             World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//4, 4))
             World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//2, 2))
             World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size, 1))
@@ -169,6 +193,7 @@ class World():
                         dataArrayFinal[x, y] = (finalValue-130)*2
                     else:
                         dataArrayFinal[x, y] = (40,finalValue,40)
+            '''
         
         def layout(self):
             self.position = (self.parent.rect.left+(self.parent.rect.width - self.rect.width)/2, self.parent.rect.top+(self.parent.rect.height - self.rect.height)/2)
@@ -181,10 +206,7 @@ class World():
             def cubicD(w) -> float: return 6*w*(1-w)
             def derivModifier(w) -> float: return 1/(1+8*w)
             
-            #print(tilesPerSide)
-
             self.size = size
-            #print(size)
             self.data = pg.Surface(size)
             self.gradientVectors = np.random.uniform(0.0, np.pi*2,(tilesPerSide[1]+1,tilesPerSide[0]+1))
             self.data.fill('pink')
@@ -281,6 +303,7 @@ class BorderNode(DrawNode):
 
 Screen.setup()
 Canvas.setup()
+Logic.setup()
 
 World.Grid.size = np.array((32,32))
 World.Grid.data = np.zeros(World.Grid.size)
@@ -290,18 +313,10 @@ fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
 board = World.Node((512,512), (0,0), Canvas)
-#debugText = TextNode("TEST2", "red", "black", (0,0), board)
+debugText = TextNode("TEST2", "red", "black", (0,0), board)
 
 while Logic.running:
-    for event in pg.event.get():
-        if event.type == pg.QUIT:
-            Logic.running = False
-        if event.type == pg.VIDEORESIZE:
-            Screen.handle_resize(event)
-        if event.type == pg.KEYDOWN:
-            Screen.handle_key(event)
-        if event.type == pg.MOUSEMOTION:
-            Screen.handle_mouse(event)
+    Logic.handle_events()
 
     Canvas.draw()
 
