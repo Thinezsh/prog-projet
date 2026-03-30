@@ -83,7 +83,7 @@ class Logic():
             elif event.type == pg.MOUSEBUTTONDOWN:    Logic.handle_mousedown(event)
             elif event.type == pg.MOUSEBUTTONUP:      Logic.handle_mouseup(event)
             #elif event.type == pg.USEREVENT:          Logic.handle_userevent(event)
-            elif event.type == pg.WINDOWRESIZED:      Screen.handle_windowresize(event)
+            elif event.type == pg.WINDOWRESIZED:      Logic.handle_windowresize(event)
             elif event.type == pg.WINDOWENTER:        Logic.handle_windowenter(event)
             elif event.type == pg.WINDOWLEAVE:        Logic.handle_windowleave(event)
             elif event.type == pg.WINDOWFOCUSGAINED:  Logic.handle_windowfocusgain(event)
@@ -101,10 +101,15 @@ class Logic():
     def handle_mousemotion(event):
         Screen.mousePos = event.pos
 
-    def handle_mousedown(event): return
+    def handle_mousedown(event):
+        print(Canvas.get_element(Screen.mousePos))
+    
     def handle_mouseup(event): return
     def handle_userevent(event): return
-    def handle_windowresize(event): return
+    
+    def handle_windowresize(event): 
+        Screen.handle_resize(event)
+    
     def handle_windowenter(event): return
     def handle_windowleave(event): return
     def handle_windowfocusgain(event): return
@@ -146,17 +151,31 @@ class Canvas():
         Canvas.cxt.fill("grey")
         stack = Canvas.children[:]
         while len(stack):
-            thing = stack.pop()
-            thing.update()
-            stack += thing.draw()
+            node = stack.pop()
+            node.update()
+            stack += node.draw()
         pg.display.flip()
         
     def layout():
         stack = Canvas.children[:]
         while len(stack):
-            thing = stack.pop()
-            stack += thing.layout()
+            node = stack.pop()
+            stack += node.layout()
     
+    def get_element(point:tuple):
+        stack = Canvas.children[1:] + [None]
+        i = 0
+        while len(stack)-1 and i < 100:
+            node = stack.pop(0)
+            if node.contains(point):
+                stack = node.children + [node]
+            i += 1
+        if i == 100:
+            print("get_element is stalling")
+        if stack[0] != None and isinstance(stack[0], TextNode):
+            stack[0].state = 1
+        return stack[0]
+
 class DrawNode:
     def __init__(self, surface, position, parent):
         self.parent = parent
@@ -177,6 +196,9 @@ class DrawNode:
 
     def update(self) -> None:
         return
+    
+    def contains(self, point:tuple) -> bool:
+        return self.rect.collidepoint(point)
 
 class World():
     class Grid():
@@ -296,9 +318,13 @@ class TextNode(DrawNode):
         self.mainColor = mainColor
         self.bgColor = bgColor
         self.text = text
+        self.state = 0
     def update(self) -> None:
         self.text = str(int(Logic.clock.get_fps()*10)/10)
-        self.surface = Canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
+        if not self.state:
+            self.surface = Canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
+        else:
+            self.surface = Canvas.consoleFont.render(self.text, False, self.bgColor, self.mainColor)
 
 class BorderNode(DrawNode):
     def __init__(self, isLeftBorder, parent):
@@ -341,5 +367,5 @@ while Logic.running:
     Canvas.draw()
 
     Logic.clock.tick(Logic.FPS)
-    tick+=1
+    Logic.tick+=1
 pg.quit()
