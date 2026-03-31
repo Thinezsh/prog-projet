@@ -7,8 +7,7 @@ pg.base.init()
 main_dir = main_dir = os.path.split(os.path.abspath(__file__))[0]
 img_dir = os.path.join(main_dir, "img")
 icon = pg.image.load(os.path.join(img_dir, "icon.png"))
-icon.set_colorkey("#FF00FF")
-pointer = pg.image.load(os.path.join(img_dir, "pointer.png"))
+UIicons = pg.image.load(os.path.join(img_dir, "atlasUI.png"))
 ###############################################################################
 class Screen():
     size = (640, 480)
@@ -23,7 +22,6 @@ class Screen():
     WINDOWED = 0
     FULLSCREEN = 1
     mode = 0
-    mousePos = (0, 0)
     flags = pg.RESIZABLE
     surface = pg.display.get_surface()
 
@@ -63,6 +61,7 @@ class Logic():
     tick = 0
     running = True
     FPS = 30
+    mousePos = (0, 0)
     #CUSTOM_EVENT = pygame.event.custom_type()
     events = [
         pg.QUIT, pg.KEYDOWN, pg.KEYUP, pg.MOUSEMOTION, pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP, pg.USEREVENT,
@@ -99,10 +98,10 @@ class Logic():
     def handle_keyup(event): return
     
     def handle_mousemotion(event):
-        Screen.mousePos = event.pos
+        Logic.mousePos = event.pos
 
     def handle_mousedown(event):
-        print(Canvas.get_element(Screen.mousePos))
+        print(Canvas.get_element(Logic.mousePos))
     
     def handle_mouseup(event): return
     def handle_userevent(event): return
@@ -304,13 +303,22 @@ class World():
                         y1 = int(point.y) + half
                         dataArray[x0:x1, y0:y1] = finalValue
 
-class PointerNode(DrawNode):
-    def __init__(self, surface, position, parent):
-        super().__init__(surface, position, parent)
+class UINode(DrawNode):
+    def __init__(self, index, position, parent):
+        super().__init__(pg.Surface((32, 32)), position, parent)
+        self.set_atlas_img(index)
+        self.index = index
+    def set_atlas_img(self, index:int) -> pg.Surface:
+        x, y = (index%8)*32, (index//8)*32
+        pg.Surface.blit(self.surface, UIicons, (x, y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
 
+class PointerNode(UINode):
+    def __init__(self, index, position, parent):
+        super().__init__(index, position, parent)
+    
     def update(self):
-        self.rect.topleft = Screen.mousePos
+        self.rect.topleft = Logic.mousePos
 
 class TextNode(DrawNode):
     def __init__(self, text, mainColor, bgColor, position, parent):
@@ -348,13 +356,15 @@ class BorderNode(DrawNode):
         return self.children
 
 Screen.setup()
+icon.set_colorkey("#FF00FF")
 Canvas.setup()
+UIicons = UIicons.convert()
 Logic.setup()
 
 World.Grid.size = np.array((32,32))
 World.Grid.data = np.zeros(World.Grid.size)
 
-pointer = PointerNode(pg.image.load(os.path.join(img_dir, "pointer.png")).convert(), (0,0), Canvas)
+pointer = PointerNode(0, (0,0), Canvas)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
