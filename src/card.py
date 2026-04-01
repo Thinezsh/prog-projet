@@ -14,15 +14,18 @@ class Card(Drawable):
     background_color:Color = Color(255,255,255)
     orig_pos:tuple[float, float]
     border_texture:pygame.Surface
+    back_texture:pygame.Surface
     border:pygame.Surface|None = None
     card_list:list
-
     on_remove:list[Callable[ ["Card"], None ]] = []
+    flipped:bool = False
+
 
     def __init__(self) -> None:
         self.shadow = pygame.Surface((self.width, self.height))
         self.shadow.set_alpha(100)
         self.border_texture = pygame.image.load('assets/carte_border.png').convert_alpha()
+        self.back_texture = pygame.image.load('assets/carte_back.png').convert_alpha()
         super().__init__()
 
     def draw(self, screen:pygame.Surface):
@@ -34,9 +37,12 @@ class Card(Drawable):
         # this is very much a placeholder: we're just drawing rectangles with text on them
         screen.blit(self.shadow, (self.x, self.y))
         # pygame.draw.rect(screen, (0,0,0,100), pygame.Rect(self.x, self.y, self.width, self.height))
-        pygame.draw.rect(screen, self.background_color, pygame.Rect(self.x, self.y + offset, self.width, self.height))
-        if self.border:
-            screen.blit(self.border, (self.x,self.y+offset))
+        if self.flipped:
+            screen.blit(self.back_texture, (self.x,self.y+offset))
+        else:
+            pygame.draw.rect(screen, self.background_color, pygame.Rect(self.x, self.y + offset, self.width, self.height))
+            if self.border_texture:
+                screen.blit(self.border_texture, (self.x,self.y+offset))
 
     ## Returns whether or not the position is over the card
     def is_in_region(self, pos):

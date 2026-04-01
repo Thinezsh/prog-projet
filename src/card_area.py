@@ -12,6 +12,7 @@ class CardArea(Drawable):
     card_limit:int = 10
     size:tuple[float, float] = (0,0)
     on_reordered:list[Callable[ [list[list[Card]]], None ]] = []
+    can_be_interacted_with:bool = True
 
     # Number of cards to reach the whole width.
     def __init__(self, size:tuple[float, float]) -> None:
@@ -74,6 +75,8 @@ class CardArea(Drawable):
         return self.children.pop()
 
     def process_event(self, event) -> bool | None:
+        if not self.can_be_interacted_with:
+            return
         value = False
         reversed_array = self.children.copy()
         reversed_array.reverse()

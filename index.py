@@ -1,13 +1,8 @@
-from random import Random
-from time import time
+
 import pygame
 
-from src.card import Card
-from src.card_area import CardArea
-from src.card_group_manager import CardGroupManager
-from src.deck import Deck
+from src import game
 from src.drawable import Drawable
-from src.soldier_data import StatBuff
 
 # pygame setup
 pygame.init()
@@ -18,24 +13,8 @@ running = True
 font = pygame.font.Font(None, 64)
 scene:list[Drawable] = []
 
-card_area:CardArea = CardArea((1000, 64*3.5))
-card_area.x = 50
-card_area.y = (720-64*3.5)
-scene.append(card_area)
-
-rand = Random()
-rand.seed(time())
-
-deck:Deck = Deck(font)
-deck.player_hand = card_area
-deck.x = screen.get_width()*0.95 - Card.width
-deck.y = screen.get_height()*0.95 - Card.height
-scene.append(deck)
-deck.shuffle(rand)
-
-cardgroup = CardGroupManager(rand)
-scene.append(cardgroup)
-card_area.on_reordered.append(cardgroup.check_bonus_from_area)
+game.setup_game(scene, screen, font)
+print(scene)
 
 while running:
     # poll for events
