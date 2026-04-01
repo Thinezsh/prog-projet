@@ -10,7 +10,6 @@ from src.soldier_data import SoldierData
 
 class CardArea(Drawable):
     card_limit:int = 10
-    #
     size:tuple[float, float] = (0,0)
     on_reordered:list[Callable[ [list[list[Card]]], None ]] = []
 
@@ -65,8 +64,11 @@ class CardArea(Drawable):
     def add_card(self, card:Card) -> bool:
         if len(self.children) >= self.card_limit:
             return False
+        card.card_list = self.children
         self.children.append(card)
+        card.on_remove = [self._on_remove]
         return True
+
 
     def pop_card(self) -> Card:
         return self.children.pop()
@@ -128,3 +130,8 @@ class CardArea(Drawable):
 
 
         return output
+
+    def _on_remove(self, card):
+        if card in self.children:
+            self.children.remove(card)
+        del card

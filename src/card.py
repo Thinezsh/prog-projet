@@ -1,4 +1,5 @@
 
+from typing import Callable
 from pygame import Color
 from src.drawable import Drawable, pygame
 
@@ -14,6 +15,9 @@ class Card(Drawable):
     orig_pos:tuple[float, float]
     border_texture:pygame.Surface
     border:pygame.Surface|None = None
+    card_list:list
+
+    on_remove:list[Callable[ ["Card"], None ]] = []
 
     def __init__(self) -> None:
         self.shadow = pygame.Surface((self.width, self.height))
@@ -69,3 +73,7 @@ class Card(Drawable):
             self.held = False
             self.selected = abs(event.pos[0] - self.orig_pos[0]) < Card.width \
                 and abs(event.pos[1] - self.orig_pos[1]) < Card.height and not self.selected
+
+    def remove(self):
+        for event in self.on_remove:
+            event(self)

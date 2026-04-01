@@ -36,6 +36,7 @@ class SoldierData:
     max_health:int = 20
     health:int = 20
     status_effect:str = "" # WARNING: this type may change because im dumb
+    buffs:list[StatBuff] = []
 
     def __init__(self, weapon_type, suit) -> None:
         stats = number_card_stats[weapon_type]
@@ -46,12 +47,34 @@ class SoldierData:
         self.defense = stats[2]
         self.range = stats[1]
         self.speed = stats[3]
+        self.buffs = []
 
     def apply_buff(self, buff:StatBuff):
-        self.attack += buff.attack
-        self.defense += buff.defense
-        self.range += buff.range
-        self.speed += buff.speed
+        self.buffs.append(buff)
+
+    def get_attack(self) -> int:
+        out = self.attack
+        for buff in self.buffs:
+            out += buff.attack
+        return out
+
+    def get_defense(self) -> int:
+        out = self.defense
+        for buff in self.buffs:
+            out += buff.defense
+        return out
+
+    def get_range(self) -> int:
+        out = self.range
+        for buff in self.buffs:
+            out += buff.range
+        return out
+
+    def get_speed(self) -> int:
+        out = self.speed
+        for buff in self.buffs:
+            out += buff.speed
+        return out
 
 
 suit_color = [
@@ -72,4 +95,12 @@ number_card_stats:list[tuple[int,int,int,int]] = [
     (2, 3, 2, 3),
     (2, 2, 3, 3),
     (1, 1, 3, 5)
+]
+
+modifier_buffs = [
+    StatBuff(1, -1, 0, 0),
+    StatBuff(1, 0, 0, -1),
+    StatBuff(0, 1, -1, 0),
+    StatBuff(-1, 0, 1, 0),
+    StatBuff(0, 0, -1, 1)
 ]

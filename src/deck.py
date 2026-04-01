@@ -8,7 +8,7 @@ import pygame
 
 from src.modifier_card import ModifierCard
 from src.soldier_card import SoldierCard
-from src.soldier_data import SoldierData
+from src.soldier_data import SoldierData, modifier_buffs
 
 
 class Deck(CardArea):
@@ -19,14 +19,14 @@ class Deck(CardArea):
         super().__init__((Card.width, Card.height))
         self.font = font
         for i in range(10):
-            new_card = ModifierCard()
+            new_card = ModifierCard(modifier_buffs[i//2])
             new_card.font = font
-            self.children.append(new_card)
+            self.add_card(new_card)
         for i in range(40):
             stats = SoldierData(i%10, i//10)
             new_card = SoldierCard(stats)
             new_card.font = font
-            self.children.append(new_card)
+            self.add_card(new_card)
 
     def draw(self, screen: pygame.Surface):
         top_card_offset = min(len(self.children), 32)
