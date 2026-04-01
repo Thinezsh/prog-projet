@@ -56,12 +56,20 @@ class Screen():
         Canvas.setup()
         Canvas.layout()
 
+class Mouse():
+    IDLE = 0
+    ACTIVE = 1
+    DRAGGING = 2
+    DROPPED = 3
+    position = (0,0)
+    state = 0
+    activeElement = None
+
 class Logic():
     clock = pg.time.Clock()
     tick = 0
     running = True
     FPS = 30
-    mousePos = (0, 0)
     #CUSTOM_EVENT = pygame.event.custom_type()
     events = [
         pg.QUIT, pg.KEYDOWN, pg.KEYUP, pg.MOUSEMOTION, pg.MOUSEBUTTONDOWN, pg.MOUSEBUTTONUP, pg.USEREVENT,
@@ -98,10 +106,10 @@ class Logic():
     def handle_keyup(event): return
     
     def handle_mousemotion(event):
-        Logic.mousePos = event.pos
+        Mouse.position = event.pos
 
     def handle_mousedown(event):
-        print(Canvas.get_element(Logic.mousePos))
+        print(Canvas.get_element(Mouse.position))
     
     def handle_mouseup(event): return
     def handle_userevent(event): return
@@ -308,17 +316,38 @@ class UINode(DrawNode):
         super().__init__(pg.Surface((32, 32)), position, parent)
         self.set_atlas_img(index)
         self.index = index
+        self.state = 0
     def set_atlas_img(self, index:int) -> pg.Surface:
         x, y = (index%8)*32, (index//8)*32
-        pg.Surface.blit(self.surface, UIicons, (x, y, 32, 32), None, )
+        pg.Surface.blit(self.surface, UIicons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
 
 class PointerNode(UINode):
     def __init__(self, index, position, parent):
         super().__init__(index, position, parent)
-    
     def update(self):
-        self.rect.topleft = Logic.mousePos
+        self.rect.topleft = Mouse.position  
+
+class GroupNode(DrawNode):
+    NULL_SURFACE = pg.Surface((10,10))
+    def __init__(self, alignment, position, size, parent):
+        self.alignment = alignment
+        super().__init__(GroupNode.NULL_SURFACE, position, parent)
+        self.rect.size = size
+    def layout(self):
+        if self.alignment == 1:
+            self.rect.topleft = (self.parent.rect.right - self.position[0], self.parent.rect.top + self.position[1])    
+    def draw(self):
+        return self.children
+
+class ButtonNode(UINode):
+    def __init__(self, index, position, parent):
+        super().__init__(index, position, parent)
+    #def layout(self):
+    #    if self.alignment == 1:
+    #        self.rect.topleft = (self.parent.rect.right - self.position[0], self.parent.rect.top + self.position[1])
+    #    return self.children
+
 
 class TextNode(DrawNode):
     def __init__(self, text, mainColor, bgColor, position, parent):
@@ -326,13 +355,9 @@ class TextNode(DrawNode):
         self.mainColor = mainColor
         self.bgColor = bgColor
         self.text = text
-        self.state = 0
     def update(self) -> None:
         self.text = str(int(Logic.clock.get_fps()*10)/10)
-        if not self.state:
-            self.surface = Canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
-        else:
-            self.surface = Canvas.consoleFont.render(self.text, False, self.bgColor, self.mainColor)
+        self.surface = Canvas.consoleFont.render(self.text, False, self.mainColor, self.bgColor)
 
 class BorderNode(DrawNode):
     def __init__(self, isLeftBorder, parent):
@@ -365,6 +390,11 @@ World.Grid.size = np.array((32,32))
 World.Grid.data = np.zeros(World.Grid.size)
 
 pointer = PointerNode(0, (0,0), Canvas)
+sideBar = GroupNode(1, (40,8), (32, 158), Canvas)
+parameters = ButtonNode(12, (0, 0), sideBar)
+mapZoomIn = ButtonNode(8, (0, 42), sideBar)
+mapZoomOut = ButtonNode(10, (0, 84), sideBar)
+mapReset = ButtonNode(14, (0, 126), sideBar)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
