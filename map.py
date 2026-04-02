@@ -83,7 +83,7 @@ class Logic():
     #np.random.seed(1973)
 
     def setup():
-        pg.key.set_repeat(250, 100)
+        #pg.key.set_repeat(250, 100)
         pg.event.set_allowed(Logic.events)
 
     def handle_events():
@@ -252,19 +252,19 @@ class World():
             self.tileWidth = np.array((sizeImg[0]//World.Grid.size[0], sizeImg[1]//World.Grid.size[1]))
             
             self.data.fill("purple")
-            #'''
+            '''
             dataArrayFinal  = pg.surfarray.pixels3d(self.data)
             for y in range(0, sizeImg[1], 8):
                 for x in range(0, sizeImg[0], 8):
                     dataArrayFinal[x:x+8,y:y+8,0]= int((x/1024 + y/1024)*255)
             '''
-            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//4, 4))
-            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size//2, 2))
-            World.Node.noiseMaps.append(World.noise(self.rect.size, World.Grid.size, 1))
+            World.Image.noiseMaps.append(World.noise((512, 512), World.Grid.size//4, 4))
+            World.Image.noiseMaps.append(World.noise((512, 512), World.Grid.size//2, 2))
+            World.Image.noiseMaps.append(World.noise((512, 512), World.Grid.size, 1))
 
-            dataArrayNoise1 = pg.surfarray.pixels2d(World.Node.noiseMaps[0].data)
-            dataArrayNoise2 = pg.surfarray.pixels2d(World.Node.noiseMaps[1].data)
-            dataArrayNoise3 = pg.surfarray.pixels2d(World.Node.noiseMaps[2].data)
+            dataArrayNoise1 = pg.surfarray.pixels2d(World.Image.noiseMaps[0].data)
+            dataArrayNoise2 = pg.surfarray.pixels2d(World.Image.noiseMaps[1].data)
+            dataArrayNoise3 = pg.surfarray.pixels2d(World.Image.noiseMaps[2].data)
             dataArrayFinal  = pg.surfarray.pixels3d(self.data)
             for y in range(sizeImg[1]):
                 for x in range(sizeImg[0]):
@@ -275,7 +275,8 @@ class World():
                         dataArrayFinal[x, y] = (finalValue-130)*2
                     else:
                         dataArrayFinal[x, y] = (40,finalValue,40)
-            '''
+            #'''
+            
     
     class noise():
         def __init__(self, size, tilesPerSide, samplesPerRow):
@@ -442,13 +443,17 @@ class WorldNode(DrawNode):
             node = stack.pop()
             stack += node.layout()
     
-    def scaleMap(self, change:float):
+    def scaleMap(self, change:float, stayCentered:bool=1):
         centerOld = self.rect.center
         self.scale = self.scale + change
         self.rect.size = (int(self.sizeBase[0]*self.scale), int(self.sizeBase[1]*self.scale))
         self.surface = pg.Surface(self.rect.size)
-        self.rect.center = centerOld
-        self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        if stayCentered:
+            self.rect.center = centerOld
+            self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        else:
+            self.rect.center = self.parent.rect.center
+            self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
         
         stack = Canvas.children[:]
         while len(stack):
@@ -460,7 +465,7 @@ class WorldNode(DrawNode):
     def zoomOut(self):
         self.scaleMap(-0.20)
     def reset(self):
-        self.scaleMap(-(self.scale-1))
+        self.scaleMap(-(self.scale-1), 0)
 
 Screen.setup()
 icon.set_colorkey("#FF00FF")
