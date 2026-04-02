@@ -60,10 +60,15 @@ class Mouse():
     IDLE = 0
     ACTIVE = 1
     DRAGGING = 2
-    DROPPED = 3
+    HOVER = 3
+    #DRAGGINGMAP = 4
     position = (0,0)
+    positionPrev = (0,0)
+    movement = (0, 0)
     state = 0
     activeElement = None
+    def isToHoverOver(element):
+        return isinstance(element, ButtonNode)
 
 class Logic():
     clock = pg.time.Clock()
@@ -106,12 +111,32 @@ class Logic():
     def handle_keyup(event): return
     
     def handle_mousemotion(event):
+        if Mouse.state == Mouse.ACTIVE:
+            Mouse.state = Mouse.DRAGGING
+        if Mouse.state == Mouse.DRAGGING:
+            Mouse.activeElement.ondrag()
+        elif Mouse.state != Mouse.DRAGGING:
+            Mouse.activeElement = Canvas.get_element(Mouse.position)
+
+            Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
+
+        Mouse.positionPrev = Mouse.position
         Mouse.position = event.pos
+        Mouse.movement = (Mouse.position[0] - Mouse.positionPrev[0], Mouse.position[1] - Mouse.positionPrev[1])
 
     def handle_mousedown(event):
-        print(Canvas.get_element(Mouse.position))
+        Mouse.state = Mouse.ACTIVE
+        Mouse.activeElement.onmousedown()
     
-    def handle_mouseup(event): return
+    def handle_mouseup(event):
+        if Mouse.state == Mouse.DRAGGING:
+            Mouse.activeElement.ondrop()
+        
+        Mouse.activeElement.onmouseup()
+        Mouse.activeElement = Canvas.get_element(Mouse.position)
+        
+        Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
+
     def handle_userevent(event): return
     
     def handle_windowresize(event): 
@@ -179,9 +204,12 @@ class Canvas():
             i += 1
         if i == 100:
             print("get_element is stalling")
-        if stack[0] != None and isinstance(stack[0], TextNode):
-            stack[0].state = 1
-        return stack[0]
+        return stack[0] if stack[0] != None else Canvas
+
+    def onmousedown(): return
+    def onmouseup(): return
+    def ondrag(): return
+    def ondrop(): return
 
 class DrawNode:
     def __init__(self, surface, position, parent):
@@ -206,21 +234,26 @@ class DrawNode:
     
     def contains(self, point:tuple) -> bool:
         return self.rect.collidepoint(point)
+    
+    def onmousedown(self): return
+    def onmouseup(self): return
+    def ondrag(self): return
+    def ondrop(self): return
 
 class World():
     class Grid():
         size = np.array((16, 16))
         data = []
     
-    class Node(DrawNode):
+    class Image():
         noiseMaps = []
-        def __init__(self, sizeImg:tuple=(512,512), position=(0,0), parent=Canvas):
-            super().__init__(pg.Surface(sizeImg, 0, 24).convert(), position, parent)
+        def __init__(self, sizeImg:tuple=(512,512)):
+            self.data = pg.Surface(sizeImg, 0, 24).convert()
             self.tileWidth = np.array((sizeImg[0]//World.Grid.size[0], sizeImg[1]//World.Grid.size[1]))
             
-            self.surface.fill("purple")
+            self.data.fill("purple")
             #'''
-            dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
+            dataArrayFinal  = pg.surfarray.pixels3d(self.data)
             for y in range(0, sizeImg[1], 8):
                 for x in range(0, sizeImg[0], 8):
                     dataArrayFinal[x:x+8,y:y+8,0]= int((x/1024 + y/1024)*255)
@@ -232,7 +265,7 @@ class World():
             dataArrayNoise1 = pg.surfarray.pixels2d(World.Node.noiseMaps[0].data)
             dataArrayNoise2 = pg.surfarray.pixels2d(World.Node.noiseMaps[1].data)
             dataArrayNoise3 = pg.surfarray.pixels2d(World.Node.noiseMaps[2].data)
-            dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
+            dataArrayFinal  = pg.surfarray.pixels3d(self.data)
             for y in range(sizeImg[1]):
                 for x in range(sizeImg[0]):
                     finalValue = int(dataArrayNoise1[x, y]*0.7 + dataArrayNoise2[x, y]*0.2 + dataArrayNoise3[x, y]*0.1)
@@ -243,11 +276,6 @@ class World():
                     else:
                         dataArrayFinal[x, y] = (40,finalValue,40)
             '''
-        
-        def layout(self):
-            self.position = (self.parent.rect.left+(self.parent.rect.width - self.rect.width)/2, self.parent.rect.top+(self.parent.rect.height - self.rect.height)/2)
-            self.rect.topleft = self.position
-            return self.children            
     
     class noise():
         def __init__(self, size, tilesPerSide, samplesPerRow):
@@ -317,16 +345,27 @@ class UINode(DrawNode):
         self.set_atlas_img(index)
         self.index = index
         self.state = 0
-    def set_atlas_img(self, index:int) -> pg.Surface:
+    def set_atlas_img(self, index:int) -> None:
         x, y = (index%8)*32, (index//8)*32
         pg.Surface.blit(self.surface, UIicons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
 
 class PointerNode(UINode):
+    INDEX_ATLAS = {
+        Mouse.IDLE: 0,
+        Mouse.ACTIVE:4,
+        Mouse.DRAGGING:5,
+        Mouse.HOVER:0
+    }
     def __init__(self, index, position, parent):
         super().__init__(index, position, parent)
     def update(self):
-        self.rect.topleft = Mouse.position  
+        self.rect.topleft = Mouse.position
+        if Mouse.state == Mouse.HOVER:
+            self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state]+((Logic.tick%Logic.FPS)>>4)*2)
+            #self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state]+((Logic.tick%Logic.FPS)>>3))
+        else: 
+            self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state])
 
 class GroupNode(DrawNode):
     NULL_SURFACE = pg.Surface((10,10))
@@ -336,17 +375,20 @@ class GroupNode(DrawNode):
         self.rect.size = size
     def layout(self):
         if self.alignment == 1:
-            self.rect.topleft = (self.parent.rect.right - self.position[0], self.parent.rect.top + self.position[1])    
+            self.rect.topleft = (self.parent.rect.right - self.position[0], self.parent.rect.top + self.position[1])   
+        return self.children
     def draw(self):
         return self.children
 
 class ButtonNode(UINode):
     def __init__(self, index, position, parent):
         super().__init__(index, position, parent)
-    #def layout(self):
-    #    if self.alignment == 1:
-    #        self.rect.topleft = (self.parent.rect.right - self.position[0], self.parent.rect.top + self.position[1])
-    #    return self.children
+        self.mouseDownFunc = lambda x : x
+    def onmousedown(self):
+        self.set_atlas_img(self.index+1)
+        self.mouseDownFunc()
+    def onmouseup(self):
+        self.set_atlas_img(self.index)
 
 
 class TextNode(DrawNode):
@@ -380,6 +422,46 @@ class BorderNode(DrawNode):
         pg.draw.rect(Canvas.cxt, "black", self.rect)
         return self.children
 
+class WorldNode(DrawNode):
+    def __init__(self, board, position, size, parent):
+        super().__init__(pg.Surface(size), position, parent)
+        self.scale = 1
+        self.board = board
+        self.sizeBase = size
+        self.surface.fill("red")
+    def draw(self):
+        pg.transform.scale(self.board.data, self.rect.size, self.surface)
+        Canvas.cxt.blit(self.surface, self.rect)
+        return self.children
+    def ondrag(self):
+        self.position = (self.position[0]+Mouse.movement[0], self.position[1]+Mouse.movement[1])
+        self.rect.topleft = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
+        
+        stack = Canvas.children[:]
+        while len(stack):
+            node = stack.pop()
+            stack += node.layout()
+    
+    def scaleMap(self, change:float):
+        centerOld = self.rect.center
+        self.scale = self.scale + change
+        self.rect.size = (int(self.sizeBase[0]*self.scale), int(self.sizeBase[1]*self.scale))
+        self.surface = pg.Surface(self.rect.size)
+        self.rect.center = centerOld
+        self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        
+        stack = Canvas.children[:]
+        while len(stack):
+            node = stack.pop()
+            stack += node.layout()
+
+    def zoomIn(self):
+        self.scaleMap(0.20)
+    def zoomOut(self):
+        self.scaleMap(-0.20)
+    def reset(self):
+        self.scaleMap(-(self.scale-1))
+
 Screen.setup()
 icon.set_colorkey("#FF00FF")
 Canvas.setup()
@@ -388,6 +470,7 @@ Logic.setup()
 
 World.Grid.size = np.array((32,32))
 World.Grid.data = np.zeros(World.Grid.size)
+board = World.Image((512, 512))
 
 pointer = PointerNode(0, (0,0), Canvas)
 sideBar = GroupNode(1, (40,8), (32, 158), Canvas)
@@ -398,8 +481,14 @@ mapReset = ButtonNode(14, (0, 126), sideBar)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
-board = World.Node((512,512), (0,0), Canvas)
-debugText = TextNode("TEST2", "red", "black", (0,0), board)
+world = WorldNode(board, (120, 120), (512, 512), Canvas)
+
+parameters.mouseDownFunc = lambda : print('azlek,')
+mapZoomIn.mouseDownFunc = world.zoomIn
+mapZoomOut.mouseDownFunc = world.zoomOut
+mapReset.mouseDownFunc = world.reset
+
+debugText = TextNode("TEST2", "red", "black", (0,0), world)
 
 while Logic.running:
     Logic.handle_events()
