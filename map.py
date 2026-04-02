@@ -67,6 +67,8 @@ class Mouse():
     movement = (0, 0)
     state = 0
     activeElement = None
+    activePosition = (0,0)
+    DRAGGING_THRESHOLD = 10
     def isToHoverOver(element):
         return isinstance(element, ButtonNode)
 
@@ -112,12 +114,14 @@ class Logic():
     
     def handle_mousemotion(event):
         if Mouse.state == Mouse.ACTIVE:
-            Mouse.state = Mouse.DRAGGING
-        if Mouse.state == Mouse.DRAGGING:
+            draggedX = Mouse.position[0] - Mouse.activePosition[0]
+            draggedY = Mouse.position[1] - Mouse.activePosition[1]
+            if abs(draggedX) > Mouse.DRAGGING_THRESHOLD or abs(draggedY) > Mouse.DRAGGING_THRESHOLD:
+                Mouse.state = Mouse.DRAGGING
+        elif Mouse.state == Mouse.DRAGGING:
             Mouse.activeElement.ondrag()
-        elif Mouse.state != Mouse.DRAGGING:
+        else:
             Mouse.activeElement = Canvas.get_element(Mouse.position)
-
             Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
 
         Mouse.positionPrev = Mouse.position
@@ -126,15 +130,16 @@ class Logic():
 
     def handle_mousedown(event):
         Mouse.state = Mouse.ACTIVE
+        Mouse.activePosition = Mouse.position
         Mouse.activeElement.onmousedown()
     
     def handle_mouseup(event):
         if Mouse.state == Mouse.DRAGGING:
             Mouse.activeElement.ondrop()
+        else:
+            Mouse.activeElement.onmouseup()
         
-        Mouse.activeElement.onmouseup()
         Mouse.activeElement = Canvas.get_element(Mouse.position)
-        
         Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
 
     def handle_userevent(event): return
@@ -389,6 +394,8 @@ class ButtonNode(UINode):
         self.set_atlas_img(self.index+1)
         self.mouseDownFunc()
     def onmouseup(self):
+        self.set_atlas_img(self.index)
+    def ondrop(self):
         self.set_atlas_img(self.index)
 
 
