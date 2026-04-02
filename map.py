@@ -252,7 +252,7 @@ class World():
             self.tileWidth = np.array((sizeImg[0]//World.Grid.size[0], sizeImg[1]//World.Grid.size[1]))
             
             self.data.fill("purple")
-            '''
+            #'''
             dataArrayFinal  = pg.surfarray.pixels3d(self.data)
             for y in range(0, sizeImg[1], 8):
                 for x in range(0, sizeImg[0], 8):
@@ -275,7 +275,7 @@ class World():
                         dataArrayFinal[x, y] = (finalValue-130)*2
                     else:
                         dataArrayFinal[x, y] = (40,finalValue,40)
-            #'''
+            '''
             
     
     class noise():
@@ -438,7 +438,7 @@ class WorldNode(DrawNode):
         self.position = (self.position[0]+Mouse.movement[0], self.position[1]+Mouse.movement[1])
         self.rect.topleft = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
         
-        stack = Canvas.children[:]
+        stack = self.children[:]
         while len(stack):
             node = stack.pop()
             stack += node.layout()
@@ -457,10 +457,15 @@ class WorldNode(DrawNode):
         
         pg.transform.scale(self.board.data, self.rect.size, self.surface)
         
-        stack = Canvas.children[:]
+        stack = self.children[:]
         while len(stack):
             node = stack.pop()
             stack += node.layout()
+    
+    def layout(self):
+        self.rect.center = self.parent.rect.center
+        self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        return self.children
 
     def zoomIn(self):
         self.scaleMap(20)
