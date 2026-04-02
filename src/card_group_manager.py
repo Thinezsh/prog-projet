@@ -42,7 +42,7 @@ class CardGroupManager(Drawable):
                 str(object) + " -> " + str(self.initial_groups[object]),
                 True, (0,0,0)
             )
-            screen.blit(textdata, (0,i*20))
+            screen.blit(textdata, (self.x,self.y + i*20))
             i += 1
         if self.active_bonus != 0:
             textdata = self.font.render(
@@ -51,14 +51,17 @@ class CardGroupManager(Drawable):
             )
             screen.blit(textdata, ((screen.get_width()-textdata.get_width())/2,screen.get_height()*0.5))
 
-
-    def check_bonus_from_area(self, combos):
+    def get_bonus_number(combos) -> int:
         number = 0
         for i in range(3):
             if len(combos) > i:
                 number += len(combos[i])
             number *= 10
         number //= 10
+        return number
+
+    def update_bonus_from_area(self, combos):
+        number = CardGroupManager.get_bonus_number(combos)
         # print(number)
         if number in self.initial_groups:
             self.active_bonus = number

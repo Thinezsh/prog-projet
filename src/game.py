@@ -41,8 +41,8 @@ def setup_game(scene, screen, font):
 
     cardgroup = CardGroupManager(rand)
     scene.append(cardgroup)
-    player_area.on_reordered.append(cardgroup.check_bonus_from_area)
-    opponent_area.on_reordered.append(cardgroup.check_bonus_from_area)
+    player_area.on_reordered.append(cardgroup.update_bonus_from_area)
+    # opponent_area.on_reordered.append(cardgroup.update_bonus_from_area)
 
     for _ in range(10):
         deck.transfer_top_card_to_area(player_area)

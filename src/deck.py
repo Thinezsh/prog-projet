@@ -55,7 +55,7 @@ class Deck(CardArea):
 
 
     def process_event(self, event) -> bool | None:
-        if len(self.children) == 0 or self.can_be_interacted_with:
+        if len(self.children) == 0 or not self.can_be_interacted_with:
             return
         if event.type == pygame.MOUSEBUTTONDOWN and self.is_pos_in_rect(event.pos, pygame.Rect(
             self.x, self.y, Card.width, Card.height
