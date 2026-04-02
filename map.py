@@ -426,12 +426,12 @@ class BorderNode(DrawNode):
 class WorldNode(DrawNode):
     def __init__(self, board, position, size, parent):
         super().__init__(pg.Surface(size), position, parent)
-        self.scale = 1
+        self.scale = 100
         self.board = board
         self.sizeBase = size
         self.surface.fill("red")
-    def draw(self):
         pg.transform.scale(self.board.data, self.rect.size, self.surface)
+    def draw(self):
         Canvas.cxt.blit(self.surface, self.rect)
         return self.children
     def ondrag(self):
@@ -445,8 +445,8 @@ class WorldNode(DrawNode):
     
     def scaleMap(self, change:float, stayCentered:bool=1):
         centerOld = self.rect.center
-        self.scale = self.scale + change
-        self.rect.size = (int(self.sizeBase[0]*self.scale), int(self.sizeBase[1]*self.scale))
+        self.scale = min(max(self.scale + change, 10), 300)
+        self.rect.size = (int(self.sizeBase[0]*(self.scale/100)), int(self.sizeBase[1]*(self.scale/100)))
         self.surface = pg.Surface(self.rect.size)
         if stayCentered:
             self.rect.center = centerOld
@@ -455,17 +455,19 @@ class WorldNode(DrawNode):
             self.rect.center = self.parent.rect.center
             self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
         
+        pg.transform.scale(self.board.data, self.rect.size, self.surface)
+        
         stack = Canvas.children[:]
         while len(stack):
             node = stack.pop()
             stack += node.layout()
 
     def zoomIn(self):
-        self.scaleMap(0.20)
+        self.scaleMap(20)
     def zoomOut(self):
-        self.scaleMap(-0.20)
+        self.scaleMap(-20)
     def reset(self):
-        self.scaleMap(-(self.scale-1), 0)
+        self.scaleMap(-(self.scale-100), 0)
 
 Screen.setup()
 icon.set_colorkey("#FF00FF")
@@ -486,7 +488,7 @@ mapReset = ButtonNode(14, (0, 126), sideBar)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
-world = WorldNode(board, (120, 120), (512, 512), Canvas)
+world = WorldNode(board, ((Canvas.rect.size[0]-512)>>1, (Canvas.rect.size[1]-512)>>1), (512, 512), Canvas)
 
 parameters.mouseDownFunc = lambda : print('azlek,')
 mapZoomIn.mouseDownFunc = world.zoomIn
