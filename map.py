@@ -66,11 +66,19 @@ class Mouse():
     positionPrev = (0,0)
     movement = (0, 0)
     state = 0
+    stateDecorative = 0
     activeElement = None
     activePosition = (0,0)
     DRAGGING_THRESHOLD = 10
     def isToHoverOver(element):
         return isinstance(element, ButtonNode)
+    def set_decorative():
+        Mouse.stateDecorative = 0
+        if Mouse.state == Mouse.DRAGGING:
+            if isinstance(Mouse.activeElement, WorldNode):
+                Mouse.stateDecorative = 1
+            else:
+                Mouse.stateDecorative = 2
 
 class Logic():
     clock = pg.time.Clock()
@@ -118,11 +126,13 @@ class Logic():
             draggedY = Mouse.position[1] - Mouse.activePosition[1]
             if abs(draggedX) > Mouse.DRAGGING_THRESHOLD or abs(draggedY) > Mouse.DRAGGING_THRESHOLD:
                 Mouse.state = Mouse.DRAGGING
+                Mouse.set_decorative()
         elif Mouse.state == Mouse.DRAGGING:
             Mouse.activeElement.ondrag()
         else:
             Mouse.activeElement = Canvas.get_element(Mouse.position)
             Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
+            Mouse.set_decorative()
 
         Mouse.positionPrev = Mouse.position
         Mouse.position = event.pos
@@ -130,6 +140,7 @@ class Logic():
 
     def handle_mousedown(event):
         Mouse.state = Mouse.ACTIVE
+        Mouse.set_decorative()
         Mouse.activePosition = Mouse.position
         Mouse.activeElement.onmousedown()
     
@@ -141,6 +152,7 @@ class Logic():
         
         Mouse.activeElement = Canvas.get_element(Mouse.position)
         Mouse.state = Mouse.HOVER if Mouse.isToHoverOver(Mouse.activeElement) else Mouse.IDLE
+        Mouse.set_decorative()
 
     def handle_userevent(event): return
     
@@ -371,7 +383,7 @@ class PointerNode(UINode):
             self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state]+((Logic.tick%Logic.FPS)>>4)*2)
             #self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state]+((Logic.tick%Logic.FPS)>>3))
         else: 
-            self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state])
+            self.set_atlas_img(PointerNode.INDEX_ATLAS[Mouse.state]+(Mouse.stateDecorative<<3))
 
 class GroupNode(DrawNode):
     NULL_SURFACE = pg.Surface((10,10))
@@ -397,7 +409,6 @@ class ButtonNode(UINode):
         self.set_atlas_img(self.index)
     def ondrop(self):
         self.set_atlas_img(self.index)
-
 
 class TextNode(DrawNode):
     def __init__(self, text, mainColor, bgColor, position, parent):
@@ -493,16 +504,16 @@ board = World.Image((512, 512))
 
 pointer = PointerNode(0, (0,0), Canvas)
 sideBar = GroupNode(1, (40,8), (32, 158), Canvas)
-parameters = ButtonNode(12, (0, 0), sideBar)
+parameters = ButtonNode(16, (0, 0), sideBar)
 mapZoomIn = ButtonNode(8, (0, 42), sideBar)
 mapZoomOut = ButtonNode(10, (0, 84), sideBar)
-mapReset = ButtonNode(14, (0, 126), sideBar)
+mapReset = ButtonNode(18, (0, 126), sideBar)
 fpscounter = TextNode("TEST", "red", "black", (0,0), Canvas)
 leftBorder = BorderNode(1, Canvas)
 rightBorder = BorderNode(0, Canvas)
 world = WorldNode(board, ((Canvas.rect.size[0]-512)>>1, (Canvas.rect.size[1]-512)>>1), (512, 512), Canvas)
 
-parameters.mouseDownFunc = lambda : print('azlek,')
+parameters.mouseDownFunc = lambda : print('SETTINGS!')
 mapZoomIn.mouseDownFunc = world.zoomIn
 mapZoomOut.mouseDownFunc = world.zoomOut
 mapReset.mouseDownFunc = world.reset
