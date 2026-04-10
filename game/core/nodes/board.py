@@ -1,0 +1,76 @@
+from ..node import Node
+import pygame as pg
+import numpy as np
+
+class BoardNode(Node):
+    def __init__(self, position, sizeGrid, sizeImg, parent):
+        super().__init__(pg.Surface(sizeImg, 0, 24).convert(), position, parent)
+        self.scale = 100
+        self.imgSizeBase = sizeImg
+        
+        self.tileWidth = (sizeImg[0]//sizeGrid[0], sizeImg[1]//sizeGrid[1])
+
+        self.surface.fill("red")
+        #dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
+        #for y in range(0, self.rect.height, self.tileWidth[1]):
+        #    for x in range(0, self.rect.width, self.tileWidth[0]):
+        #        dataArrayFinal[x:x+self.tileWidth[0],y:y+self.tileWidth[1],0]= int(((x/self.rect.width + y/self.rect.height))*127)
+            
+        self.baseSurface = pg.Surface.copy(self.surface)
+
+    
+    #def draw(self, cxt:pg.surface.Surface) -> list[Node]:
+    #    cxt.blit(self.baseSurface, self.rect)
+    #    return self.children
+    
+    def update_map(self, baseSurface:pg.Surface) -> None:
+        self.baseSurface = baseSurface
+        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
+
+    def on_dragging(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Dragging the map will move the map along with the cursor'''
+        self.position = (self.position[0]+action.rel[0], self.position[1]+action.rel[1])
+        self.rect.topleft = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
+        
+        stack = self.children[:]
+        while len(stack):
+            node = stack.pop()
+            stack += node.reset_layout()
+
+        return None
+    
+    def scale_map(self, change:float, stayCentered:bool=1):
+        centerOld = self.rect.center
+        
+        self.scale = min(max(self.scale + change, 10), 300)
+        self.rect.size = (int(self.imgSizeBase[0]*(self.scale/100)), int(self.imgSizeBase[1]*(self.scale/100)))
+        
+        self.surface = pg.Surface(self.rect.size)
+
+        self.rect.center = centerOld if stayCentered else self.parent.rect.center
+        self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        
+        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
+        
+        stack = self.children[:]
+        while len(stack):
+            node = stack.pop()
+            stack += node.reset_layout()
+    
+    def reset_layout(self) -> list[Node]:
+        self.rect.center = self.parent.rect.center
+        self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
+        return self.children
+
+    def zoom_in(self, instruction:pg.event.Event) -> None|pg.event.Event:
+        self.scale_map(20)
+        return None
+
+    def zoom_out(self, instruction:pg.event.Event) -> None|pg.event.Event:
+        self.scale_map(-20)
+        return None
+
+    def reset_zoom(self, instruction:pg.event.Event) -> None|pg.event.Event:
+        self.scale_map(-(self.scale-100), 0)
+        return None
+
