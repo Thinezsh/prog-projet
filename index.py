@@ -13,7 +13,8 @@ running = True
 font = pygame.font.Font(None, 64)
 scene:list[Drawable] = []
 
-scene = game.setup_game(scene, screen, font)
+game_instance:game.Game = game.Game()
+scene = game_instance.setup_game(scene, screen, font)
 print(scene)
 
 while running:

@@ -1,5 +1,6 @@
 
 
+from typing import Callable
 import pygame
 from src.button import Button
 from src.card import Card
@@ -12,6 +13,8 @@ class PlayerUI(Drawable):
     deck:Deck
     card_area:CardArea
     discards:int = 3
+    ready:list[Callable] = []
+
     def __init__(self, is_top_layer:bool, can_be_interacted_with:bool, font, rand, screen) -> None:
         super().__init__()
         self.card_area = CardArea((1000, 64*3.5))
@@ -36,8 +39,10 @@ class PlayerUI(Drawable):
             self.deck.transfer_top_card_to_area(self.card_area)
 
         if can_be_interacted_with:
-            self.discard_button = Button((60,20),(60, (screen.get_height()-256)), pygame.Color(255,0,0), "DISCARD", self.discard_cards)
+            self.discard_button = Button((60,40),(60, (screen.get_height()-300)), pygame.Color(255,0,0), "DISCARD", self.discard_cards)
+            self.play_button = Button((60,40),(130, (screen.get_height()-300)), pygame.Color(0,0,255), "PLAY", self.play_cards)
             self.children.append(self.discard_button)
+            self.children.append(self.play_button)
 
     def draw(self, screen: pygame.Surface):
         for child in self.children:
@@ -68,3 +73,8 @@ class PlayerUI(Drawable):
                     c += 1
         for _ in range(discarded_count):
             self.deck.transfer_top_card_to_area(self.card_area)
+
+    def play_cards(self):
+        self.card_area.can_be_sorted = False
+        for func in self.ready:
+            func(self)
