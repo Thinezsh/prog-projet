@@ -1,7 +1,7 @@
 from __future__ import annotations
 import pygame as pg
-from .mouse import Mouse
-from .keyboard import Keyboard
+from .controls.mouse import Mouse
+from .controls.keyboard import Keyboard
 from .user_events import UserEvents
 from typing import TYPE_CHECKING
 
