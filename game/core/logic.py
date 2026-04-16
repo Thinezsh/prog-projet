@@ -15,8 +15,7 @@ class Logic():
 
     def __init__(self, game:Game):
         #pg.key.set_repeat(250, 100)
-            #When we use this, slow operations, like making the game fullscreen, will make key events continue firing
-            #Set a key to fullscreen, and we go in an unbreakable loop
+        #When we use this, slow operations have make key events continue firing
         
         self.mouse = Mouse()
         self.keyboard = Keyboard()
@@ -37,10 +36,8 @@ class Logic():
                     instruction = self.keyboard.handle(event)
                 case pg.MOUSEMOTION | pg.MOUSEBUTTONUP | pg.MOUSEBUTTONDOWN:
                     instruction = self.mouse.handle(event)
-                case pg.WINDOWRESIZED | pg.WINDOWMOVED:# | pg.WINDOWFOCUSGAINED | pg.WINDOWFOCUSLOST:
+                case pg.WINDOWRESIZED | pg.WINDOWMOVED:
                     instruction = event
-                #case pg.USEREVENT:
-                #    pass
                 case _:
                     pass
             
@@ -48,21 +45,3 @@ class Logic():
                 instructions.append(instruction)
 
         return instructions
-    
-    """def dispatch(self, event:pg.event) -> pg.event.Event:
-        '''Takes an event and returns an instruction'''
-        instruction:pg.event.Event = pg.event.Event(pg.NOEVENT)
-        match event.type:
-            case pg.QUIT:
-                instruction = event
-            case pg.KEYDOWN | pg.KEYUP:
-                instruction = self.keyboard.handle(event)
-            case pg.MOUSEMOTION | pg.MOUSEBUTTONUP | pg.MOUSEBUTTONDOWN:
-                instruction = self.mouse.handle(event)
-            case pg.WINDOWRESIZED | pg.WINDOWMOVED:# | pg.WINDOWFOCUSGAINED | pg.WINDOWFOCUSLOST:
-                instruction = event
-            case pg.USEREVENT:
-                pass
-            case _:
-                pass
-        return instruction"""

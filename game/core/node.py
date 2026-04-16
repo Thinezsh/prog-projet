@@ -1,43 +1,49 @@
-# game/core/canvas.py
+from __future__ import annotations
 import pygame as pg
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .game import Game
+
 
 class Node:
-    def __init__(self, surface, position, parent):
+    '''template class for nodes, elements positionned, drawn and interacting by the scene'''
+    def __init__(self, surface:pg.Surface, position:tuple, parent:Game, context:dict):
         self.parent = parent
-        self.children = []
+        self.children:Node = []
         self.surface = surface
         self.rect = self.surface.get_rect()
         self.position = position
-        self.reset_layout()
+        self.reset_layout(context)
         self.parent.children.append(self)
         self.styleOnHover = 0
 
-    def reset_layout(self) -> None:
+    def reset_layout(self, context:dict) -> list[Node]:
         self.rect.topleft = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
         return self.children
 
-    def draw(self, cxt:pg.Surface) -> None:
-        cxt.blit(self.surface, self.rect)
+    def draw(self, display:pg.Surface) -> list[Node]:
+        display.blit(self.surface, self.rect)
         return self.children
 
-    def run(self, cxt:dict) -> list['Node']:
+    def run(self, context:dict) -> list[Node]:
         return self.children
     
     def contains(self, point:tuple) -> bool:
         return self.rect.collidepoint(point)
     
-    def on_mouse_down(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def on_mouse_down(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_mouse_down". returns None'''
         return None
-    def on_mouse_up(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def on_mouse_up(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_mouse_up". returns None'''
         return None
-    def on_drag_start(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def on_drag_start(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_start". returns None'''
         return None
-    def on_dragging(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def on_dragging(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_dragging". returns None'''
         return None
-    def on_drag_end(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def on_drag_end(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_end". returns None'''
         return None

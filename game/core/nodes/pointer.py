@@ -1,11 +1,15 @@
-# game/core/nodes/pointer.py
+from __future__ import annotations
 from .UI import UINode
 import pygame as pg
 from ..user_events import UserEvents
 from ..node import Node
-from ..scene import Scene
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..game import Game
 
 class PointerNode(UINode):
+    '''represents the pointer on the screen. Superficial'''
     STATES = {
         'IDLE':0,
         'HOVER':0,
@@ -17,11 +21,11 @@ class PointerNode(UINode):
         'DRAG_NULL':21,
         'DROP_NULL':0
     }
-    def __init__(self, index, position, parent):
-        super().__init__(index, position, parent)
+    def __init__(self, index:int, position:tuple, parent:Game, context:dict):
+        super().__init__(index, position, parent, context)
         self.state = 0
     
-    def handle(self, action:pg.event.Event, activeElement:None|Node|Scene) -> None:
+    def handle(self, action:pg.event.Event, context:dict) -> None:
         match action.type:
             case UserEvents.DRAG_START:
                 self.set_state('DRAG_CARD')
@@ -33,21 +37,22 @@ class PointerNode(UINode):
                 self.set_state('ACTIVE')
             case pg.MOUSEBUTTONUP:
                 self.set_state('IDLE')
-                state = 'HOVER' if activeElement and activeElement.styleOnHover else 'IDLE'
+                state = 'HOVER' if context.get('activeElement').styleOnHover else 'IDLE'
                 self.set_state(state)
             case pg.MOUSEMOTION:
                 self.position = action.pos
                 if self.state != 'ACTIVE':
-                    state = 'HOVER' if activeElement and activeElement.styleOnHover else 'IDLE'
+                    state = 'HOVER' if context.get('activeElement').styleOnHover else 'IDLE'
                     self.set_state(state)
             case _:
                 pass
     
-    def run(self, cxt:dict) -> list[Node]:
+    def run(self, context:dict) -> list[Node]:
         self.rect.topleft = self.position
         match self.state:
             case 'HOVER':
-                self.index = PointerNode.STATES['HOVER'] + ((cxt.get('tick')%cxt.get('fpsTarget'))*2  // cxt.get('fpsTarget')) * 2
+                self.index = PointerNode.STATES['HOVER']
+                self.index += ((context.get('tick')%context.get('fpsTarget'))*2  // context.get('fpsTarget')) * 2
                 self.set_atlas_img(self.index)
             case _:
                 pass

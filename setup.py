@@ -6,8 +6,8 @@ setup(
     packages=find_packages(),
     include_package_data=True,
     install_requires=[
-        # add your dependencies here
-        # e.g. "pygame>=2.0"
+        "pygame>=2.0",
+        "numpy>=2.4.3"
     ],
     entry_points={
         "console_scripts": [

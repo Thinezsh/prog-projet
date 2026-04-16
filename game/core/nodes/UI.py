@@ -1,15 +1,20 @@
-# game/core/nodes/UI.py
+from __future__ import annotations
 from ..node import Node
 import pygame as pg
-from ...assets.loader import image
+from ..resources import image
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..game import Game
 
 class UINode(Node):
+    '''template class for UI elements'''
     icons = None
-    def __init__(self, index, position, parent):
+    def __init__(self, index:int, position:tuple, parent:Game, context:dict):
         if UINode.icons == None:
             UINode.icons = pg.image.load(image('atlasUI.png')).convert()
         
-        super().__init__(pg.Surface((32, 32)), position, parent)
+        super().__init__(pg.Surface((32, 32)), position, parent, context)
         
         self.set_atlas_img(index)
         self.index = index

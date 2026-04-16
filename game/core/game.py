@@ -1,9 +1,14 @@
+from __future__ import annotations
 import pygame as pg
 from .screen import Screen
 from .board import Board
 from .logic import Logic
 from ..scenes.gameplay import GameScene
 from .user_events import UserEvents
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .scene import Scene
 
 class Game:
     """
@@ -18,14 +23,17 @@ class Game:
         self.clock = pg.time.Clock()
         self.tick = 0
         self.dt = 1.0
+        
+        self.sizeGrid = (8, 8)
+        self.sizeImg = (512, 512)
 
         self.screen = Screen(self)
         self.logic = Logic(self)
-        self.board = Board(self, (64, 64), (512, 512))
+        self.board = Board(self, self.sizeGrid, self.sizeImg)
         self.scene = GameScene(self, self.screen, self.board)
 
-        self.scene.boardAvatar.baseSurface = self.board.generate_world()
-        self.scene.boardAvatar.update_map(self.board.surface)
+        #self.scene.boardAvatar.baseSurface = self.board.generate_world()
+        #self.scene.boardAvatar.update_map(self.board.surface)
 
 
     def run(self) -> None:
@@ -35,10 +43,10 @@ class Game:
             instructions = self.logic.poll()
             self.handle(instructions)
             
-            if self.scene.nextScene == None:
+            if self.scene.typeNext == self.scene.TYPES['QUIT']:
                 break
-            if self.scene.nextScene != self.scene:
-                self.handle_scene_transition(self.scene)
+            if self.scene.typeNext != self.scene.type:
+                self.handle_scene_transition()
             
             self.scene.run(self.dt)
 
@@ -69,3 +77,6 @@ class Game:
                     pass
             if answer:
                 print("ANSWER",answer)
+
+    def handle_scene_transition(self) -> None:
+        raise NotImplementedError('Get to it for the param')

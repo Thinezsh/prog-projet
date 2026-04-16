@@ -1,6 +1,6 @@
 from __future__ import annotations
 import pygame as pg
-from ..assets.loader import image
+from .resources import image
 from .user_events import UserEvents
 from pygame._sdl2.video import Window
 import os
@@ -24,8 +24,10 @@ class Screen():
         pg.display.set_caption("SLIDESWIPE")
         icon = pg.image.load(image("icon.png"))
         pg.display.set_icon(icon)
+        #Set icon and caption
 
         pg.mouse.set_visible(False)
+        #Set mouse to invisible, because of icon
 
         self.size = (640, 480)
         self.sizeWindowed = (640, 480)
@@ -33,36 +35,31 @@ class Screen():
         self.aspectRatio = "4:3"
         self.mode = Screen.WINDOWED
         self.flags = pg.RESIZABLE
+        #Dafault values, that will soon change
 
         self.display:pg.Surface = None
         self.rect:pg.Rect = None
-        self.isWiderThanTall:bool = False
+        #These values will change in self.reset_display(
         
         self.game = game
 
-        self.reset_display()    #Create a window to find the monitor it starts on
+        self.reset_display()    #Create a temporary window
         
-        self.sdlWindow = Window.from_display_module()
         self.monitorSize = pg.display.get_desktop_sizes()
+        self.sdlWindow = Window.from_display_module()
         self.sizeFullscreen = self.monitorSize[self.sdlWindow.display_index]
+        #Find which monitor it was created on, and get its size
 
-        sizeWindW = (self.sizeFullscreen[0] >> 1) + (self.sizeFullscreen[0] >> 2)
-        sizeWindH = (self.sizeFullscreen[1] >> 1) + (self.sizeFullscreen[1] >> 2)
-        #The window size is halved from the monitor's size when beginning the game
-
-        aspectRatioRaw = sizeWindW/sizeWindH
-        if self.get_aspect_ratio() < aspectRatioRaw: # 16/9 < 17/9 more wide than tall
-            sizeWindW = int(sizeWindH*(self.get_aspect_ratio()))
-        else: # 4/3 > 16/9 more tall than wide
-            sizeWindH = int(sizeWindW/(self.get_aspect_ratio()))
-        #Make the dimensiosn representing the screen fit the aspect ratio.
+        self.rect.size = (int(self.sizeFullscreen[0] * 0.75), int(self.sizeFullscreen[1] * 0.75))
+        self.fit_screen()
         
-        self.sizeWindowed = (sizeWindW, sizeWindH)
+        self.sizeWindowed = self.rect.size
         self.size = self.sizeWindowed
-
         os.environ["SDL_VIDEO_CENTERED"] = "1"
+        #Screen will now always start off centered, three quarters the size of its monitor and windowed
+
         self.reset_display()
-        self.fit_screen()    
+        self.fit_screen()
         #Set the size, the position and open the window for real
     
     def reset_display(self) -> None:
@@ -71,12 +68,15 @@ class Screen():
         self.rect = self.display.get_rect()
 
     def get_display(self) -> pg.Surface:
+        '''get a reference to the display'''
         return self.display
     
     def get_rect(self) -> pg.Rect:
+        '''get a copy of the screen's rect'''
         return pg.Rect.copy(self.rect)
     
     def get_aspect_ratio(self) -> float:
+        '''get preferred aspect ratio'''
         return Screen.aspectRatioValues[self.aspectRatio]
     
     def handle(self, instruction:pg.event.Event) -> None|pg.event.Event:
@@ -123,26 +123,24 @@ class Screen():
         aspectRatioRaw = self.rect.width/self.rect.height
         if self.get_aspect_ratio() < aspectRatioRaw:
             # 16/9 < 17/9 more wide than tall
-            self.isWiderThanTall = True
             widthRaw = self.rect.width
             widthTarget = int(self.rect.height*(self.get_aspect_ratio()))
-            #This is what our scene's width should be to conform to the aspect ratio
+            #shrunk width that conforms to aspect ratio
             
             borderSize = int((widthRaw - widthTarget)/2)
-            #Borders on the sides of the screen
+            #size of a border on one of the sides of the screen
             
             self.rect.left = borderSize
             self.rect.width = widthTarget
             #Center and resize the rect representing the surface
         else:
             # 4/3 > 16/9 more tall than wide
-            self.isWiderThanTall = False
             heightRaw = self.rect.height
             heightTarget = int(self.rect.width/(self.get_aspect_ratio()))
-            #This is what our scene's height should be to conform to the aspect ratio
+            #shrunk height that conforms to aspect ratio
             
             borderSize = int((heightRaw - heightTarget)/2)
-            #Borders on the top and bottom of the screen
+            #size of a border on the top or the bottom of the screen
             
             self.rect.top = borderSize
             self.rect.height = heightTarget

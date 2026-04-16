@@ -1,4 +1,3 @@
-# game/core/keyboard.py
 import pygame as pg
 from ..user_events import UserEvents
 
