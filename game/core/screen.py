@@ -79,26 +79,28 @@ class Screen():
         '''get preferred aspect ratio'''
         return Screen.aspectRatioValues[self.aspectRatio]
     
-    def handle(self, instruction:pg.event.Event) -> None|pg.event.Event:
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles instructions and gives back an answer'''
-        match instruction.type:
+        match action.type:
             case pg.WINDOWFOCUSGAINED | pg.WINDOWFOCUSLOST:
                 pass
             case pg.WINDOWRESIZED:
-                return self.handle_resize(instruction)
+                return self.handle_resize(action)
             case pg.WINDOWMOVED:
-                return self.handle_moved(instruction)
+                return self.handle_moved(action)
             case UserEvents.TOGGLE_FULLSCREEN:
-                return self.handle_toggle_fullscreen(instruction)
+                return self.handle_toggle_fullscreen(action)
             case _:
                 pass
         return None
     
-    def handle_moved(self, instruction:pg.event.Event) -> None:
+    def handle_moved(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle moved events'''
         self.update_size_fullscreen()
         return None
     
-    def handle_toggle_fullscreen(self, instruction:pg.event.Event) -> None:
+    def handle_toggle_fullscreen(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle toggle_fullscreen events'''
         self.toggle_fullscreen()
         return None
     
@@ -107,9 +109,9 @@ class Screen():
         screenIndex = self.sdlWindow.display_index
         self.sizeFullscreen = self.monitorSize[screenIndex]
 
-    def handle_resize(self, event:pg.event) -> None:
+    def handle_resize(self, action:pg.event.Event) -> None|pg.event.Event:
         '''set size, refresh scene'''
-        self.size = event.x, event.y
+        self.size = action.x, action.y
         if self.mode == Screen.WINDOWED:
             self.sizeWindowed = self.size
             #Remember it for whenever we go back from fullscreen for comfort

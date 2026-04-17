@@ -1,15 +1,15 @@
 from __future__ import annotations
 import pygame as pg
 from ..core.scene import Scene
-from ..core.nodes.button import ButtonNode 
-from ..core.nodes.pointer import PointerNode 
-from ..core.nodes.group import GroupNode 
-from ..core.nodes.fps import FPSNode
-from ..core.nodes.border import BorderNode 
+from ..nodes.button import ButtonNode 
+from ..nodes.pointer import PointerNode 
+from ..nodes.group import GroupNode 
+from ..nodes.fps import FPSNode
+from ..nodes.border import BorderNode 
 from ..core.board import Board
-from ..core.nodes.board import BoardNode
+from ..nodes.board import BoardNode
 from ..core.user_events import UserEvents
-from ..core.nodes.text import TextNode
+from ..nodes.text import TextNode
 from ..core.node import Node
 from typing import TYPE_CHECKING
 
@@ -37,60 +37,60 @@ class GameScene(Scene):
         center = ((self.rect.size[0]-board.imgSize[0])>>1, (self.rect.size[1]-board.imgSize[1])>>1)
         self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
 
-        #parameters.mouseDownFunc = lambda instruction : print('SETTINGS!')
+        #parameters.mouseDownFunc = ...
         mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
         mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
         mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
 
         debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
     
-    def handle(self, instruction:pg.event.Event) -> None|pg.event.Event:
-        '''Handles instructions and gives back an answer'''
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
-        match instruction.type:
+        match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.TYPES['QUIT']
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                answer = self.handle_drag(instruction)
+                answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
-                answer = self.handle_mouse(instruction)
+                answer = self.handle_mouse(action)
             case _:
                 pass
-        self.pointer.handle(instruction, self.context)
+        self.pointer.handle(action, self.context)
         return answer
     
-    def handle_drag(self, instruction:pg.event.Event) -> None|pg.event.Event:
-        '''Handles instructions related to dragging the mouse and returns an answer'''
+    def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions related to dragging the mouse and returns an answer'''
         answer:None|pg.event.Event = None
-        match instruction.type:
+        match action.type:
             case UserEvents.DRAG_START:
-                answer = self.context.get('activeElement').on_drag_start(instruction, self.context)
+                answer = self.context.get('activeElement').on_drag_start(action, self.context)
                 self.context['mouseState'] = 'DRAG'
             case UserEvents.DRAGGING:
-                answer = self.context.get('activeElement').on_dragging(instruction, self.context)
-                self.context['mousePos'] = instruction.pos
+                answer = self.context.get('activeElement').on_dragging(action, self.context)
+                self.context['mousePos'] = action.pos
             case UserEvents.DRAG_END:
-                answer = self.context.get('activeElement').on_drag_end(instruction, self.context)
+                answer = self.context.get('activeElement').on_drag_end(action, self.context)
                 self.context['mouseState'] = 'IDLE'
             case _:
                 pass
         return answer
     
-    def handle_mouse(self, instruction:pg.event.Event) -> None|pg.event.Event:
-        '''Handles instructions related to moving the mouse and returns an answer'''
+    def handle_mouse(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions related to moving the mouse and returns an answer'''
         answer:None|pg.event.Event = None
-        match instruction.type:
+        match action.type:
             case pg.MOUSEBUTTONDOWN:
-                self.context['activeElement'] = self.get_element(instruction.pos)
-                answer = self.context.get('activeElement').on_mouse_down(instruction, self.context)
+                self.context['activeElement'] = self.get_element(action.pos)
+                answer = self.context.get('activeElement').on_mouse_down(action, self.context)
                 self.context['mouseState'] = 'ACTIVE'
             case pg.MOUSEBUTTONUP:
-                answer = self.context.get('activeElement').on_mouse_up(instruction, self.context)
-                self.context['activeElement'] = self.get_element(instruction.pos)
+                answer = self.context.get('activeElement').on_mouse_up(action, self.context)
+                self.context['activeElement'] = self.get_element(action.pos)
                 self.context['mouseState'] = 'IDLE'
             case pg.MOUSEMOTION:
-                self.context['activeElement'] = self.get_element(instruction.pos)
-                self.context['mousePos'] = instruction.pos
+                self.context['activeElement'] = self.get_element(action.pos)
+                self.context['mousePos'] = action.pos
             case _:
                 pass
         return answer

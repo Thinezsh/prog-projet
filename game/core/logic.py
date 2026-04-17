@@ -23,25 +23,25 @@ class Logic():
         self.game = game
 
     def poll(self) -> list[pg.event.Event]:
-        '''Polls for events and returns a list of instructions'''
-        instructions:list[pg.event.Event] = []
+        '''Polls for events and returns a list of actions'''
+        actions:list[pg.event.Event] = []
         
         for event in pg.event.get():
-            instruction:None|pg.event.Event = None
+            action:None|pg.event.Event = None
             
             match event.type:
                 case pg.QUIT:
-                    instruction = event
+                    action = event
                 case pg.KEYDOWN | pg.KEYUP:
-                    instruction = self.keyboard.handle(event)
+                    action = self.keyboard.handle(event)
                 case pg.MOUSEMOTION | pg.MOUSEBUTTONUP | pg.MOUSEBUTTONDOWN:
-                    instruction = self.mouse.handle(event)
+                    action = self.mouse.handle(event)
                 case pg.WINDOWRESIZED | pg.WINDOWMOVED:
-                    instruction = event
+                    action = event
                 case _:
                     pass
             
-            if instruction:
-                instructions.append(instruction)
+            if action:
+                actions.append(action)
 
-        return instructions
+        return actions

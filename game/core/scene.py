@@ -46,9 +46,9 @@ class Scene():
 
         self.styleOnHover:int = 0
     
-    def handle(self, instruction:pg.event.Event) -> None|pg.event.Event:
-        '''Handles instructions and gives back an answer'''
-        match instruction.type:
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions and gives back an answer'''
+        match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.TYPES['QUIT']
             case _:
@@ -72,9 +72,9 @@ class Scene():
         self.display.fill("#252525")
         stack = self.children[:]
         #Take all children
-        while len(stack):                   #While elements to run remain
-            node = stack.pop()              #Take the last one, further back on the screen
-            stack += node.draw(self.display)    #run it and get its children nodes
+        while len(stack):                                   #While elements to run remain
+            node = stack.pop()                              #Take the last one, further back on the screen
+            stack += node.draw(self.display, self.context)  #run it and get its children nodes
 
     def reset_layout(self, screen:Screen) -> None:
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''
@@ -100,18 +100,18 @@ class Scene():
                 stack = node.children + [node]
         return stack[0]
     
-    def on_mouse_down(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
-    def on_mouse_up(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
-    def on_drag_start(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_drag_start(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
-    def on_dragging(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_dragging(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
-    def on_drag_end(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_drag_end(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None

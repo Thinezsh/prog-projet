@@ -1,10 +1,10 @@
 from __future__ import annotations
-from ..node import Node
+from ..core.node import Node
 import pygame as pg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class TextNode(Node):
     '''Represents basic text. #TODO: change font'''

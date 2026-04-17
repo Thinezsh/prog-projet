@@ -1,12 +1,12 @@
 from __future__ import annotations
 from .UI import UINode
 import pygame as pg
-from ..user_events import UserEvents
-from ..node import Node
+from ..core.user_events import UserEvents
+from ..core.node import Node
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class PointerNode(UINode):
     '''represents the pointer on the screen. Superficial'''
@@ -26,6 +26,7 @@ class PointerNode(UINode):
         self.state = 0
     
     def handle(self, action:pg.event.Event, context:dict) -> None:
+        '''mouse shows user actions'''
         match action.type:
             case UserEvents.DRAG_START:
                 self.set_state('DRAG_CARD')
@@ -48,6 +49,7 @@ class PointerNode(UINode):
                 pass
     
     def run(self, context:dict) -> list[Node]:
+        '''the cursor can have animation on some states, implement them here'''
         self.rect.topleft = self.position
         match self.state:
             case 'HOVER':
@@ -59,6 +61,7 @@ class PointerNode(UINode):
         return self.children
 
     def set_state(self, state:str) -> None:
+        '''set state and corresponding index'''
         self.state = state
         self.index = PointerNode.STATES[state]
         self.set_atlas_img(self.index)

@@ -40,8 +40,8 @@ class Game:
         "Runs the current scene which can switch, or return None to quit"
         
         while True:
-            instructions = self.logic.poll()
-            self.handle(instructions)
+            actions = self.logic.poll()
+            self.handle(actions)
             
             if self.scene.typeNext == self.scene.TYPES['QUIT']:
                 break
@@ -58,20 +58,20 @@ class Game:
 
         pg.quit()
     
-    def handle(self, instructions:list[pg.event.Event]) -> None:
-        '''reroutes instructions and handles answers'''
-        for instruction in instructions:
+    def handle(self, actions:list[pg.event.Event]) -> None:
+        '''reroutes actions and handles answers'''
+        for action in actions:
             answer:None|pg.event.Event = None
 
-            match instruction.type:
+            match action.type:
                 case pg.QUIT:
-                    answer = self.scene.handle(instruction)
+                    answer = self.scene.handle(action)
                 case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                    answer = self.scene.handle(instruction)
+                    answer = self.scene.handle(action)
                 case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
-                    answer = self.scene.handle(instruction)
+                    answer = self.scene.handle(action)
                 case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
-                    self.screen.handle(instruction)
+                    self.screen.handle(action)
                     self.scene.reset_layout(self.screen)
                 case _:
                     pass

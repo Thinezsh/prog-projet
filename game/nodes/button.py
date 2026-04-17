@@ -5,7 +5,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class ButtonNode(UINode):
     '''represents a button to click'''
@@ -14,23 +14,26 @@ class ButtonNode(UINode):
         self.mouseDownFunc: Callable[[pg.event.Event], None|pg.event.Event] = ButtonNode.undefined_click_function
         self.styleOnHover = 1
     
-    def undefined_click_function(instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def undefined_click_function(action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''This method is called by buttons with undefined behavior on click. returns None'''
         print('Button with no attached method to call on click. Pls fix')
         return None
     
-    def null_click_function(instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def null_click_function(action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''This method is called by buttons with explicitly no behavior on click. returns None'''
         return None
     
-    def on_mouse_down(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''buttons change appearance by incrementing atlas index and call mouse down function'''
         self.set_atlas_img(self.index+1)
-        return self.mouseDownFunc(instruction, context)
+        return self.mouseDownFunc(action, context)
     
-    def on_mouse_up(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''buttons don't do anything on mouse up because I don't want them to'''
         self.set_atlas_img(self.index)
         return None
     
-    def on_drag_end(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def on_drag_end(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''buttons need to handle drag end or mouse up because mouse down will lead to either one based on the user's actions'''
         self.set_atlas_img(self.index)
         return None

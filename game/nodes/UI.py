@@ -1,11 +1,11 @@
 from __future__ import annotations
-from ..node import Node
+from ..core.node import Node
 import pygame as pg
-from ..resources import image
+from ..core.resources import image
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class UINode(Node):
     '''template class for UI elements'''
@@ -20,6 +20,7 @@ class UINode(Node):
         self.index = index
 
     def set_atlas_img(self, index:int) -> None:
+        '''the index will get a corresponding image out of the atlas'''
         x, y = (index%8)*32, (index//8)*32
         pg.Surface.blit(self.surface, UINode.icons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")

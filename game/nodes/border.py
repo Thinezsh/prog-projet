@@ -1,10 +1,10 @@
 from __future__ import annotations
-from ..node import Node
+from ..core.node import Node
 import pygame as pg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class BorderNode(Node):
     '''represents the borders of the parent based on rect'''
@@ -13,6 +13,7 @@ class BorderNode(Node):
         super().__init__(pg.Surface((10,10)), (0, 0), parent, context)
     
     def reset_layout(self, context:dict={}) -> list[Node]:
+        '''the borders will always stick to the sides of the screen'''
         self.rect.topleft = (0,0)
         if self.parent.rect.left != 0:
             self.rect.width = self.parent.rect.left+1
@@ -26,6 +27,7 @@ class BorderNode(Node):
                 self.rect.top = self.parent.rect.bottom
         return self.children
     
-    def draw(self, display:pg.Surface) -> list[Node]:
+    def draw(self, display:pg.Surface, context:dict) -> list[Node]:
+        '''the borders don't use the surface, they draw black for now'''
         pg.draw.rect(display, "black", self.rect)
         return self.children

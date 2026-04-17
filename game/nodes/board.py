@@ -1,12 +1,12 @@
 from __future__ import annotations
-from ..node import Node
+from ..core.node import Node
 import pygame as pg
 import numpy as np
-from ..user_events import UserEvents
+from ..core.user_events import UserEvents
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..game import Game
+    from ..core.game import Game
 
 class BoardNode(Node):
     '''node representing the board'''
@@ -26,6 +26,7 @@ class BoardNode(Node):
         self.baseSurface = pg.Surface.copy(self.surface)
 
     def update_map(self, baseSurface:pg.Surface) -> None:
+        '''update the node's surface with the parameter'''
         self.baseSurface = baseSurface
         pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
 
@@ -42,6 +43,7 @@ class BoardNode(Node):
         return None
     
     def scale_map(self, change:float, stayCentered:bool, context:dict):
+        '''change the size of the map'''
         centerOld = self.rect.center
         
         self.scale = min(max(self.scale + change, 10), 300)
@@ -60,24 +62,29 @@ class BoardNode(Node):
             stack += node.reset_layout(context)
     
     def reset_layout(self, context:dict) -> list[Node]:
+        '''the map will always recenter whenever we change the size of the screen'''
         self.rect.center = self.parent.rect.center
         self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
         return self.children
 
-    def zoom_in(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def zoom_in(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''link this function with a button to change the size of the board'''
         self.scale_map(20, 1, context)
         return None
 
-    def zoom_out(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def zoom_out(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''link this function with a button to change the size of the board'''
         self.scale_map(-20, 1, context)
         return None
 
-    def reset_zoom(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def reset_zoom(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''link this function with a button to reset the board's size and position'''
         self.scale_map(-(self.scale-100), 0, context)
         return None
     
-    def on_mouse_up(self, instruction:pg.event.Event, context:dict) -> None|pg.event.Event:
-        targetPos = (instruction.pos[0] - self.rect.left, instruction.pos[1] - self.rect.top)
+    def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''custom function to find clicked position and relay it back to game'''
+        targetPos = (action.pos[0] - self.rect.left, action.pos[1] - self.rect.top)
         targetPos = (targetPos[0] // self.tileWidth[0], targetPos[1] // self.tileWidth[1])
         return pg.event.Event(UserEvents.MAP_CLICK, {"pos":targetPos})
 
