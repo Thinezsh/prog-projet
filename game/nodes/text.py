@@ -4,12 +4,12 @@ import pygame as pg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class TextNode(Node):
     '''Represents basic text. #TODO: change font'''
     consoleFont = None
-    def __init__(self, text:str, mainColor:pg.Color, bgColor:pg.Color, position:tuple, parent:Game, context:dict):
+    def __init__(self, text:str, mainColor:pg.Color, bgColor:pg.Color, position:tuple, parent:Scene|Node, context:dict):
         if TextNode.consoleFont == None:
             TextNode.consoleFont = pg.font.SysFont('Arial', 20)
         

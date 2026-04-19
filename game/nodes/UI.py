@@ -5,12 +5,12 @@ from ..core.resources import image
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class UINode(Node):
     '''template class for UI elements'''
     icons = None
-    def __init__(self, index:int, position:tuple, parent:Game, context:dict):
+    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
         if UINode.icons == None:
             UINode.icons = pg.image.load(image('atlasUI.png')).convert()
         

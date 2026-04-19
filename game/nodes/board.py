@@ -6,11 +6,11 @@ from ..core.user_events import UserEvents
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class BoardNode(Node):
     '''node representing the board'''
-    def __init__(self, position:tuple, sizeGrid:tuple, sizeImg:tuple, parent:Game, context:dict):
+    def __init__(self, position:tuple, sizeGrid:tuple, sizeImg:tuple, parent:Scene|Node, context:dict):
         super().__init__(pg.Surface(sizeImg, 0, 24).convert(), position, parent, context)
         self.scale = 100
         self.imgSizeBase = sizeImg

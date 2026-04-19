@@ -4,11 +4,11 @@ import pygame as pg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class BorderNode(Node):
     '''represents the borders of the parent based on rect'''
-    def __init__(self, isLeftBorder:bool, parent:Game, context:dict):
+    def __init__(self, isLeftBorder:bool, parent:Scene|Node, context:dict):
         self.isLeftBorder = isLeftBorder
         super().__init__(pg.Surface((10,10)), (0, 0), parent, context)
     

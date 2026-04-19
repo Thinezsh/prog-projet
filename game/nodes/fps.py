@@ -5,11 +5,11 @@ from ..core.node import Node
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class FPSNode(TextNode):
     '''represents fps'''
-    def __init__(self, mainColor:pg.Color, bgColor:pg.Color, position:tuple, parent:Game, context:dict):
+    def __init__(self, mainColor:pg.Color, bgColor:pg.Color, position:tuple, parent:Scene|Node, context:dict):
         text = "--.-"
         super().__init__(text, mainColor, bgColor, position, parent, context)
         

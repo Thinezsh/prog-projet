@@ -4,12 +4,12 @@ import pygame as pg
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class GroupNode(Node):
     '''represents a node used for grouping nodes together and aligning them locally'''
     NULL_SURFACE = None
-    def __init__(self, alignment:int, position:tuple, size:tuple, parent:Game, context:dict):
+    def __init__(self, alignment:int, position:tuple, size:tuple, parent:Scene|Node, context:dict):
         if GroupNode.NULL_SURFACE == None:
             GroupNode.NULL_SURFACE = pg.Surface((10,10))
         self.alignment = alignment

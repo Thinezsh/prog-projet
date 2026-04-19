@@ -5,11 +5,11 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..core.game import Game
+    from ..core.game import Scene
 
 class ButtonNode(UINode):
     '''represents a button to click'''
-    def __init__(self, index:int, position:tuple, parent:Game, context:dict):
+    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
         super().__init__(index, position, parent, context)
         self.mouseDownFunc: Callable[[pg.event.Event], None|pg.event.Event] = ButtonNode.undefined_click_function
         self.styleOnHover = 1
