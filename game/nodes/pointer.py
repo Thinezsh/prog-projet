@@ -21,9 +21,9 @@ class PointerNode(UINode):
         'DRAG_NULL':21,
         'DROP_NULL':0
     }
-    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
-        super().__init__(index, position, parent, context)
-        self.state = 0
+    def __init__(self, parent:Scene|Node, context:dict):
+        self.state = PointerNode.STATES['IDLE']
+        super().__init__(self.state, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
     
     def handle(self, action:pg.event.Event, context:dict) -> None:
         '''mouse shows user actions'''

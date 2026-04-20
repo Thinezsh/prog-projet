@@ -3,20 +3,21 @@ from .UI import UINode
 import pygame as pg
 from collections.abc import Callable
 from typing import TYPE_CHECKING
+from ..core.node import Node
 
 if TYPE_CHECKING:
     from ..core.game import Scene
 
 class ButtonNode(UINode):
     '''represents a button to click'''
-    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
-        super().__init__(index, position, parent, context)
+    def __init__(self, index:int, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
+        super().__init__(index, position, positionMode, parent, context)
         self.mouseDownFunc: Callable[[pg.event.Event], None|pg.event.Event] = ButtonNode.undefined_click_function
         self.styleOnHover = 1
     
     def undefined_click_function(action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''This method is called by buttons with undefined behavior on click. returns None'''
-        print('Button with no attached method to call on click. Pls fix')
+        raise LookupError('This button has not been given a function on click')
         return None
     
     def null_click_function(action:pg.event.Event, context:dict) -> None|pg.event.Event:

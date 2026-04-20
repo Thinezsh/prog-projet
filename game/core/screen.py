@@ -1,6 +1,6 @@
 from __future__ import annotations
 import pygame as pg
-from .resources import image
+from . import resources
 from .user_events import UserEvents
 from pygame._sdl2.video import Window
 import os
@@ -22,7 +22,7 @@ class Screen():
 
     def __init__(self, game:Game):
         pg.display.set_caption("SLIDESWIPE")
-        icon = pg.image.load(image("icon.png"))
+        icon = pg.image.load(resources.image("icon.png"))
         pg.display.set_icon(icon)
         #Set icon and caption
 
@@ -125,6 +125,7 @@ class Screen():
         aspectRatioRaw = self.rect.width/self.rect.height
         if self.get_aspect_ratio() < aspectRatioRaw:
             # 16/9 < 17/9 more wide than tall
+            self.isWiderThanTall = True
             widthRaw = self.rect.width
             widthTarget = int(self.rect.height*(self.get_aspect_ratio()))
             #shrunk width that conforms to aspect ratio
@@ -137,6 +138,7 @@ class Screen():
             #Center and resize the rect representing the surface
         else:
             # 4/3 > 16/9 more tall than wide
+            self.isWiderThanTall = False
             heightRaw = self.rect.height
             heightTarget = int(self.rect.width/(self.get_aspect_ratio()))
             #shrunk height that conforms to aspect ratio

@@ -10,8 +10,8 @@ if TYPE_CHECKING:
 
 class BoardNode(Node):
     '''node representing the board'''
-    def __init__(self, position:tuple, sizeGrid:tuple, sizeImg:tuple, parent:Scene|Node, context:dict):
-        super().__init__(pg.Surface(sizeImg, 0, 24).convert(), position, parent, context)
+    def __init__(self, sizeGrid:tuple, sizeImg:tuple, parent:Scene|Node, context:dict):
+        super().__init__(pg.Surface(sizeImg, 0, 24).convert(), (0, 0), 'UNUSED', parent, context)
         self.scale = 100
         self.imgSizeBase = sizeImg
         
@@ -35,10 +35,7 @@ class BoardNode(Node):
         self.position = (self.position[0]+action.rel[0], self.position[1]+action.rel[1])
         self.rect.topleft = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
         
-        stack = self.children[:]
-        while len(stack):
-            node = stack.pop()
-            stack += node.reset_layout(context)
+        self.reset_layout_local(context)
 
         return None
     
@@ -56,10 +53,7 @@ class BoardNode(Node):
         
         pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
         
-        stack = self.children[:]
-        while len(stack):
-            node = stack.pop()
-            stack += node.reset_layout(context)
+        self.reset_layout_local(context)
     
     def reset_layout(self, context:dict) -> list[Node]:
         '''the map will always recenter whenever we change the size of the screen'''

@@ -24,11 +24,17 @@ class Scene():
     }
 
     def __init__(self, game:Game, screen:Screen):
-        self.display = screen.get_display()
-        self.rect = screen.get_rect()
-        
+        self.display = None
+        self.rect = None
+
+        self.aspectRatio = 1
+        self.borderSize = 0
+        self.isWiderThanTall = False
+
         self.children:list[Node] = []
         #The children are drawn last to first, and searched first to last on click
+
+        self.reset_layout(screen)
 
         self.context = {
             'tick':0,
@@ -80,6 +86,14 @@ class Scene():
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''
         self.display = screen.get_display()
         self.rect = screen.get_rect()
+
+        self.aspectRatio = screen.get_aspect_ratio()
+        if self.rect.left != 0:
+            self.isWiderThanTall = True
+            self.borderSize = self.rect.left
+        else:
+            self.isWiderThanTall = False
+            self.borderSize = self.rect.top
 
         stack = self.children[:]
         #Take all children

@@ -25,24 +25,27 @@ class GameScene(Scene):
         self.type = Scene.TYPES['GAMEPLAY']
         self.typeNext = Scene.TYPES['GAMEPLAY']
 
-        self.pointer = PointerNode(0, (0,0), self, self.context)
-        sideBar = GroupNode(1, (40,8), (32, 158), self, self.context)
-        parameters = ButtonNode(16, (0, 0), sideBar, self.context)
-        mapZoomIn = ButtonNode(8, (0, 42), sideBar, self.context)
-        mapZoomOut = ButtonNode(10, (0, 84), sideBar, self.context)
-        mapReset = ButtonNode(18, (0, 126), sideBar, self.context)
-        fpscounter = FPSNode("red", "black", (0,0), self, self.context)
+        self.pointer = PointerNode(self, self.context)
+        
+        sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
+        parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+
+        fpscounter = FPSNode('title', 40, 'red', 'black', (0, 0), 'ABSOLUTE_TOP_LEFT', self, self.context)
+        
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
-        center = ((self.rect.size[0]-board.imgSize[0])>>1, (self.rect.size[1]-board.imgSize[1])>>1)
-        self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
+        
+        self.boardAvatar = BoardNode(board.gridSize, board.imgSize, self, self.context)
 
-        #parameters.mouseDownFunc = ...
+        parameters.mouseDownFunc = self.open_settings
         mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
         mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
         mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
 
-        debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
+        debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
@@ -58,6 +61,10 @@ class GameScene(Scene):
                 pass
         self.pointer.handle(action, self.context)
         return answer
+    
+    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        self.typeNext = Scene.TYPES['SETTINGS']
+        return None
     
     def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions related to dragging the mouse and returns an answer'''

@@ -1,6 +1,12 @@
 from __future__ import annotations
 from ..core.node import Node
 import pygame as pg
+from ..core import resources
+
+if not pg.freetype.get_init():
+    import pygame.freetype
+    pg.freetype.init()
+
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -8,12 +14,25 @@ if TYPE_CHECKING:
 
 class TextNode(Node):
     '''Represents basic text. #TODO: change font'''
-    consoleFont = None
-    def __init__(self, text:str, mainColor:pg.Color, bgColor:pg.Color, position:tuple, parent:Scene|Node, context:dict):
-        if TextNode.consoleFont == None:
-            TextNode.consoleFont = pg.font.SysFont('Arial', 20)
+    initialised = False
+    fonts = {
+        'main':None,
+        'console':None
+    }
+    def __init__(self, text:str, font:str, size:int, mainColor:pg.Color, bgColor:pg.Color, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
+        if not TextNode.initialised:
+            TextNode.fonts['console'] = pg.freetype.SysFont('Arial', 20)
+            TextNode.fonts['main'] = pg.freetype.Font(resources.font('main.ttf'), 20)
+            TextNode.fonts['title'] = pg.freetype.Font(resources.font('title.ttf'), 20)
+            
+            TextNode.initialised = True
         
-        super().__init__(TextNode.consoleFont.render(text, False, mainColor, bgColor), position, parent, context)
+        self.size = size
+        self.font = font
+        
+        self.surface = TextNode.fonts[font].render(text, mainColor, bgColor, pg.freetype.STYLE_DEFAULT, 0, self.size)[0]
+
+        super().__init__(self.surface, position, positionMode, parent, context)
         
         self.mainColor = mainColor
         self.bgColor = bgColor

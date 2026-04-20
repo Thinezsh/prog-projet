@@ -8,20 +8,59 @@ if TYPE_CHECKING:
 
 class Node:
     '''template class for nodes, elements positionned, drawn and interacting by the scene'''
-    def __init__(self, surface:pg.Surface, position:tuple, parent:Game, context:dict):
+
+    positionModes = {
+        'ABSOLUTE_TOP_LEFT':0,
+        'ABSOLUTE_TOP_RIGHT':1,
+        'ABSOLUTE_BOTTOM_RIGHT':2,
+        'ABSOLUTE_BOTTOM_LEFT':3,
+        'RELATIVE':4,
+        'RELATIVE_CENTERED':5,
+        'UNUSED':6
+    }
+
+    def __init__(self, surface:pg.Surface, position:tuple, positionMode:str, parent:Game, context:dict):
         self.parent = parent
         self.children:Node = []
+        
         self.surface = surface
         self.rect = self.surface.get_rect()
+        
         self.position = position
+        self.positionMode = positionMode
+
         self.reset_layout(context)
         self.parent.children.append(self)
         self.styleOnHover = 0
 
     def reset_layout(self, context:dict) -> list[Node]:
         '''template method to reposition the element on the screen'''
-        self.rect.topleft = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
+
+        match self.positionMode:
+            case 'ABSOLUTE_TOP_LEFT':
+                self.rect.topleft = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
+            case 'ABSOLUTE_TOP_RIGHT':
+                self.rect.topright = (self.parent.rect.right-self.position[0], self.parent.rect.top+self.position[1])
+            case 'ABSOLUTE_BOTTOM_RIGHT':
+                self.rect.bottomright = (self.parent.rect.right-self.position[0], self.parent.rect.bottom-self.position[1])
+            case 'ABSOLUTE_BOTTOM_LEFT':
+                self.rect.bottomleft = (self.parent.rect.left+self.position[0], self.parent.rect.bottom-self.position[1])
+        
+            case 'RELATIVE':
+                self.rect.topleft = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
+            case 'RELATIVE_CENTERED':
+                self.rect.center = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
+        
         return self.children
+    
+    def reset_layout_local(self, context:dict) -> None:
+        '''template method to reposition local elements'''
+        stack = self.children[:]
+        while len(stack):
+            node = stack.pop()
+            stack += node.reset_layout(context)
+        
+        return
 
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         '''template method to draw the element on the screen'''

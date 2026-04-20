@@ -10,3 +10,7 @@ def image(name:str) -> str:
 def sound(name:str) -> str:
     '''returns an absolute path to a sound file'''
     return os.path.join(BASE_PATH, "sounds", name)
+
+def font(name:str) -> str:
+    '''returns an absolute path to a font file'''
+    return os.path.join(BASE_PATH, "fonts", name)

@@ -1,9 +1,11 @@
 from __future__ import annotations
 import pygame as pg
+import pygame.freetype
 from .screen import Screen
 from .board import Board
 from .logic import Logic
 from ..scenes.gameplay import GameScene
+from ..scenes.settings import SettingsScene
 from .user_events import UserEvents
 from typing import TYPE_CHECKING
 
@@ -79,4 +81,8 @@ class Game:
                 print("ANSWER",answer)
 
     def handle_scene_transition(self) -> None:
-        raise NotImplementedError('Get to it for the param')
+        if self.scene.typeNext == self.scene.TYPES['SETTINGS']:
+            self.scene = SettingsScene(self, self.screen)
+        else:
+            raise NotImplementedError('Get to it for the param')
+        
