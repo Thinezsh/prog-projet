@@ -1,0 +1,423 @@
+Structure du dossier pour le volume Windows-SSD
+Le numéro de série du volume est F6B5-587D
+C:.
++---assets
+¦   +---fonts
+¦   +---images
+¦   +---sounds
++---game
+¦   +---assets
+¦   ¦   +---__pycache__
+¦   +---core
+¦   ¦   +---nodes
+¦   ¦   ¦   +---__pycache__
+¦   ¦   +---__pycache__
+¦   +---scenes
+¦   ¦   +---__pycache__
+¦   +---__pycache__
++---slideswipe.egg-info
++---src
+¦   +---__pycache__
++---tests
++---venv
+    +---Include
+    ¦   +---site
+    ¦       +---python3.11
+    ¦           +---pygame
+    ¦               +---include
+    +---Lib
+    ¦   +---site-packages
+    ¦       +---numpy
+    ¦       ¦   +---char
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---core
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---ctypeslib
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---distutils
+    ¦       ¦   ¦   +---checks
+    ¦       ¦   ¦   +---command
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---fcompiler
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---mingw
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---doc
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---f2py
+    ¦       ¦   ¦   +---src
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---src
+    ¦       ¦   ¦   ¦   ¦   +---abstract_interface
+    ¦       ¦   ¦   ¦   ¦   +---array_from_pyobj
+    ¦       ¦   ¦   ¦   ¦   +---assumed_shape
+    ¦       ¦   ¦   ¦   ¦   +---block_docstring
+    ¦       ¦   ¦   ¦   ¦   +---callback
+    ¦       ¦   ¦   ¦   ¦   +---cli
+    ¦       ¦   ¦   ¦   ¦   +---common
+    ¦       ¦   ¦   ¦   ¦   +---crackfortran
+    ¦       ¦   ¦   ¦   ¦   +---f2cmap
+    ¦       ¦   ¦   ¦   ¦   +---isocintrin
+    ¦       ¦   ¦   ¦   ¦   +---kind
+    ¦       ¦   ¦   ¦   ¦   +---mixed
+    ¦       ¦   ¦   ¦   ¦   +---modules
+    ¦       ¦   ¦   ¦   ¦   ¦   +---gh25337
+    ¦       ¦   ¦   ¦   ¦   ¦   +---gh26920
+    ¦       ¦   ¦   ¦   ¦   +---negative_bounds
+    ¦       ¦   ¦   ¦   ¦   +---parameter
+    ¦       ¦   ¦   ¦   ¦   +---quoted_character
+    ¦       ¦   ¦   ¦   ¦   +---regression
+    ¦       ¦   ¦   ¦   ¦   +---return_character
+    ¦       ¦   ¦   ¦   ¦   +---return_complex
+    ¦       ¦   ¦   ¦   ¦   +---return_integer
+    ¦       ¦   ¦   ¦   ¦   +---return_logical
+    ¦       ¦   ¦   ¦   ¦   +---return_real
+    ¦       ¦   ¦   ¦   ¦   +---routines
+    ¦       ¦   ¦   ¦   ¦   +---size
+    ¦       ¦   ¦   ¦   ¦   +---string
+    ¦       ¦   ¦   ¦   ¦   +---value_attrspec
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---_backends
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---fft
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---lib
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---data
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---linalg
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---ma
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---matrixlib
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---polynomial
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---random
+    ¦       ¦   ¦   +---lib
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---data
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---_examples
+    ¦       ¦   ¦   ¦   +---cffi
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---cython
+    ¦       ¦   ¦   ¦   +---numba
+    ¦       ¦   ¦   ¦       +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---rec
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---strings
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---testing
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---_private
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---tests
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---typing
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---data
+    ¦       ¦   ¦   ¦   ¦   +---fail
+    ¦       ¦   ¦   ¦   ¦   +---misc
+    ¦       ¦   ¦   ¦   ¦   +---pass
+    ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   ¦   +---reveal
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_core
+    ¦       ¦   ¦   +---include
+    ¦       ¦   ¦   ¦   +---numpy
+    ¦       ¦   ¦   ¦       +---random
+    ¦       ¦   ¦   +---lib
+    ¦       ¦   ¦   ¦   +---npy-pkg-config
+    ¦       ¦   ¦   ¦   +---pkgconfig
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---data
+    ¦       ¦   ¦   ¦   +---examples
+    ¦       ¦   ¦   ¦   ¦   +---cython
+    ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   ¦   +---limited_api
+    ¦       ¦   ¦   ¦   ¦       +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_pyinstaller
+    ¦       ¦   ¦   +---tests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_typing
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_utils
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---__pycache__
+    ¦       +---numpy-2.4.3.dist-info
+    ¦       ¦   +---licenses
+    ¦       ¦       +---numpy
+    ¦       ¦           +---fft
+    ¦       ¦           ¦   +---pocketfft
+    ¦       ¦           +---linalg
+    ¦       ¦           ¦   +---lapack_lite
+    ¦       ¦           +---ma
+    ¦       ¦           +---random
+    ¦       ¦           ¦   +---src
+    ¦       ¦           ¦       +---distributions
+    ¦       ¦           ¦       +---mt19937
+    ¦       ¦           ¦       +---pcg64
+    ¦       ¦           ¦       +---philox
+    ¦       ¦           ¦       +---sfc64
+    ¦       ¦           ¦       +---splitmix64
+    ¦       ¦           +---_core
+    ¦       ¦               +---include
+    ¦       ¦               ¦   +---numpy
+    ¦       ¦               ¦       +---libdivide
+    ¦       ¦               +---src
+    ¦       ¦                   +---common
+    ¦       ¦                   ¦   +---pythoncapi-compat
+    ¦       ¦                   +---highway
+    ¦       ¦                   +---multiarray
+    ¦       ¦                   +---npysort
+    ¦       ¦                   ¦   +---x86-simd-sort
+    ¦       ¦                   +---umath
+    ¦       ¦                       +---svml
+    ¦       +---numpy.libs
+    ¦       +---pip
+    ¦       ¦   +---_internal
+    ¦       ¦   ¦   +---cli
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---commands
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---distributions
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---index
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---locations
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---metadata
+    ¦       ¦   ¦   ¦   +---importlib
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---models
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---network
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---operations
+    ¦       ¦   ¦   ¦   +---build
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---install
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---req
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---resolution
+    ¦       ¦   ¦   ¦   +---legacy
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---resolvelib
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---utils
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---vcs
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_vendor
+    ¦       ¦   ¦   +---cachecontrol
+    ¦       ¦   ¦   ¦   +---caches
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---certifi
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---chardet
+    ¦       ¦   ¦   ¦   +---cli
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---metadata
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---colorama
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---distlib
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---distro
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---idna
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---msgpack
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---packaging
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pep517
+    ¦       ¦   ¦   ¦   +---in_process
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pkg_resources
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---platformdirs
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pygments
+    ¦       ¦   ¦   ¦   +---filters
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---formatters
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---lexers
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---styles
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pyparsing
+    ¦       ¦   ¦   ¦   +---diagram
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---requests
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---resolvelib
+    ¦       ¦   ¦   ¦   +---compat
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---rich
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---tenacity
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---tomli
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---urllib3
+    ¦       ¦   ¦   ¦   +---contrib
+    ¦       ¦   ¦   ¦   ¦   +---_securetransport
+    ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---packages
+    ¦       ¦   ¦   ¦   ¦   +---backports
+    ¦       ¦   ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---util
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---webencodings
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---__pycache__
+    ¦       +---pip-22.3.dist-info
+    ¦       +---pkg_resources
+    ¦       ¦   +---extern
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_vendor
+    ¦       ¦   ¦   +---importlib_resources
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---jaraco
+    ¦       ¦   ¦   ¦   +---text
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---more_itertools
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---packaging
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pyparsing
+    ¦       ¦   ¦   ¦   +---diagram
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---__pycache__
+    ¦       +---pygame
+    ¦       ¦   +---docs
+    ¦       ¦   ¦   +---generated
+    ¦       ¦   ¦   ¦   +---c_api
+    ¦       ¦   ¦   ¦   +---ref
+    ¦       ¦   ¦   ¦   +---tut
+    ¦       ¦   ¦   ¦   +---_images
+    ¦       ¦   ¦   ¦   +---_sources
+    ¦       ¦   ¦   ¦   ¦   +---ref
+    ¦       ¦   ¦   ¦   +---_static
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---examples
+    ¦       ¦   ¦   +---data
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---tests
+    ¦       ¦   ¦   +---fixtures
+    ¦       ¦   ¦   ¦   +---fonts
+    ¦       ¦   ¦   ¦   +---xbm_cursors
+    ¦       ¦   ¦   +---run_tests__tests
+    ¦       ¦   ¦   ¦   +---all_ok
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---everything
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---exclude
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---failures1
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---incomplete
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---incomplete_todo
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---infinite_loop
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---print_stderr
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---print_stdout
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---timeout
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---test_utils
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---threads
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_sdl2
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---__pycache__
+    ¦       ¦   +---__pyinstaller
+    ¦       ¦       +---__pycache__
+    ¦       +---pygame-2.6.1.dist-info
+    ¦       +---setuptools
+    ¦       ¦   +---command
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---config
+    ¦       ¦   ¦   +---_validate_pyproject
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---extern
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_distutils
+    ¦       ¦   ¦   +---command
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---_vendor
+    ¦       ¦   ¦   +---importlib_metadata
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---importlib_resources
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---jaraco
+    ¦       ¦   ¦   ¦   +---text
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---more_itertools
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---packaging
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---pyparsing
+    ¦       ¦   ¦   ¦   +---diagram
+    ¦       ¦   ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---tomli
+    ¦       ¦   ¦   ¦   +---__pycache__
+    ¦       ¦   ¦   +---__pycache__
+    ¦       ¦   +---__pycache__
+    ¦       +---setuptools-65.5.0.dist-info
+    ¦       +---_distutils_hack
+    ¦           +---__pycache__
+    +---Scripts
