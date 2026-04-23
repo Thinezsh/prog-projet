@@ -29,16 +29,16 @@ class SettingsScene(Scene):
         
         title = TextNode('PARAMETRES', 'title', 60, 'red', None, (50, 10), 'RELATIVE_CENTERED', settingsContainer, self.context)
 
-        resumeButton = TextButtonNode('RESUMER LA PARTIE', 'title', 40, 'red', 'black', (50, 25), 'RELATIVE_CENTERED', settingsContainer, self.context)
+        resumeButton = TextButtonNode('RESUMER LA PARTIE', 'title', 40, 'red', 'black', (50, 30), 'RELATIVE_CENTERED', settingsContainer, self.context)
         resumeButton.mouseUpFunc = self.close_settings
 
-        aspectRatioButton = TextButtonNode("FORMAT D'IMAGE", 'title', 40, 'red', 'black', (50, 45), 'RELATIVE_CENTERED', settingsContainer, self.context)
+        aspectRatioButton = TextButtonNode("FORMAT D'IMAGE", 'title', 40, 'red', 'black', (50, 50), 'RELATIVE_CENTERED', settingsContainer, self.context)
         aspectRatioButton.mouseUpFunc = self.toggle_aspect_ratio
         
-        fullscreenButton = TextButtonNode('PLEIN ECRAN', 'title', 40, 'red', 'black', (50, 65), 'RELATIVE_CENTERED', settingsContainer, self.context)
+        fullscreenButton = TextButtonNode('PLEIN ECRAN', 'title', 40, 'red', 'black', (50, 70), 'RELATIVE_CENTERED', settingsContainer, self.context)
         fullscreenButton.mouseUpFunc = self.toggle_fullscreen
 
-        quitButton = TextButtonNode('QUITTER LA PARTIE', 'title', 40, 'red', 'black', (50, 85), 'RELATIVE_CENTERED', settingsContainer, self.context)
+        quitButton = TextButtonNode('QUITTER LA PARTIE', 'title', 40, 'red', 'black', (50, 90), 'RELATIVE_CENTERED', settingsContainer, self.context)
         quitButton.mouseUpFunc = self.quit_game
 
         leftBorder = BorderNode(1, self, self.context)

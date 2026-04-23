@@ -16,9 +16,6 @@ class BackgroundBlurNode(Node):
         self.surface = pg.Surface((10, 10))
         self.set_background(parent.rect, backgroundImg)
 
-        self.isWiderThanTall = False
-        self.borderSize = 0
-
         super().__init__(self.baseSurface, (0,0), 'UNUSED', parent, context)
     
     def set_background(self, backgroundRect:pg.Rect, backgroundImg:pg.Surface) -> None:
@@ -33,14 +30,11 @@ class BackgroundBlurNode(Node):
         return
 
     def reset_layout(self, context:dict) -> list[Node]:
-        smallerSide = min(self.parent.rect.size)
-        self.surface = pg.Surface((smallerSide, smallerSide))
-        pg.transform.scale(self.baseSurface, (smallerSide, smallerSide), self.surface)
+        biggerSide = max(self.parent.rect.size)
+        self.surface = pg.Surface((biggerSide, biggerSide))
+        pg.transform.scale(self.baseSurface, (biggerSide, biggerSide), self.surface)
 
-        self.rect.size = (smallerSide, smallerSide)
+        self.rect.size = (biggerSide, biggerSide)
         self.rect.center = self.parent.rect.center
-
-        self.borderSize = (max(self.parent.rect.size) - smallerSide) // 2
-        self.isWiderThanTall = True
 
         return self.children
