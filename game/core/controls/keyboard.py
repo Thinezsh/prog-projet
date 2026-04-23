@@ -19,7 +19,7 @@ class Keyboard:
             case pg.K_F11:
                 return pg.event.Event(UserEvents.TOGGLE_FULLSCREEN)
             case pg.K_ESCAPE:
-                return pg.event.Event(pg.QUIT)
+                return pg.event.Event(UserEvents.OPEN_SETTINGS)
             case _:
                 return None
 

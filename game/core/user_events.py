@@ -8,3 +8,4 @@ class UserEvents:
     DRAG_END = pg.USEREVENT + 4
     MAP_CLICK = pg.USEREVENT + 5
     TOGGLE_ASPECT_RATIO = pg.USEREVENT + 6
+    OPEN_SETTINGS = pg.USEREVENT + 7

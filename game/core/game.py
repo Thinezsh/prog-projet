@@ -6,6 +6,8 @@ from .board import Board
 from .logic import Logic
 from ..scenes.gameplay import GameScene
 from ..scenes.settings import SettingsScene
+from ..scenes.lobby import LobbyScene
+from ..scenes.title import TitleScene
 from .user_events import UserEvents
 from typing import TYPE_CHECKING
 
@@ -16,7 +18,7 @@ class Game:
     """
     Keeps track of the screen, the logic(mouse, keyboard), and the current scene
     """
-    FPS_TARGET = 30
+    FPS_TARGET = 60
     def __init__(self):
         print('Starting...')    #TODO: Make this more interesting
 
@@ -33,14 +35,16 @@ class Game:
         self.logic = Logic(self)
         self.board = Board(self, self.sizeGrid, self.sizeImg)
 
-        self.persistentScenes = {
-            'GAMEPLAY':GameScene(self, self.screen, self.board),
-            'SETTINGS':SettingsScene(self, self.screen)
+        self.sceneList = {
+            'TITLE': TitleScene(self, self.screen),
+            'GAMEPLAY': GameScene(self, self.screen, self.board),
+            'SETTINGS': SettingsScene(self, self.screen),
+            'LOBBY': LobbyScene(self, self.screen)
         }
 
-        self.scene = self.persistentScenes['GAMEPLAY']
+        self.scene = self.sceneList['TITLE']
 
-        #self.scene.boardAvatar.baseSurface = self.board.generate_world()
+        #self.board.generate_world()
         #self.scene.boardAvatar.update_map(self.board.surface)
 
 
@@ -90,17 +94,30 @@ class Game:
             case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:
                 self.screen.handle(action)
                 self.scene.reset_layout(self.screen)
+            case UserEvents.OPEN_SETTINGS:
+                self.scene.handle(action)
             case _:
                 pass
             
         if answer: self.handle(answer)
 
     def handle_scene_transition(self) -> None:
+        print(self.scene.type, self.scene.typeNext)
+
         if self.scene.typeNext == self.scene.TYPES['SETTINGS']:
-            self.scene = self.persistentScenes['SETTINGS']
+            sceneTypePrev = self.scene.type
+            self.scene = self.sceneList['SETTINGS']
+            self.scene.callbackScene = sceneTypePrev
         
         elif self.scene.typeNext == self.scene.TYPES['GAMEPLAY']:
-            self.scene = self.persistentScenes['GAMEPLAY']
+            self.scene = self.sceneList['GAMEPLAY']
+        
+        elif self.scene.typeNext == self.scene.TYPES['LOBBY']:
+            self.scene = self.sceneList['LOBBY']
+        
+        elif self.scene.typeNext == self.scene.TYPES['TITLE']:
+            self.scene = self.sceneList['TITLE']
+
         else:
             raise NotImplementedError('Get to it for the param')
         

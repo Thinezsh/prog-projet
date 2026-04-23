@@ -5,7 +5,7 @@ from ..nodes.button import ButtonNode
 from ..nodes.pointer import PointerNode 
 from ..nodes.group import GroupNode 
 from ..nodes.fps import FPSNode
-from ..nodes.border import BorderNode 
+from ..nodes.border import BorderNode
 from ..core.board import Board
 from ..nodes.board import BoardNode
 from ..core.user_events import UserEvents
@@ -47,12 +47,23 @@ class GameScene(Scene):
 
         debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
     
+    def restart_scene(self, screen:Screen) -> None:
+        self.context['mousePos'] = pg.mouse.get_pos()
+        self.pointer.position = self.context['mousePos']
+        super().restart_scene(screen)
+
+    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        self.typeNext = Scene.TYPES['SETTINGS']
+        return None
+    
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.TYPES['QUIT']
+            case UserEvents.OPEN_SETTINGS:
+                self.typeNext = Scene.TYPES['SETTINGS']
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
@@ -61,10 +72,6 @@ class GameScene(Scene):
                 pass
         self.pointer.handle(action, self.context)
         return answer
-    
-    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        self.typeNext = Scene.TYPES['SETTINGS']
-        return None
     
     def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions related to dragging the mouse and returns an answer'''

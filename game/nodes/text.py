@@ -17,7 +17,8 @@ class TextNode(Node):
     initialised = False
     fonts:dict[str, pg.freetype.Font] = {
         'main':None,
-        'console':None
+        'console':None,
+        'title':None
     }
     def __init__(self, text:str, font:str, size:int, mainColor:pg.Color, bgColor:pg.Color, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
         if not TextNode.initialised:

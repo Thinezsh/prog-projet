@@ -14,9 +14,9 @@ class Scene():
     """
     TYPES = {
         'QUIT':0,
-        'MAINMENU':1,
+        'TITLE':1,
         'SETTINGS':2,
-        'WORLDCREATION':3,
+        'LOBBY':3,
         'WORLDLOADING':4,
         'GAMEPLAY':5,
         'RESULTS':6,
@@ -47,7 +47,7 @@ class Scene():
         
         self.game = game
 
-        self.type = Scene.TYPES['OTHER']
+        self.type:int = Scene.TYPES['OTHER']
         self.typeNext:int = Scene.TYPES['OTHER']
 
         self.styleOnHover:int = 0
@@ -55,8 +55,6 @@ class Scene():
     def restart_scene(self, screen:Screen) -> None:
         '''template method to restart a scene if persistent'''
         self.typeNext = self.type
-        self.context['mousePos'] = pg.mouse.get_pos()
-        self.pointer.position = self.context['mousePos']
         self.reset_layout(screen)
         return
     
@@ -65,6 +63,8 @@ class Scene():
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.TYPES['QUIT']
+            case UserEvents.OPEN_SETTINGS:
+                self.typeNext = Scene.TYPES['SETTINGS']
             case _:
                 pass
         return None
