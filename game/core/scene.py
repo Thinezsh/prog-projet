@@ -77,7 +77,7 @@ class Scene():
             stack += node.draw(self.display, self.context)  #run it and get its children nodes
 
             # debugging statement to check node hitboxes
-            pg.draw.rect(self.display, "#00FF88", node.rect, width=2)
+            # pg.draw.rect(self.display, "#00FF88", node.rect, width=2)
 
     def reset_layout(self, screen:Screen) -> None:
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''

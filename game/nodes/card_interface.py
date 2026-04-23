@@ -19,7 +19,7 @@ class PlayerCardInterface(Node):
 
         self.card_area = CardAreaNode(
             (0,0),
-            (500, int(64*3.5)),
+            (600, int(64*3.5)),
             self,
             context
         )

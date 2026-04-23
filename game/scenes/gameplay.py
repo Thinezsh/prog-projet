@@ -47,19 +47,19 @@ class GameScene(Scene):
         self.rand.seed(int(time()*100))
 
         self.player_1_interface = PlayerCardInterface(
-            (0,200), self, self.context, self.rand
+            (0,400), self, self.context, self.rand
         )
 
 
 
-        # self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
+        self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
 
-        # #parameters.mouseDownFunc = ...
-        # mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
-        # mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
-        # mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
+        #parameters.mouseDownFunc = ...
+        mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
+        mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
+        mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
 
-        # debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
+        debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
 
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:

@@ -57,8 +57,8 @@ class CardNode(Node):
     def run(self, context:dict):
         if self.held:
             target = pg.mouse.get_pos()
-            self.rect.x = int(pg.math.lerp(self.rect.x, target[0] - self.width / 2, 0.3))
-            self.rect.y = int(pg.math.lerp(self.rect.y, target[1] - self.height/ 2, 0.3))
+            self.rect.x = int(pg.math.lerp(self.rect.x, target[0] - self.width / 2, 0.5))
+            self.rect.y = int(pg.math.lerp(self.rect.y, target[1] - self.height/ 2, 0.5))
         return []
 
     def set_border(self, color:Color|None):

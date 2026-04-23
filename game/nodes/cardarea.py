@@ -27,8 +27,9 @@ class CardAreaNode(Node):
     def run(self, context:dict):
         i = 0
         card_count = len(self.children)
-        effective_width = min(self.rect.width, CardNode.width*0.8*card_count)
+        effective_width = min(self.rect.width, CardNode.width*0.8*(card_count+1))
         offset = (self.rect.width - effective_width)/2.0
+        self.children.reverse()
         for card in self.children: # Held detection
             if issubclass(card.__class__, CardNode) and card.held:
                 # we found the held card
@@ -53,19 +54,20 @@ class CardAreaNode(Node):
                 card.rect.y = self.rect.y
             i += 1
 
+        self.children.reverse()
+
         return self.children
 
     def draw(self, display:Surface, context:dict):
         pg.draw.rect(display, (0,0,0,50), self.rect)
+        output = self.children[:]
         if len(self.children) > 0:
-            held_card = self.children[len(self.children)-1]
             for card in self.children:
                 if card.held:
-                    held_card = card
-                    continue
-                card.draw(display, context)
-            held_card.draw(display, context)
-        return []
+                    output.remove(card)
+                    output.insert(0, card)
+                    break
+        return output
 
 
     def add_card(self, card:CardNode) -> bool:
