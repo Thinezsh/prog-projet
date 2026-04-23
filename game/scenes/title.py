@@ -27,7 +27,7 @@ class TitleScene(Scene):
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
         
-        self.titleCaption = TextNode('**************', 'title', 100, 'red', 'black', (50, 25), 'RELATIVE_CENTERED', self, self.context)
+        self.titleCaption = TextNode('SLIDESWIPE', 'title', 100, 'red', 'black', (50, 25), 'RELATIVE_CENTERED', self, self.context)
 
         startButton = TextButtonNode('JOUER', 'title', 50, 'red', 'black', (50, 50), 'RELATIVE_CENTERED', self, self.context)
         startButton.mouseUpFunc = self.start_lobby

@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from ..core.game import Scene
 
 class TextNode(Node):
-    '''Represents basic text. #TODO: change font'''
+    '''Represents basic text.'''
     initialised = False
     fonts:dict[str, pg.freetype.Font] = {
         'main':None,

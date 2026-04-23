@@ -98,7 +98,6 @@ class Screen():
     
     def handle_toggle_aspect_ratio(self, action:pg.event.Event) -> None|pg.event.Event:
         self.aspectRatio = "16:9" if self.aspectRatio == "4:3" else "4:3"
-        print(self.aspectRatio)
         self.reset_display()
         self.fit_screen()
         return None

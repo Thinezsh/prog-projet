@@ -102,8 +102,6 @@ class Game:
         if answer: self.handle(answer)
 
     def handle_scene_transition(self) -> None:
-        print(self.scene.type, self.scene.typeNext)
-
         if self.scene.typeNext == self.scene.TYPES['SETTINGS']:
             sceneTypePrev = self.scene.type
             self.scene = self.sceneList['SETTINGS']
