@@ -16,7 +16,8 @@ class Node:
         'ABSOLUTE_BOTTOM_LEFT':3,
         'RELATIVE':4,
         'RELATIVE_CENTERED':5,
-        'UNUSED':6
+        'UNUSED':6,
+        'ABSOLUTE_CENTERED':7
     }
 
     def __init__(self, surface:pg.Surface, position:tuple, positionMode:str, parent:Game, context:dict):
@@ -45,6 +46,9 @@ class Node:
                 self.rect.bottomright = (self.parent.rect.right-self.position[0], self.parent.rect.bottom-self.position[1])
             case 'ABSOLUTE_BOTTOM_LEFT':
                 self.rect.bottomleft = (self.parent.rect.left+self.position[0], self.parent.rect.bottom-self.position[1])
+            case 'ABSOLUTE_CENTERED':
+                self.rect.center = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
+            
         
             case 'RELATIVE':
                 self.rect.topleft = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))

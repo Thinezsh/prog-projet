@@ -90,8 +90,16 @@ class Screen():
                 return self.handle_moved(action)
             case UserEvents.TOGGLE_FULLSCREEN:
                 return self.handle_toggle_fullscreen(action)
+            case UserEvents.TOGGLE_ASPECT_RATIO:
+                return self.handle_toggle_aspect_ratio(action)
             case _:
                 pass
+        return None
+    
+    def handle_toggle_aspect_ratio(self, action:pg.event.Event) -> None|pg.event.Event:
+        self.aspectRatio = "16:9" if self.aspectRatio == "4:3" else "4:3"
+        self.reset_display()
+        self.fit_screen()
         return None
     
     def handle_moved(self, action:pg.event.Event) -> None|pg.event.Event:

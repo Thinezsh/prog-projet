@@ -11,8 +11,17 @@ class BackgroundBlurNode(Node):
     '''represents a blurry, centered square background'''
 
     def __init__(self, backgroundImg:pg.Surface, parent:Scene|Node, context:dict):
-        backgroundRect = parent.rect
         
+        self.baseSurface = pg.Surface((32, 32))
+        self.surface = pg.Surface((10, 10))
+        self.set_background(parent.rect, backgroundImg)
+
+        self.isWiderThanTall = False
+        self.borderSize = 0
+
+        super().__init__(self.baseSurface, (0,0), 'UNUSED', parent, context)
+    
+    def set_background(self, backgroundRect:pg.Rect, backgroundImg:pg.Surface) -> None:
         smallerSide = min(backgroundRect.size)
         croppedRect = pg.Rect((0, 0), (smallerSide, smallerSide))
         croppedRect.center = backgroundRect.center
@@ -20,13 +29,9 @@ class BackgroundBlurNode(Node):
         croppedImg = pg.Surface(croppedRect.size)
         croppedImg.blit(backgroundImg, (0,0), croppedRect)
 
-        self.baseSurface = pg.transform.smoothscale(croppedImg, (32, 32))
+        pg.transform.smoothscale(croppedImg, (32, 32), self.baseSurface)
+        return
 
-        self.isWiderThanTall = False
-        self.borderSize = 0
-
-        super().__init__(self.baseSurface, (0,0), 'UNUSED', parent, context)
-    
     def reset_layout(self, context:dict) -> list[Node]:
         smallerSide = min(self.parent.rect.size)
         self.surface = pg.Surface((smallerSide, smallerSide))

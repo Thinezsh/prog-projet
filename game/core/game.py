@@ -32,7 +32,13 @@ class Game:
         self.screen = Screen(self)
         self.logic = Logic(self)
         self.board = Board(self, self.sizeGrid, self.sizeImg)
-        self.scene = GameScene(self, self.screen, self.board)
+
+        self.persistentScenes = {
+            'GAMEPLAY':GameScene(self, self.screen, self.board),
+            'SETTINGS':SettingsScene(self, self.screen)
+        }
+
+        self.scene = self.persistentScenes['GAMEPLAY']
 
         #self.scene.boardAvatar.baseSurface = self.board.generate_world()
         #self.scene.boardAvatar.update_map(self.board.surface)
@@ -43,7 +49,7 @@ class Game:
         
         while True:
             actions = self.logic.poll()
-            self.handle(actions)
+            self.handle_all(actions)
             
             if self.scene.typeNext == self.scene.TYPES['QUIT']:
                 break
@@ -60,29 +66,43 @@ class Game:
 
         pg.quit()
     
-    def handle(self, actions:list[pg.event.Event]) -> None:
-        '''reroutes actions and handles answers'''
+    def handle_all(self, actions:list[pg.event.Event]) -> None:
+        '''iterates over all actions'''
         for action in actions:
-            answer:None|pg.event.Event = None
+            self.handle(action)
+        
+        return None
+    
+    def handle(self, action:pg.event.Event) -> None:
+        '''handles actions recursively'''
+        answer:None|pg.event.Event = None
 
-            match action.type:
-                case pg.QUIT:
-                    answer = self.scene.handle(action)
-                case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                    answer = self.scene.handle(action)
-                case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
-                    answer = self.scene.handle(action)
-                case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
-                    self.screen.handle(action)
-                    self.scene.reset_layout(self.screen)
-                case _:
-                    pass
-            if answer:
-                print("ANSWER",answer)
+        match action.type:
+            case pg.QUIT:
+                answer = self.scene.handle(action)
+            case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
+                answer = self.scene.handle(action)
+            case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
+                answer = self.scene.handle(action)
+            case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
+                self.screen.handle(action)
+                self.scene.reset_layout(self.screen)
+            case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:
+                self.screen.handle(action)
+                self.scene.reset_layout(self.screen)
+            case _:
+                pass
+            
+        if answer: self.handle(answer)
 
     def handle_scene_transition(self) -> None:
         if self.scene.typeNext == self.scene.TYPES['SETTINGS']:
-            self.scene = SettingsScene(self, self.screen)
+            self.scene = self.persistentScenes['SETTINGS']
+        
+        elif self.scene.typeNext == self.scene.TYPES['GAMEPLAY']:
+            self.scene = self.persistentScenes['GAMEPLAY']
         else:
             raise NotImplementedError('Get to it for the param')
+        
+        self.scene.restart_scene(self.screen)
         

@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 class TextNode(Node):
     '''Represents basic text. #TODO: change font'''
     initialised = False
-    fonts = {
+    fonts:dict[str, pg.freetype.Font] = {
         'main':None,
         'console':None
     }

@@ -27,7 +27,7 @@ class Scene():
         self.display = None
         self.rect = None
 
-        self.aspectRatio = 1
+        #self.aspectRatio = 1
         self.borderSize = 0
         self.isWiderThanTall = False
 
@@ -51,6 +51,14 @@ class Scene():
         self.typeNext:int = Scene.TYPES['OTHER']
 
         self.styleOnHover:int = 0
+    
+    def restart_scene(self, screen:Screen) -> None:
+        '''template method to restart a scene if persistent'''
+        self.typeNext = self.type
+        self.context['mousePos'] = pg.mouse.get_pos()
+        self.pointer.position = self.context['mousePos']
+        self.reset_layout(screen)
+        return
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
@@ -87,7 +95,7 @@ class Scene():
         self.display = screen.get_display()
         self.rect = screen.get_rect()
 
-        self.aspectRatio = screen.get_aspect_ratio()
+        #self.aspectRatio = screen.get_aspect_ratio()
         if self.rect.left != 0:
             self.isWiderThanTall = True
             self.borderSize = self.rect.left

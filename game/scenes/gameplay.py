@@ -40,10 +40,10 @@ class GameScene(Scene):
         
         self.boardAvatar = BoardNode(board.gridSize, board.imgSize, self, self.context)
 
-        parameters.mouseDownFunc = self.open_settings
-        mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
-        mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
-        mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
+        parameters.mouseUpFunc = self.open_settings
+        mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
+        mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
+        mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
 
         debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
     
