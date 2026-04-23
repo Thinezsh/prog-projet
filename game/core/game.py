@@ -19,11 +19,11 @@ class Game:
         print('Starting...')    #TODO: Make this more interesting
 
         pg.init()
-        
+
         self.clock = pg.time.Clock()
         self.tick = 0
         self.dt = 1.0
-        
+
         self.sizeGrid = (8, 8)
         self.sizeImg = (512, 512)
 
@@ -38,16 +38,16 @@ class Game:
 
     def run(self) -> None:
         "Runs the current scene which can switch, or return None to quit"
-        
+
         while True:
             actions = self.logic.poll()
             self.handle(actions)
-            
+
             if self.scene.typeNext == self.scene.TYPES['QUIT']:
                 break
             if self.scene.typeNext != self.scene.type:
                 self.handle_scene_transition()
-            
+
             self.scene.run(self.dt)
 
             self.scene.draw()
@@ -57,7 +57,7 @@ class Game:
             self.tick += 1
 
         pg.quit()
-    
+
     def handle(self, actions:list[pg.event.Event]) -> None:
         '''reroutes actions and handles answers'''
         for action in actions:

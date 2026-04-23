@@ -42,6 +42,15 @@ class Node:
     def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_mouse_up". returns None'''
         return None
+    def on_mouse_move(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''template method for a node to handle "on_mouse_move". returns None'''
+        return None
+    def on_mouse_enter(self, context:dict):
+        '''Called when the mouse first hovers a node'''
+        return None
+    def on_mouse_exit(self, context:dict):
+        '''Called when the mouse no longer hovers a node'''
+        return None
     def on_drag_start(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_start". returns None'''
         return None

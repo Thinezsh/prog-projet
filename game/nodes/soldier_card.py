@@ -12,6 +12,7 @@ class SoldierCard(CardNode):
     stats_pos = (12 ,150)
 
     def __init__(self, position:tuple, parent:Node, context:dict, data:SoldierData) -> None:
+        self.font = pygame.font.Font(None, 64)
         self.small_font = pygame.font.Font(None, 32)
         self.soldier = data
         if not self.flipped:
@@ -31,12 +32,12 @@ class SoldierCard(CardNode):
         else:
             display.blit(self.shadow, (self.rect.x, self.rect.y))
             display.blit(self.texture_base, (self.rect.x,self.rect.y+offset))
-            # text = self.font.render(str(self.soldier.weapon_type), True, (0,0,0))
-            # display.blit(text, (self.rect.x+self.value_pos[0],self.rect.y+offset+self.value_pos[1]))
+            text = self.font.render(str(self.soldier.weapon_type), True, (0,0,0))
+            display.blit(text, (self.rect.x+self.value_pos[0],self.rect.y+offset+self.value_pos[1]))
             if self.border:
                 display.blit(self.border, (self.rect.x,self.rect.y+offset))
-            # stats = self.small_font.render(f"ATK{self.soldier.get_attack()} DEF{self.soldier.get_defense()}", True, (0,0,0))
-            # display.blit(stats, (self.rect.x + self.stats_pos[0], self.rect.y+offset+self.stats_pos[1]))
-            # stats = self.small_font.render(f"RAN{self.soldier.get_range()} SPD{self.soldier.get_speed()}", True, (0,0,0))
-            # display.blit(stats, (self.rect.x + self.stats_pos[0], self.rect.y+offset+self.stats_pos[1]+32))
+            stats = self.small_font.render(f"ATK{self.soldier.get_attack()} DEF{self.soldier.get_defense()}", True, (0,0,0))
+            display.blit(stats, (self.rect.x + self.stats_pos[0], self.rect.y+offset+self.stats_pos[1]))
+            stats = self.small_font.render(f"RAN{self.soldier.get_range()} SPD{self.soldier.get_speed()}", True, (0,0,0))
+            display.blit(stats, (self.rect.x + self.stats_pos[0], self.rect.y+offset+self.stats_pos[1]+32))
         return []

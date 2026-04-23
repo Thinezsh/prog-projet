@@ -13,9 +13,9 @@ class UINode(Node):
     def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
         if UINode.icons == None:
             UINode.icons = pg.image.load(image('atlasUI.png')).convert()
-        
-        super().__init__(pg.Surface((32, 32)), position, parent, context)
-        
+
+        super().__init__(pg.Surface((32, 32), pg.SRCALPHA), position, parent, context)
+
         self.set_atlas_img(index)
         self.index = index
 
@@ -24,4 +24,3 @@ class UINode(Node):
         x, y = (index%8)*32, (index//8)*32
         pg.Surface.blit(self.surface, UINode.icons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
-

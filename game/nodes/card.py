@@ -29,8 +29,8 @@ class CardNode(Node):
         self.shadow.set_alpha(100)
         self.border_texture = image.load('assets/carte_border.png').convert_alpha()
         self.back_texture = image.load('assets/carte_back.png').convert_alpha()
-        self.rect = self.back_texture.get_rect()
-        super().__init__(self.back_texture, position, parent, context)
+        super().__init__(self.shadow, position, parent, context)
+        self.rect = self.shadow.get_rect()
 
     def draw(self, display:Surface, context:dict):
         offset = -5
@@ -70,32 +70,29 @@ class CardNode(Node):
 
 
     def process_event(self, event):
-        if event.type == pg.MOUSEMOTION and not self.held:
-            # print(event.pos)
-            if self.is_in_region(event.pos):
-                self.hovered = True
-                return True
-            else:
-                self.hovered = False
         if event.type == pg.MOUSEBUTTONUP and self.held:
             self.held = False
             self.selected = abs(event.pos[0] - self.orig_pos[0]) < self.width \
                 and abs(event.pos[1] - self.orig_pos[1]) < self.height and not self.selected
 
-    def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        '''template method for a node to handle "on_mouse_down". returns None'''
-        return None
     def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_mouse_up". returns None'''
         self.selected = not self.selected
         return None
+    # def on_mouse_move(self, action: pg.event.Event, context: dict) -> None | pg.event.Event:
+    #     # print("woah")
+    #     self.hovered = context.get("activeElement") == self
+    #     return None
+    def on_mouse_enter(self, context: dict):
+        self.hovered = True
+    def on_mouse_exit(self, context: dict):
+        self.hovered = False
+
+
     def on_drag_start(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_start". returns None'''
         self.held = context.get('activeElement') == self
         self.orig_pos = (self.rect.x + self.width/2, self.rect.y + self.height/2)
-        return None
-    def on_dragging(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        '''template method for a node to handle "on_dragging". returns None'''
         return None
     def on_drag_end(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_end". returns None'''

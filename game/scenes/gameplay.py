@@ -1,7 +1,10 @@
 from __future__ import annotations
+from random import Random
+from time import time
 import pygame as pg
 
 from game.nodes.card import CardNode
+from game.nodes.card_interface import PlayerCardInterface
 from game.nodes.soldier_card import SoldierCard
 from game.gamedata.soldier_data import SoldierData
 from ..core.scene import Scene
@@ -39,15 +42,24 @@ class GameScene(Scene):
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
         center = ((self.rect.size[0]-board.imgSize[0])>>1, (self.rect.size[1]-board.imgSize[1])>>1)
-        card = SoldierCard(center, self, self.context, SoldierData(1, 1))
-        self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
 
-        #parameters.mouseDownFunc = ...
-        mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
-        mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
-        mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
+        self.rand = Random()
+        self.rand.seed(int(time()*100))
 
-        debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
+        self.player_1_interface = PlayerCardInterface(
+            (0,200), self, self.context, self.rand
+        )
+
+
+
+        # self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
+
+        # #parameters.mouseDownFunc = ...
+        # mapZoomIn.mouseDownFunc = self.boardAvatar.zoom_in
+        # mapZoomOut.mouseDownFunc = self.boardAvatar.zoom_out
+        # mapReset.mouseDownFunc = self.boardAvatar.reset_zoom
+
+        # debugText = TextNode("TEST2", "red", "black", (0,0), self.boardAvatar, self.context)
 
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
@@ -95,8 +107,14 @@ class GameScene(Scene):
                 self.context['activeElement'] = self.get_element(action.pos)
                 self.context['mouseState'] = 'IDLE'
             case pg.MOUSEMOTION:
-                self.context['activeElement'] = self.get_element(action.pos)
+                previously_hovered:Node|Scene = self.context.get('activeElement')
+                newly_hovered:Node|Scene = self.get_element(action.pos)
                 self.context['mousePos'] = action.pos
+                if newly_hovered != previously_hovered:
+                    self.context['activeElement'] = newly_hovered
+                    previously_hovered.on_mouse_exit(self.context)
+                    newly_hovered.on_mouse_enter(self.context)
+                answer = previously_hovered.on_mouse_move(action, self.context)
             case _:
                 pass
         return answer

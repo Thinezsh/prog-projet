@@ -26,7 +26,7 @@ class Scene():
     def __init__(self, game:Game, screen:Screen):
         self.display = screen.get_display()
         self.rect = screen.get_rect()
-        
+
         self.children:list[Node] = []
         #The children are drawn last to first, and searched first to last on click
 
@@ -38,14 +38,14 @@ class Scene():
             'mousePos':(0,0),
             'mouseState':'IDLE'
         }
-        
+
         self.game = game
 
         self.type = Scene.TYPES['OTHER']
         self.typeNext:int = Scene.TYPES['OTHER']
 
         self.styleOnHover:int = 0
-    
+
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         match action.type:
@@ -64,7 +64,7 @@ class Scene():
         while len(stack):                       #While elements to run remain
             node = stack.pop()                  #Take the last one, further back on the screen
             stack += node.run(self.context)     #run it and get its children nodes
-        
+
         self.context['tick'] += 1
 
     def draw(self) -> None:
@@ -75,6 +75,9 @@ class Scene():
         while len(stack):                                   #While elements to run remain
             node = stack.pop()                              #Take the last one, further back on the screen
             stack += node.draw(self.display, self.context)  #run it and get its children nodes
+
+            # debugging statement to check node hitboxes
+            pg.draw.rect(self.display, "#00FF88", node.rect, width=2)
 
     def reset_layout(self, screen:Screen) -> None:
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''
@@ -99,12 +102,21 @@ class Scene():
                 #If the point is inside, reset the stack to only contain its children and it
                 stack = node.children + [node]
         return stack[0]
-    
+
     def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
     def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
+        return None
+    def on_mouse_move(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''method to replace to handle the event. returns None'''
+        return None
+    def on_mouse_enter(self, context:dict):
+        '''Called when the mouse first hovers a node'''
+        return None
+    def on_mouse_exit(self, context:dict):
+        '''Called when the mouse no longer hovers a node'''
         return None
     def on_drag_start(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
