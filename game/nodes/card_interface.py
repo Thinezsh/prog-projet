@@ -2,6 +2,7 @@
 from random import Random
 import pygame as pg
 from game.core.node import Node
+from game.nodes.button import ButtonNode
 from game.nodes.cardarea import CardAreaNode
 from game.nodes.deck import Deck
 
@@ -15,7 +16,6 @@ class PlayerCardInterface(Node):
             rand:Random, can_be_interacted_with:bool = True):
 
         super().__init__(pg.Surface((1,1)), position, parent, context)
-        self.rect = pg.Rect(position[0], position[1], 1024, 64*3.5)
 
         self.card_area = CardAreaNode(
             (0,0),
@@ -41,11 +41,12 @@ class PlayerCardInterface(Node):
         for _ in range(10):
             self.deck.transfer_top_card_to_area(self.card_area)
 
-        # if can_be_interacted_with:
-            # self.discard_button = Button((60,20),(60, (screen.get_height()-256)), pygame.Color(255,0,0), "DISCARD", self.discard_cards)
-            # self.children.append(self.discard_button)
+        if can_be_interacted_with:
+            self.discard_button = ButtonNode(24, (30, -64), self, context)
+            self.discard_button.mouseDownFunc = self.discard_cards
+        self.rect = pg.Rect(position[0], position[1]-64, 1024, 64*4.5)
 
-    def discard_cards(self):
+    def discard_cards(self, action:pg.event.Event, context:dict):
         discarded_count = 0
         if self.discards > 0:
             c = 0
@@ -59,6 +60,8 @@ class PlayerCardInterface(Node):
                     c += 1
         for _ in range(discarded_count):
             self.deck.transfer_top_card_to_area(self.card_area)
+        if discarded_count > 0:
+            self.discards -= 1
 
     def on_mouse_down(self, action: pg.event.Event, context: dict) -> None | pg.event.Event:
         # print("click!")
