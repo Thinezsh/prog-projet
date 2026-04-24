@@ -22,8 +22,8 @@ class GameScene(Scene):
     def __init__(self, game:Game, screen:Screen, board:Board):
         super().__init__(game, screen)
 
-        self.type = Scene.TYPES['GAMEPLAY']
-        self.typeNext = Scene.TYPES['GAMEPLAY']
+        self.type = Scene.GAMEPLAY
+        self.typeNext = Scene.GAMEPLAY
 
         self.pointer = PointerNode(self, self.context)
         
@@ -53,7 +53,7 @@ class GameScene(Scene):
         super().restart_scene(screen)
 
     def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        self.typeNext = Scene.TYPES['SETTINGS']
+        self.typeNext = Scene.SETTINGS
         return None
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
@@ -61,9 +61,9 @@ class GameScene(Scene):
         answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
-                self.typeNext = Scene.TYPES['QUIT']
+                self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TYPES['SETTINGS']
+                self.typeNext = Scene.SETTINGS
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

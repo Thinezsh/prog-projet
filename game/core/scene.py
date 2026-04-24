@@ -12,22 +12,19 @@ class Scene():
     """
     A template for scenes, with collections of nodes to position, find and draw
     """
-    TYPES = {
-        'QUIT':0,
-        'TITLE':1,
-        'SETTINGS':2,
-        'LOBBY':3,
-        'WORLDLOADING':4,
-        'GAMEPLAY':5,
-        'RESULTS':6,
-        'OTHER':7
-    }
+    QUIT = 0
+    TITLE = 1
+    SETTINGS = 2
+    LOBBY = 3
+    WORLDLOADING = 4
+    GAMEPLAY = 5
+    RESULTS = 6
+    OTHER = 7
 
     def __init__(self, game:Game, screen:Screen):
         self.display = None
         self.rect = None
 
-        #self.aspectRatio = 1
         self.borderSize = 0
         self.isWiderThanTall = False
 
@@ -47,8 +44,8 @@ class Scene():
         
         self.game = game
 
-        self.type:int = Scene.TYPES['OTHER']
-        self.typeNext:int = Scene.TYPES['OTHER']
+        self.type:int = Scene.OTHER
+        self.typeNext:int = Scene.OTHER
 
         self.styleOnHover:int = 0
     
@@ -62,9 +59,9 @@ class Scene():
         '''Handles actions and gives back an answer'''
         match action.type:
             case pg.QUIT:
-                self.typeNext = Scene.TYPES['QUIT']
+                self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TYPES['SETTINGS']
+                self.typeNext = Scene.SETTINGS
             case _:
                 pass
         return None

@@ -19,8 +19,8 @@ class TitleScene(Scene):
     def __init__(self, game:Game, screen:Screen):
         super().__init__(game, screen)
 
-        self.type = Scene.TYPES['TITLE']
-        self.typeNext = Scene.TYPES['TITLE']
+        self.type = Scene.TITLE
+        self.typeNext = Scene.TITLE
 
         self.pointer = PointerNode(self, self.context)
 
@@ -46,16 +46,16 @@ class TitleScene(Scene):
     
     def start_lobby(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''go to the game lobby'''
-        self.typeNext = Scene.TYPES['LOBBY']
+        self.typeNext = Scene.LOBBY
         return None
     
     def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''open settings'''
-        self.typeNext = Scene.TYPES['SETTINGS']
+        self.typeNext = Scene.SETTINGS
         return None
     
     def close_game(self, action:pg.event.Event, context:dict) -> None:
-        self.typeNext = Scene.TYPES['QUIT']
+        self.typeNext = Scene.QUIT
         return None
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
@@ -63,9 +63,9 @@ class TitleScene(Scene):
         answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
-                self.typeNext = Scene.TYPES['QUIT']
+                self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TYPES['SETTINGS']
+                self.typeNext = Scene.SETTINGS
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

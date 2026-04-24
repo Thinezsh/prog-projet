@@ -80,7 +80,7 @@ class Screen():
         return Screen.aspectRatioValues[self.aspectRatio]
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''handles instructions and gives back an answer'''
+        '''handles actions and gives back an answer'''
         match action.type:
             case pg.WINDOWFOCUSGAINED | pg.WINDOWFOCUSLOST:
                 pass

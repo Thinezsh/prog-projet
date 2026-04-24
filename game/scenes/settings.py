@@ -20,8 +20,8 @@ class SettingsScene(Scene):
     def __init__(self, game:Game, screen:Screen):
         super().__init__(game, screen)
 
-        self.type = Scene.TYPES['SETTINGS']
-        self.typeNext = Scene.TYPES['SETTINGS']
+        self.type = Scene.SETTINGS
+        self.typeNext = Scene.SETTINGS
 
         self.callbackScene = 'GAMEPLAY'
 
@@ -58,10 +58,10 @@ class SettingsScene(Scene):
         return None
 
     def quit_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        if self.callbackScene == self.TYPES['TITLE']:
-            self.typeNext = self.TYPES['QUIT']
+        if self.callbackScene == self.TITLE:
+            self.typeNext = self.QUIT
         else:
-            self.typeNext = self.TYPES['TITLE']
+            self.typeNext = self.TITLE
         return None
     
     def toggle_aspect_ratio(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
@@ -79,9 +79,9 @@ class SettingsScene(Scene):
         answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
-                self.typeNext = Scene.TYPES['QUIT']
+                self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TYPES['TITLE']
+                self.typeNext = Scene.TITLE
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

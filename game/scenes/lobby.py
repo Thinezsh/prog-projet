@@ -19,8 +19,8 @@ class LobbyScene(Scene):
     def __init__(self, game:Game, screen:Screen):
         super().__init__(game, screen)
 
-        self.type = Scene.TYPES['LOBBY']
-        self.typeNext = Scene.TYPES['LOBBY']
+        self.type = Scene.LOBBY
+        self.typeNext = Scene.LOBBY
 
         self.pointer = PointerNode(self, self.context)
 
@@ -39,7 +39,7 @@ class LobbyScene(Scene):
 
     def start_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''start the game'''
-        self.typeNext = Scene.TYPES['GAMEPLAY']
+        self.typeNext = Scene.GAMEPLAY
         return None
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
@@ -47,9 +47,9 @@ class LobbyScene(Scene):
         answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
-                self.typeNext = Scene.TYPES['QUIT']
+                self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TYPES['SETTINGS']
+                self.typeNext = Scene.SETTINGS
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
