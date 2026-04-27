@@ -1,0 +1,12 @@
+# game/assets/loader.py
+import os
+
+BASE_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
+
+def image(name:str) -> str:
+    '''returns an absolute path to an image file'''
+    return os.path.join(BASE_PATH, "images", name)
+
+def sound(name:str) -> str:
+    '''returns an absolute path to a sound file'''
+    return os.path.join(BASE_PATH, "sounds", name)
