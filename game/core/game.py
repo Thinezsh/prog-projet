@@ -70,7 +70,7 @@ class Game:
                     answer = self.scene.handle(action)
                 case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                     answer = self.scene.handle(action)
-                case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
+                case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED | pg.VIDEORESIZE:
                     self.screen.handle(action)
                     self.scene.reset_layout(self.screen)
                 case _:

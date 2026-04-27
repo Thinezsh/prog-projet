@@ -22,6 +22,7 @@ class CardNode(Node):
     card_list:list
     on_remove:list[Callable[ ["CardNode"], None ]] = []
     flipped:bool = False
+    on_finished_moving:list[Callable[[],None]] = []
 
 
     def __init__(self, position:tuple, parent:Node, context:dict) -> None:
@@ -31,6 +32,7 @@ class CardNode(Node):
         self.back_texture = image.load('assets/carte_back.png').convert_alpha()
         super().__init__(self.shadow, position, parent, context)
         self.rect = self.shadow.get_rect()
+        self.on_finished_moving = []
 
     def draw(self, display:Surface, context:dict):
         offset = -5
@@ -97,8 +99,10 @@ class CardNode(Node):
     def on_drag_end(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_end". returns None'''
         self.held = False
-        # self.selected = abs(context.get("mousePos")[0] - self.orig_pos[0]) < self.width \
-        #     and abs(context.get("mousePos")[1] - self.orig_pos[1]) < self.height and not self.selected
+        for func in self.on_finished_moving:
+            func()
+        self.selected = abs(context.get("mousePos")[0] - self.orig_pos[0]) < self.width \
+            and abs(context.get("mousePos")[1] - self.orig_pos[1]) < self.height and not self.selected
         return None
 
     def remove(self):

@@ -77,18 +77,21 @@ class CardAreaNode(Node):
         card.parent.children.remove(card)
         card.parent = self
         self.children.append(card)
+        card.on_finished_moving.append(self.card_finished_moving)
         card.on_remove = [self._on_remove]
         return True
 
 
     def pop_card(self) -> CardNode:
-        return self.children.pop()
+        popped = self.children.pop()
+        if self.card_finished_moving in popped.on_finished_moving:
+            popped.on_finished_moving.remove(self.card_finished_moving)
+        return popped
 
-    # def process_event(self, event) -> None:
-    #     if event.type == pg.MOUSEBUTTONUP:
-    #         combos = self.check_combinations()
-    #         for func in self.on_reordered:
-    #             func(combos)
+    def card_finished_moving(self) -> None:
+        combos = self.check_combinations()
+        for func in self.on_reordered:
+            func(combos)
     #     return None
 
     def color_cards_based_on_group(self, combos):

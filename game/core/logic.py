@@ -16,7 +16,7 @@ class Logic():
     def __init__(self, game:Game):
         #pg.key.set_repeat(250, 100)
         #When we use this, slow operations have make key events continue firing
-        
+
         self.mouse = Mouse()
         self.keyboard = Keyboard()
 
@@ -25,10 +25,10 @@ class Logic():
     def poll(self) -> list[pg.event.Event]:
         '''Polls for events and returns a list of actions'''
         actions:list[pg.event.Event] = []
-        
+
         for event in pg.event.get():
             action:None|pg.event.Event = None
-            
+
             match event.type:
                 case pg.QUIT:
                     action = event
@@ -36,11 +36,11 @@ class Logic():
                     action = self.keyboard.handle(event)
                 case pg.MOUSEMOTION | pg.MOUSEBUTTONUP | pg.MOUSEBUTTONDOWN:
                     action = self.mouse.handle(event)
-                case pg.WINDOWRESIZED | pg.WINDOWMOVED:
+                case pg.WINDOWRESIZED | pg.WINDOWMOVED | pg.VIDEORESIZE:
                     action = event
                 case _:
                     pass
-            
+
             if action:
                 actions.append(action)
 

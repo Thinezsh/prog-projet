@@ -14,8 +14,9 @@ class Node:
         self.surface = surface
         self.rect = self.surface.get_rect()
         self.position = position
-        self.reset_layout(context)
-        self.parent.children.append(self)
+        if self.parent:
+            self.reset_layout(context)
+            self.parent.children.append(self)
         self.styleOnHover = 0
 
     def reset_layout(self, context:dict) -> list[Node]:

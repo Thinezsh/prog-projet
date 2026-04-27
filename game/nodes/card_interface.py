@@ -5,6 +5,7 @@ from game.core.node import Node
 from game.nodes.button import ButtonNode
 from game.nodes.cardarea import CardAreaNode
 from game.nodes.deck import Deck
+from game.nodes.group import Alignments, GroupNode
 
 
 class PlayerCardInterface(Node):
@@ -30,7 +31,6 @@ class PlayerCardInterface(Node):
         )
         self.deck.player_hand = self.card_area
         self.deck.shuffle(rand)
-        self.children.append(self.deck)
 
         if not can_be_interacted_with:
             for card in self.deck.children:

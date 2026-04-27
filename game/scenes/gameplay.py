@@ -5,12 +5,13 @@ import pygame as pg
 
 from game.nodes.card import CardNode
 from game.nodes.card_interface import PlayerCardInterface
+from game.nodes.group_manager import CardGroupManager
 from game.nodes.soldier_card import SoldierCard
 from game.gamedata.soldier_data import SoldierData
 from ..core.scene import Scene
 from ..nodes.button import ButtonNode
 from ..nodes.pointer import PointerNode
-from ..nodes.group import GroupNode
+from ..nodes.group import Alignments, GroupNode
 from ..nodes.fps import FPSNode
 from ..nodes.border import BorderNode
 from ..core.board import Board
@@ -46,9 +47,18 @@ class GameScene(Scene):
         self.rand = Random()
         self.rand.seed(int(time()*100))
 
+        self.plyr1group = GroupNode(Alignments.BOTTOM_CENTER, (0, 100), (screen.get_rect().w, 64), self, self.context)
+
         self.player_1_interface = PlayerCardInterface(
-            (0,400), self, self.context, self.rand
+            (0,0), self.plyr1group, self.context, self.rand
         )
+        self.player_2_interface = PlayerCardInterface(
+            (0,-64), self, self.context, self.rand, False
+        )
+        self.group_manager = CardGroupManager(
+            (0, 200), self, self.context, self.rand
+        )
+        self.player_1_interface.card_area.on_reordered.append(self.group_manager.update_bonus_from_area)
 
 
 
