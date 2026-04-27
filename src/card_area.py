@@ -13,6 +13,7 @@ class CardArea(Drawable):
     size:tuple[float, float] = (0,0)
     on_reordered:list[Callable[ [list[list[Card]]], None ]] = []
     can_be_interacted_with:bool = True
+    can_be_sorted:bool = True
 
     # Number of cards to reach the whole width.
     def __init__(self, size:tuple[float, float]) -> None:
@@ -86,6 +87,8 @@ class CardArea(Drawable):
         for card in reversed_array:
             if event.type == pygame.MOUSEMOTION:
                 card.hovered = False
+                if not self.can_be_sorted:
+                    break
             if not value:
                 value = card.process_event(event)
         if event.type == pygame.MOUSEBUTTONUP:
@@ -133,6 +136,10 @@ class CardArea(Drawable):
 
 
         return output
+
+    def flip_area(self):
+        for card in self.children:
+            card.flipped = not card.flipped
 
     def _on_remove(self, card):
         if card in self.children:
