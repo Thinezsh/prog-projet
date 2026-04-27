@@ -1,15 +1,17 @@
 from __future__ import annotations
 import pygame as pg
+
+from ..core.user_events import UserEvents
 from ..core.scene import Scene
+
 from ..nodes.pointer import PointerNode
 from ..nodes.text import TextNode
 from ..nodes.textbutton import TextButtonNode
 from ..nodes.box import BoxNode
 from ..nodes.background import BackgroundBlurNode
 from ..nodes.border import BorderNode
-from ..core.user_events import UserEvents
-from typing import TYPE_CHECKING
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Game
     from ..core.screen import Screen
@@ -23,15 +25,17 @@ class SettingsScene(Scene):
         self.type = Scene.SETTINGS
         self.typeNext = Scene.SETTINGS
 
-        self.callbackScene = 'GAMEPLAY'
+        self.callbackScene = 0
+        #every time the settings are open, this attribute will let us remember where to go back once closed
 
         self.pointer = PointerNode(self, self.context)
 
-        settingsContainer = BoxNode((50, 50), 'RELATIVE_CENTERED', (330, 400), 'ABSOLUTE', self, self.context)
+        settingsContainer = BoxNode('black', 'grey', (50, 50), 'RELATIVE_CENTERED', (330, 400), 'ABSOLUTE', self, self.context)
+        #basic box containing the parameters
         
         title = TextNode('PARAMETRES', 'title', 60, 'red', None, (50, 10), 'RELATIVE_CENTERED', settingsContainer, self.context)
 
-        resumeButton = TextButtonNode('RESUMER LA PARTIE', 'title', 40, 'red', 'black', (50, 30), 'RELATIVE_CENTERED', settingsContainer, self.context)
+        resumeButton = TextButtonNode('REPRENDRE LA PARTIE', 'title', 40, 'red', 'black', (50, 30), 'RELATIVE_CENTERED', settingsContainer, self.context)
         resumeButton.mouseUpFunc = self.close_settings
 
         aspectRatioButton = TextButtonNode("FORMAT D'IMAGE", 'title', 40, 'red', 'black', (50, 50), 'RELATIVE_CENTERED', settingsContainer, self.context)
@@ -42,22 +46,27 @@ class SettingsScene(Scene):
 
         quitButton = TextButtonNode('QUITTER', 'title', 40, 'red', 'black', (50, 90), 'RELATIVE_CENTERED', settingsContainer, self.context)
         quitButton.mouseUpFunc = self.quit_game
+        #parameters of the settings screen
 
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
+        #borders of the screen
         
         self.background = BackgroundBlurNode(self.display, self, self.context)
-        #backgroundLeftBorder = BorderNode(1, self.background, self.context)
-        #backgroundRightBorder = BorderNode(0, self.background, self.context)
+        #blurry background
     
     def restart_scene(self, screen:Screen) -> None:
+        '''update mouse position and blurry background'''
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
+        
         self.background.set_background(self.rect, self.display)
+        
         super().restart_scene(screen)
         return None
 
     def quit_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button function used whenever we click quit on the settings screen'''
         if self.callbackScene == self.TITLE:
             self.typeNext = self.QUIT
         else:
@@ -65,12 +74,15 @@ class SettingsScene(Scene):
         return None
     
     def toggle_aspect_ratio(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button function used whenever the user switches aspect ratios'''
         return pg.event.Event(UserEvents.TOGGLE_ASPECT_RATIO)
 
     def toggle_fullscreen(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button function used whenever the user changes from/to windowed from/to fullscreen'''
         return pg.event.Event(UserEvents.TOGGLE_FULLSCREEN)
     
     def close_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button function used for whenever the user clicked the resume button, or the escape key was pressed'''
         self.typeNext = self.callbackScene
         return None
     
@@ -81,7 +93,7 @@ class SettingsScene(Scene):
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
             case UserEvents.OPEN_SETTINGS:
-                self.typeNext = Scene.TITLE
+                self.typeNext = self.callbackScene
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

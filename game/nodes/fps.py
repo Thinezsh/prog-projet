@@ -1,9 +1,10 @@
 from __future__ import annotations
 import pygame as pg
-from .text import TextNode
-from ..core.node import Node
-from typing import TYPE_CHECKING
 
+from ..core.node import Node
+from .text import TextNode
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 
@@ -21,9 +22,12 @@ class FPSNode(TextNode):
         '''the fps counter gets delta and updates its counter every half of framerate time'''
         if (context.get('tick') % context.get('fpsTarget')) != (context.get('fpsTarget')//2):
             return self.children
+        #if half the framerate hasn't elapsed, don't continue
         
         fps = 1000 / context.get("dt")
         self.text = "{:02d}.{}".format(int(fps), int(fps*10)%10)
+        #convert and set the framerate from dt
         
         TextNode.fonts[self.font].render_to(self.surface, (0,0), self.text, self.mainColor, self.bgColor, pg.freetype.STYLE_DEFAULT, 0, self.size)
+        #write
         return self.children

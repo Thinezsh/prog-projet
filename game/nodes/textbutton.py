@@ -1,10 +1,11 @@
 from __future__ import annotations
 import pygame as pg
-from ..core.node import Node
 from collections.abc import Callable
-from .text import TextNode
-from typing import TYPE_CHECKING
 
+from ..core.node import Node
+from .text import TextNode
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 

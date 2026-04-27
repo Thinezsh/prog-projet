@@ -1,7 +1,7 @@
 from __future__ import annotations
 import pygame as pg
-from typing import TYPE_CHECKING
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
 
@@ -29,10 +29,14 @@ class Node:
         
         self.position = position
         self.positionMode = positionMode
-
         self.reset_layout(context)
+        #position and positionMode influence the rect representing the surface's final position
+
         self.parent.children.append(self)
+        #this is mainly for convenience, despite the consequences
+
         self.styleOnHover = 0
+        #more attributes can be added to Scenes and Nodes for style and interactivity
 
     def reset_layout(self, context:dict) -> list[Node]:
         '''template method to reposition the element on the screen'''
@@ -48,17 +52,18 @@ class Node:
                 self.rect.bottomleft = (self.parent.rect.left+self.position[0], self.parent.rect.bottom-self.position[1])
             case 'ABSOLUTE_CENTERED':
                 self.rect.center = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
-            
+            #absolute positionning methods only work with pixels
         
             case 'RELATIVE':
                 self.rect.topleft = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
             case 'RELATIVE_CENTERED':
                 self.rect.center = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
+            #relative positionning methods can work with a percentage of the parent's dimensions and their position
         
         return self.children
     
     def reset_layout_local(self, context:dict) -> None:
-        '''template method to reposition local elements'''
+        '''template method to reposition elements local to the node, below them'''
         stack = self.children[:]
         while len(stack):
             node = stack.pop()
@@ -94,3 +99,4 @@ class Node:
     def on_drag_end(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''template method for a node to handle "on_drag_end". returns None'''
         return None
+    #more methods can be added to Scenes and Nodes for style and interactivity

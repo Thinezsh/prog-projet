@@ -1,7 +1,7 @@
-# game/assets/loader.py
 import os
 
 BASE_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "assets")
+#Find the path to the assets folder
 
 def image(name:str) -> str:
     '''returns an absolute path to an image file'''

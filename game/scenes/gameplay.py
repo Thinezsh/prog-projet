@@ -1,18 +1,19 @@
 from __future__ import annotations
 import pygame as pg
+
+from ..core.board import Board
+from ..core.user_events import UserEvents
 from ..core.scene import Scene
+
 from ..nodes.button import ButtonNode 
 from ..nodes.pointer import PointerNode 
 from ..nodes.group import GroupNode 
 from ..nodes.fps import FPSNode
 from ..nodes.border import BorderNode
-from ..core.board import Board
 from ..nodes.board import BoardNode
-from ..core.user_events import UserEvents
 from ..nodes.text import TextNode
-from ..core.node import Node
-from typing import TYPE_CHECKING
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Game
     from ..core.screen import Screen
@@ -26,33 +27,43 @@ class GameScene(Scene):
         self.typeNext = Scene.GAMEPLAY
 
         self.pointer = PointerNode(self, self.context)
+        #create a pointer for the user
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
+        
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        parameters.mouseUpFunc = self.open_settings
+        
         mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        #create a sidebar which contains navigation buttons
+        #functions tied later due to ordering
 
         fpscounter = FPSNode('title', 40, 'red', 'black', (0, 0), 'ABSOLUTE_TOP_LEFT', self, self.context)
+        #basic fps counter
         
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
+        #borders of the screen
         
         self.boardAvatar = BoardNode(board.gridSize, board.imgSize, self, self.context)
+        #represents the map
 
-        parameters.mouseUpFunc = self.open_settings
         mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
         mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
         mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
 
-        debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
+        #debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
     
     def restart_scene(self, screen:Screen) -> None:
+        '''update mouse position'''
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
         super().restart_scene(screen)
 
     def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button function to open the settings screen'''
         self.typeNext = Scene.SETTINGS
         return None
     

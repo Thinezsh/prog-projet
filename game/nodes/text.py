@@ -1,14 +1,14 @@
 from __future__ import annotations
-from ..core.node import Node
 import pygame as pg
-from ..core import resources
 
+from ..core import resources
 if not pg.freetype.get_init():
     import pygame.freetype
     pg.freetype.init()
 
-from typing import TYPE_CHECKING
+from ..core.node import Node
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 

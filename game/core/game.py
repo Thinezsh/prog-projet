@@ -1,25 +1,27 @@
 from __future__ import annotations
 import pygame as pg
 import pygame.freetype
+
 from .screen import Screen
 from .board import Board
 from .logic import Logic
 from .scene import Scene
+from .user_events import UserEvents
+
 from ..scenes.gameplay import GameScene
 from ..scenes.settings import SettingsScene
 from ..scenes.lobby import LobbyScene
 from ..scenes.title import TitleScene
-from .user_events import UserEvents
-from typing import TYPE_CHECKING
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .scene import Scene
 
 class Game:
-    """
-    Keeps track of the screen, the logic(mouse, keyboard), and the current scene
-    """
+    '''Keeps track of the screen, the logic(mouse, keyboard), and the current scene'''
+
     FPS_TARGET = 60
+    
     def __init__(self):
         print('Starting...')    #TODO: Make this more interesting
 
@@ -27,16 +29,16 @@ class Game:
         
         self.clock = pg.time.Clock()
         self.tick = 0
-        self.dt = 1.0
+        self.dt = 1.0                           #global time attributes
         
         self.sizeGrid = (8, 8)
-        self.sizeImg = (512, 512)               #template sizes to modify when in lobby
+        self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
         self.logic = Logic(self)
         self.board = Board(self, self.sizeGrid, self.sizeImg)
 
-        self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and take whenever necessary
+        self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and open whenever necessary
             Scene.TITLE: TitleScene(self, self.screen),
             Scene.GAMEPLAY: GameScene(self, self.screen, self.board),
             Scene.SETTINGS: SettingsScene(self, self.screen),
@@ -44,76 +46,82 @@ class Game:
         }
 
         self.scene = self.sceneList[Scene.TITLE]    #Start off on the title screen
-
-        #self.board.generate_world()
-        #self.scene.boardAvatar.update_map(self.board.surface)
-
+        self.scene.restart_scene(self.screen)
 
     def run(self) -> None:
-        "Runs the current scene which can switch, or return None to quit"
+        "updates and draws game infinitely"
         
         while True:
             actions = self.logic.poll()
             self.handle_all(actions)
+            #takes and handle all events
             
             if self.scene.typeNext == Scene.QUIT:
                 break
-            if self.scene.typeNext != self.scene.type:
+                #if the user wants to quit the game in one way or another, break the infinite loop
+            elif self.scene.typeNext != self.scene.type:
                 self.handle_scene_transition()
+                #the game switches scenes
             
             self.scene.run(self.dt)
+            #update the scene
 
             self.scene.draw()
             pg.display.flip()
+            #draw the scene
 
             self.dt = self.clock.tick(Game.FPS_TARGET)
             self.tick += 1
+            #wait for next tick
 
         pg.quit()
+        #if loop is broken, stop the program
     
     def handle_all(self, actions:list[pg.event.Event]) -> None:
-        '''iterates over all actions'''
+        '''iterates and handles all actions'''
         for action in actions:
             self.handle(action)
         
         return None
     
     def handle(self, action:pg.event.Event) -> None:
-        '''handles actions recursively'''
+        '''handles action recursively'''
         answer:None|pg.event.Event = None
 
         match action.type:
+            #events handled by the scene
             case pg.QUIT:
                 answer = self.scene.handle(action)
-            
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                answer = self.scene.handle(action)
-            
+                answer = self.scene.handle(action)            
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
+                answer = self.scene.handle(action)
+            case UserEvents.OPEN_SETTINGS:
                 answer = self.scene.handle(action)
             
             case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
-                self.screen.handle(action)
+                answer = self.screen.handle(action)
                 self.scene.reset_layout(self.screen)
-            
             case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:
-                self.screen.handle(action)
+                answer = self.screen.handle(action)
                 self.scene.reset_layout(self.screen)
             
-            case UserEvents.OPEN_SETTINGS:
-                self.scene.handle(action)
-            
+            #Other events, ignored for now
             case _:
                 pass
-            
-        if answer:                  #Instructions can have answers for us to recursively handle until None is returned
+        
+        #Instructions can have answers for us to recursively handle until None is returned
+        if answer:
             self.handle(answer)
+        
+        return None
 
     def handle_scene_transition(self) -> None:
         '''transitions from one scene to another'''
 
         match self.scene.typeNext:
             case Scene.SETTINGS:
+                #closing the settings screen should always bring you back to where you were
                 sceneTypePrev = self.scene.type
                 self.scene = self.sceneList[self.scene.typeNext]
                 self.scene.callbackScene = sceneTypePrev
@@ -128,6 +136,7 @@ class Game:
                 self.scene = self.sceneList[self.scene.typeNext]
             
             case _:
-                raise NotImplementedError('Get to it for the param')
+                raise NotImplementedError('Get to it')
         
+        #call the method refreshing the scene and its elements whenever we reopen them
         self.scene.restart_scene(self.screen)

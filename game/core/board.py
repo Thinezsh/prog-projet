@@ -1,14 +1,17 @@
 from __future__ import annotations
 import pygame as pg
 import numpy as np
-from .noise import Noise
-from typing import TYPE_CHECKING
 
+from .noise import Noise
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
 
 class Board():
-    "Consists of a grid and an image to display"
+    '''Consists of a grid and an image to display'''
+
+    #types of tiles in the world
     TILE = {
         'GRASS':0,
         'MOUNTAIN':1,
@@ -19,6 +22,7 @@ class Board():
         self.gridSize = np.array(gridSize)
         self.gridData = np.zeros(self.gridSize, np.uint8)
         #the board's tile data
+        
         self.noiseMaps:list[Noise] = []
         #noise maps that could be generated and used for terrain, clouds, and more
 
@@ -32,7 +36,7 @@ class Board():
         self.gameObject = gameObject
     
     def generate_world(self) -> None:
-        '''generates a world using octaves of noise and the height resulting from it'''
+        '''generates a world using octaves of noise and the height resulting from them'''
         self.noiseMaps.append(Noise( self.imgSize, (self.gridSize//4).tolist(), (4, 4) ))
         self.noiseMaps.append(Noise( self.imgSize, (self.gridSize//2).tolist(), (2, 2) ))
         self.noiseMaps.append(Noise( self.imgSize, (self.gridSize).tolist(), (1, 1) ))
@@ -42,6 +46,7 @@ class Board():
         dataArrayNoise2 = pg.surfarray.pixels2d(self.noiseMaps[1].data)
         dataArrayNoise3 = pg.surfarray.pixels2d(self.noiseMaps[2].data)
         #get three 2D arrays to obtain the heights of all noise maps
+        
         dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
         #array representing the final img
         
@@ -53,9 +58,12 @@ class Board():
                 if height < 90:     #This is now water
                     dataArrayFinal[y, x] = (int(20-(1/(height-90))*135),int(20-(1/(height-90))*149),120-height)
                     self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.TILE['WATER']
+                
                 elif height > 150:  #This is now part of a mountaineous region
                     dataArrayFinal[y, x] = (height-130)*2
                     self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.TILE['MOUNTAIN']
+                
                 else:               #These are plains
                     dataArrayFinal[y, x] = (40,height,40)
                     self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.TILE['GRASS']
+        return None

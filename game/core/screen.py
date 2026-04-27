@@ -1,22 +1,24 @@
 from __future__ import annotations
 import pygame as pg
-from . import resources
-from .user_events import UserEvents
 from pygame._sdl2.video import Window
 import os
-from typing import TYPE_CHECKING
 
+from . import resources
+from .user_events import UserEvents
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
 
 class Screen():
-    """
-    Keeps track of the size of the screen, and it's state
-    """
+    '''Keeps track of the size of the screen, and it's state'''
+
     aspectRatioValues = {
-        "16:9":16/9,
-        "4:3":4/3,
+        "16:9": 16/9,
+        "4:3": 4/3,
     }
+    
+    #types of windows
     WINDOWED = 0
     FULLSCREEN = 1
 
@@ -27,7 +29,7 @@ class Screen():
         #Set icon and caption
 
         pg.mouse.set_visible(False)
-        #Set mouse to invisible, because of icon
+        #Set mouse to invisible, we have our own cursor
 
         self.size = (640, 480)
         self.sizeWindowed = (640, 480)
@@ -39,7 +41,7 @@ class Screen():
 
         self.display:pg.Surface = None
         self.rect:pg.Rect = None
-        #These values will change in self.reset_display(
+        #These values will change in self.reset_display()
         
         self.game = game
 
@@ -52,11 +54,12 @@ class Screen():
 
         self.rect.size = (int(self.sizeFullscreen[0] * 0.75), int(self.sizeFullscreen[1] * 0.75))
         self.fit_screen()
+        #Our window is three quarters the size of the monitor, and respects the aspect ratio
         
         self.sizeWindowed = self.rect.size
         self.size = self.sizeWindowed
         os.environ["SDL_VIDEO_CENTERED"] = "1"
-        #Screen will now always start off centered, three quarters the size of its monitor and windowed
+        #Screen will now always start off centered and windowed
 
         self.reset_display()
         self.fit_screen()
@@ -80,7 +83,7 @@ class Screen():
         return Screen.aspectRatioValues[self.aspectRatio]
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''handles actions and gives back an answer'''
+        '''handles screen actions and gives back an answer'''
         match action.type:
             case pg.WINDOWFOCUSGAINED | pg.WINDOWFOCUSLOST:
                 pass
@@ -97,19 +100,34 @@ class Screen():
         return None
     
     def handle_toggle_aspect_ratio(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''changes the aspect ratio and resizes the screen appropriately'''
         self.aspectRatio = "16:9" if self.aspectRatio == "4:3" else "4:3"
+        
         self.reset_display()
         self.fit_screen()
+        
         return None
     
     def handle_moved(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''handle moved events'''
+        '''change sizeFullscreen if switched to another monitor'''
         self.update_size_fullscreen()
+        
         return None
     
     def handle_toggle_fullscreen(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''handle toggle_fullscreen events'''
-        self.toggle_fullscreen()
+        '''switch between windowed and fullscreen and update sizes, flags'''
+        self.mode = not self.mode
+        
+        if(self.mode == Screen.FULLSCREEN):
+            self.flags = pg.NOFRAME | pg.RESIZABLE# | pg.FULLSCREEN
+            self.size = self.sizeFullscreen
+        else:
+            self.flags = pg.RESIZABLE
+            self.size = self.sizeWindowed
+        
+        self.reset_display()
+        self.fit_screen()
+        
         return None
     
     def update_size_fullscreen(self) -> None:
@@ -117,23 +135,30 @@ class Screen():
         screenIndex = self.sdlWindow.display_index
         self.sizeFullscreen = self.monitorSize[screenIndex]
 
+        return None
+
     def handle_resize(self, action:pg.event.Event) -> None|pg.event.Event:
         '''set size, refresh scene'''
         self.size = action.x, action.y
+        
         if self.mode == Screen.WINDOWED:
             self.sizeWindowed = self.size
             #Remember it for whenever we go back from fullscreen for comfort
+        
         self.reset_display()
         self.fit_screen()
         self.update_size_fullscreen()
+        
         return None
     
     def fit_screen(self) -> None:
         '''Positions and resizes rect to fit a target aspect resolution'''
         aspectRatioRaw = self.rect.width/self.rect.height
+        
         if self.get_aspect_ratio() < aspectRatioRaw:
             # 16/9 < 17/9 more wide than tall
             self.isWiderThanTall = True
+            
             widthRaw = self.rect.width
             widthTarget = int(self.rect.height*(self.get_aspect_ratio()))
             #shrunk width that conforms to aspect ratio
@@ -147,6 +172,7 @@ class Screen():
         else:
             # 4/3 > 16/9 more tall than wide
             self.isWiderThanTall = False
+            
             heightRaw = self.rect.height
             heightTarget = int(self.rect.width/(self.get_aspect_ratio()))
             #shrunk height that conforms to aspect ratio
@@ -156,16 +182,6 @@ class Screen():
             
             self.rect.top = borderSize
             self.rect.height = heightTarget
-            #Center and resize the rect representing the surface
-    
-    def toggle_fullscreen(self) -> None:
-        '''change size and flags, refresh scene'''
-        self.mode = not self.mode
-        if(self.mode == Screen.FULLSCREEN):
-            self.flags = pg.NOFRAME | pg.RESIZABLE# | pg.FULLSCREEN
-            self.size = self.sizeFullscreen
-        else:
-            self.flags = pg.RESIZABLE
-            self.size = self.sizeWindowed
-        self.reset_display()
-        self.fit_screen()
+            #Center and resize the rect representing the surface*
+        
+        return None

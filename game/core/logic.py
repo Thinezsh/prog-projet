@@ -1,17 +1,16 @@
 from __future__ import annotations
 import pygame as pg
+
 from .controls.mouse import Mouse
 from .controls.keyboard import Keyboard
 from .user_events import UserEvents
-from typing import TYPE_CHECKING
 
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
 
 class Logic():
-    """
-    Handles the events
-    """
+    '''Handles the events'''
 
     def __init__(self, game:Game):
         #pg.key.set_repeat(250, 100)
@@ -41,6 +40,7 @@ class Logic():
                 case _:
                     pass
             
+            #if an event is of importance, we store it in the list and return it for game to handle them
             if action:
                 actions.append(action)
 

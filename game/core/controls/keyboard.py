@@ -1,8 +1,10 @@
 import pygame as pg
+
 from ..user_events import UserEvents
 
 class Keyboard:
     '''Handles pressing keys'''
+    
     def handle(self, event:pg.event.Event) -> None|pg.event.Event:
         '''handles all keyboard events and returns clearer instructions'''
         match event.type:

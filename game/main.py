@@ -4,6 +4,3 @@ def start() -> None:
     '''Everything starts here'''
     game = Game()
     game.run()
-
-if __name__ == "__main__":
-    start()
