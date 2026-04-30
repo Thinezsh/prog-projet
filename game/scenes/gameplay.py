@@ -3,6 +3,7 @@ from random import Random
 from time import time
 import pygame as pg
 
+from game.nodes.bot import BotNode
 from game.nodes.card import CardNode
 from game.nodes.card_interface import PlayerCardInterface
 from game.nodes.group_manager import CardGroupManager
@@ -47,19 +48,22 @@ class GameScene(Scene):
         self.rand = Random()
         self.rand.seed(int(time()*100))
 
-        self.plyr1group = GroupNode(Alignments.BOTTOM_CENTER, (0, 100), (screen.get_rect().w, 64), self, self.context)
+        self.plyr1group = GroupNode(Alignments.BOTTOM_CENTER, (0, -64), (screen.get_rect().w, int(64*3.5)), self, self.context)
+        self.plyr2group = GroupNode(Alignments.TOP_CENTER, (0,0), (screen.get_rect().w, int(64*3.5)), self, self.context)
 
         self.player_1_interface = PlayerCardInterface(
             (0,0), self.plyr1group, self.context, self.rand
         )
         self.player_2_interface = PlayerCardInterface(
-            (0,-64), self, self.context, self.rand, False
+            (0,-64), self.plyr2group, self.context, self.rand, False
         )
+        self.bot = BotNode(self, self.context, self.player_2_interface)
         self.group_manager = CardGroupManager(
             (0, 200), self, self.context, self.rand
         )
+        self.bot.group_manager = self.group_manager
         self.player_1_interface.card_area.on_reordered.append(self.group_manager.update_bonus_from_area)
-
+        self.player_1_interface.ready.append(self.sortstate_player_ready)
 
 
         self.boardAvatar = BoardNode(center, board.gridSize, board.imgSize, self, self.context)
@@ -128,3 +132,13 @@ class GameScene(Scene):
             case _:
                 pass
         return answer
+
+
+    def sortstate_player_ready(self, player:PlayerCardInterface):
+        print("Received ready!")
+        if player == self.player_1_interface and hasattr(self, "bot"):
+            self.bot.reorder_cards()
+            self.player_2_interface.card_area.flip_area()
+            self.group_manager.update_bonus_from_area(self.player_2_interface.card_area.check_combinations())
+        else:
+            print("not right...")

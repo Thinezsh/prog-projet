@@ -45,6 +45,7 @@ class Scene():
         self.typeNext:int = Scene.TYPES['OTHER']
 
         self.styleOnHover:int = 0
+        self.children_selectable = True
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
@@ -77,7 +78,7 @@ class Scene():
             stack += node.draw(self.display, self.context)  #run it and get its children nodes
 
             # debugging statement to check node hitboxes
-            # pg.draw.rect(self.display, "#00FF88", node.rect, width=2)
+            # pg.draw.rect(self.display, "#00FF88" if self.context.get("activeElement") == node else "#FF00FF", node.rect, width=2)
 
     def reset_layout(self, screen:Screen) -> None:
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''
@@ -101,6 +102,10 @@ class Scene():
             if node.contains(point):
                 #If the point is inside, reset the stack to only contain its children and it
                 stack = node.children + [node]
+            # Possible way to allow children nodes to be clicked if they're not contained within the parent?
+            # Seems more inconsistent. To be studied
+            elif node.children_selectable:
+                stack = node.children + stack
         return stack[0]
 
     def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:

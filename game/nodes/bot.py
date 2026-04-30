@@ -1,35 +1,35 @@
-from src.card import Card
-from src.drawable import Drawable
-from src.card_area import CardArea
-from src.deck import Deck
-from src.card_group_manager import CardGroupManager
-from src.player_ui import PlayerUI
-from src.soldier_card import SoldierCard
+import pygame as pg
+from game.core.node import Node
+from game.nodes.card import CardNode
+from game.nodes.card_interface import PlayerCardInterface
+from game.nodes.cardarea import CardAreaNode
+from game.nodes.deck import Deck
+from game.nodes.group_manager import CardGroupManager
+from game.nodes.soldier_card import SoldierCard
 
-class Bot(Drawable):
+
+class BotNode(Node):
     ## Represents a bot's AI, but will not try to steal your job.
 
     # random ramblings related to bot ai:
     # - always knows what arrangements are possible, picks one depending on the situation
     # - if a lot of enemies in close proximities
 
-    player_ui:PlayerUI
+    player_ui:PlayerCardInterface
     deck:Deck
     group_manager:CardGroupManager
 
-    def __init__(self, player_ui):
+    def __init__(self, parent, context, player_ui):
+        super().__init__(pg.Surface((1,1)),(0,0), parent, context)
         self.player_ui = player_ui
 
-    # def draw(self, screen):
-    #     self.player_ui.draw(screen)
-
     def reorder_cards(self):
-        card_area:CardArea = self.player_ui.card_area
+        card_area:CardAreaNode = self.player_ui.card_area
         arrangements = self.group_manager.initial_groups
         arrangement_keys = list(arrangements.keys())
         card_list = sorted(card_area.children, key=lambda k : int(k.soldier.suit) if issubclass(k.__class__, SoldierCard) else 4)
         card_count_per_suit:list[int] = [0,0,0,0,0]
-        cards_per_suit:list[list[Card]] = [[],[],[],[],[]]
+        cards_per_suit:list[list[CardNode]] = [[],[],[],[],[]]
         for card in card_list:
             suit = card.soldier.suit if issubclass(card.__class__, SoldierCard) else 4
             card_count_per_suit[suit] += 1

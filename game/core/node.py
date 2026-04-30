@@ -18,6 +18,7 @@ class Node:
             self.reset_layout(context)
             self.parent.children.append(self)
         self.styleOnHover = 0
+        self.children_selectable = False
 
     def reset_layout(self, context:dict) -> list[Node]:
         '''template method to reposition the element on the screen'''

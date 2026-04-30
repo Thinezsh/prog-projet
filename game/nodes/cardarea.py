@@ -20,6 +20,7 @@ class CardAreaNode(Node):
         self.surface = Surface(size)
         self.surface.set_alpha(100)
         super().__init__(self.surface, position, parent, context)
+        self.children_selectable = True
         # self.true_width = self.rect.width
         # self.rect.width += int(CardNode.width) # Lil offset just to avoid hitbox issues at the edge
         self.on_reordered.append(self.color_cards_based_on_group)
@@ -135,6 +136,11 @@ class CardAreaNode(Node):
 
 
         return output
+
+
+    def flip_area(self):
+        for card in self.children:
+            card.flipped = not card.flipped
 
     def _on_remove(self, card):
         if card in self.children:
