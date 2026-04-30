@@ -53,9 +53,10 @@ class Scene():
         self.styleOnHover:int = 0
         #more attributes can be added to Scenes and Nodes for style and interactivity
     
-    def restart_scene(self, screen:Screen) -> None:
+    def refresh(self, screen:Screen) -> None:
         '''template method to restart a scene when reopening them'''
         self.typeNext = self.type
+        #if scene was previously swapped out, this resets the values
         self.reset_layout(screen)
         return
     

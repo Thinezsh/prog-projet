@@ -1,11 +1,11 @@
-
-
 import pygame as pg
+
 from game.core.node import Node
+
 from game.nodes.card import CardNode
 from game.nodes.soldier_card import SoldierCard
-from game.gamedata.soldier_data import StatBuff
 
+from game.gamedata.soldier_data import StatBuff
 
 class ModifierCard(CardNode):
     stat_buff:StatBuff

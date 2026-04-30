@@ -1,11 +1,12 @@
-
-
+import pygame as pg
 from pygame.font import Font
+from random import Random
+
 from game.core.node import Node
+from ..core import resources
+
 from game.nodes.card import CardNode
 from game.nodes.cardarea import CardAreaNode
-from random import Random
-import pygame as pg
 
 from game.nodes.modifier_card import ModifierCard
 from game.nodes.soldier_card import SoldierCard
@@ -25,7 +26,7 @@ class Deck(CardAreaNode):
             new_card = SoldierCard(position, self, context, stats)
             self.add_card(new_card)
         self.back_texture = pg.image.load('assets/carte_back.png').convert_alpha()
-
+        #self.back_texture = pg.image.load(resources.image('carte_back.png')).convert_alpha()
 
     def draw(self, display: pg.Surface, context:dict):
         top_card_offset = min(len(self.children), 32)

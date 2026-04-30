@@ -55,14 +55,19 @@ class SettingsScene(Scene):
         self.background = BackgroundBlurNode(self.display, self, self.context)
         #blurry background
     
-    def restart_scene(self, screen:Screen) -> None:
+    def refresh(self, screen:Screen) -> None:
         '''update mouse position and blurry background'''
+        self.rect = screen.get_rect()
+        self.background.set_background(self.rect, self.display)
+        #we need a screenshot of the older scene first. 
+        #restarting the scene also updates rect but does too many other things
+        #resizing the scene then switching to another one makes the rects mismatch
+
+        super().refresh(screen)
+        
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
         
-        self.background.set_background(self.rect, self.display)
-        
-        super().restart_scene(screen)
         return None
 
     def quit_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:

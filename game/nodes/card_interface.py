@@ -1,11 +1,13 @@
 
 from random import Random
 import pygame as pg
+
 from game.core.node import Node
+
 from game.nodes.button import ButtonNode
 from game.nodes.cardarea import CardAreaNode
 from game.nodes.deck import Deck
-from game.nodes.group import Alignments, GroupNode
+from game.nodes.group import GroupNode
 
 
 class PlayerCardInterface(Node):

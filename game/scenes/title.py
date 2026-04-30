@@ -41,11 +41,11 @@ class TitleScene(Scene):
         quitButton.mouseUpFunc = self.close_game
         #main buttons
 
-    def restart_scene(self, screen) -> None:
+    def refresh(self, screen) -> None:
         '''update mouse position'''
+        super().refresh(screen)
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
-        super().restart_scene(screen)
         return None
     
     def start_lobby(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:

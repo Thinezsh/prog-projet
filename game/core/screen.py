@@ -41,7 +41,7 @@ class Screen():
 
         self.display:pg.Surface = None
         self.rect:pg.Rect = None
-        #These values will change in self.reset_display()
+        #These values will change soon
         
         self.game = game
 
@@ -69,7 +69,7 @@ class Screen():
 
     def reset_display(self) -> None:
         '''resets the display and rect for whenever we resize the screen'''
-        # self.display = pg.display.set_mode(self.size, self.flags)
+        #self.display = pg.display.set_mode(self.size, self.flags)
         self.rect = pg.Rect(0,0,self.size[0], self.size[1])
 
     def get_display(self) -> pg.Surface:
@@ -127,6 +127,7 @@ class Screen():
             self.flags = pg.RESIZABLE
             self.size = self.sizeWindowed
         
+        self.display = pg.display.set_mode(self.size, self.flags)
         self.reset_display()
         self.fit_screen()
         

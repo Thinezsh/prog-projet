@@ -1,6 +1,8 @@
 from __future__ import annotations
 import pygame as pg
 import pygame.freetype
+from random import Random
+from time import time
 
 from .screen import Screen
 from .board import Board
@@ -30,23 +32,26 @@ class Game:
         self.clock = pg.time.Clock()
         self.tick = 0
         self.dt = 1.0                           #global time attributes
+
+        self.rand = Random()
+        self.rand.seed(int(time()*100))
         
         self.sizeGrid = (8, 8)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
         self.logic = Logic(self)
-        self.board = Board(self, self.sizeGrid, self.sizeImg)
+        self.board:Board = None#Board(self, self.sizeGrid, self.sizeImg)
 
         self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and open whenever necessary
             Scene.TITLE: TitleScene(self, self.screen),
-            Scene.GAMEPLAY: GameScene(self, self.screen, self.board),
+            Scene.GAMEPLAY: GameScene(self, self.screen),#, self.board),
             Scene.SETTINGS: SettingsScene(self, self.screen),
             Scene.LOBBY: LobbyScene(self, self.screen)
         }
 
         self.scene = self.sceneList[Scene.TITLE]    #Start off on the title screen
-        self.scene.restart_scene(self.screen)
+        self.scene.refresh(self.screen)
 
     def run(self) -> None:
         "updates and draws game in an unending loop"
@@ -127,7 +132,10 @@ class Game:
                 self.scene.callbackScene = sceneTypePrev
             
             case Scene.GAMEPLAY:
+                self.board = Board(self, self.sizeGrid, self.sizeImg)
                 self.scene = self.sceneList[self.scene.typeNext]
+                self.scene.context['sizeImg'] = self.sizeImg
+                self.scene.context['sizeGrid'] = self.sizeGrid
             
             case Scene.LOBBY:
                 self.scene = self.sceneList[self.scene.typeNext]
@@ -139,4 +147,4 @@ class Game:
                 raise NotImplementedError('Get to it')
         
         #call the method refreshing the scene and its elements whenever we reopen them
-        self.scene.restart_scene(self.screen)
+        self.scene.refresh(self.screen)

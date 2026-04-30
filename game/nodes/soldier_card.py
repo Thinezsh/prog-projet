@@ -17,6 +17,7 @@ class SoldierCard(CardNode):
         self.soldier = data
         if not self.flipped:
             self.texture_base = pygame.image.load('assets/carte_base.png').convert_alpha()
+            #self.texture_base = pg.image.load(resources.image('carte_base.png')).convert_alpha()
             self.texture_base.fill(pygame.Color(suit_color[self.soldier.suit]), None, pygame.BLEND_RGBA_MULT)
 
         super().__init__(position, parent, context)

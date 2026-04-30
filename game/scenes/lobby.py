@@ -36,11 +36,11 @@ class LobbyScene(Scene):
         startButton.mouseUpFunc = self.start_game
         #basic button to start up a game
 
-    def restart_scene(self, screen:Screen) -> None:
+    def refresh(self, screen:Screen) -> None:
         '''update mouse position'''
+        super().refresh(screen)
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
-        super().restart_scene(screen)
 
     def start_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''start the game'''
