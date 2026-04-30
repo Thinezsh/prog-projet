@@ -26,7 +26,7 @@ class Game:
         print('Starting...')    #TODO: Make this more interesting
 
         pg.init()
-        
+
         self.clock = pg.time.Clock()
         self.tick = 0
         self.dt = 1.0                           #global time attributes
@@ -49,7 +49,7 @@ class Game:
         self.scene.restart_scene(self.screen)
 
     def run(self) -> None:
-        "updates and draws game infinitely"
+        "updates and draws game in an unending loop"
         
         while True:
             actions = self.logic.poll()
@@ -78,7 +78,7 @@ class Game:
         #if loop is broken, stop the program
     
     def handle_all(self, actions:list[pg.event.Event]) -> None:
-        '''iterates and handles all actions'''
+        '''iterates over and handles all actions'''
         for action in actions:
             self.handle(action)
         
@@ -98,7 +98,7 @@ class Game:
                 answer = self.scene.handle(action)
             case UserEvents.OPEN_SETTINGS:
                 answer = self.scene.handle(action)
-            
+            #events handled by the screen
             case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
                 answer = self.screen.handle(action)
                 self.scene.reset_layout(self.screen)

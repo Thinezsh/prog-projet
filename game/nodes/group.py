@@ -7,6 +7,19 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 
+class Alignments:
+    NONE = 0
+    TOP_LEFT = 1
+    TOP_CENTER = 2
+    TOP_RIGHT = 3
+    CENTER_LEFT = 4
+    CENTER = 5
+    CENTER_RIGHT = 6
+    BOTTOM_LEFT = 7
+    BOTTOM_CENTER = 8
+    BOTTOM_RIGHT = 9
+
+
 class GroupNode(Node):
     '''represents a node used for grouping nodes together and aligning them locally'''
 

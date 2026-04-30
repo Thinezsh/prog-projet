@@ -5,26 +5,35 @@ from ..core.board import Board
 from ..core.user_events import UserEvents
 from ..core.scene import Scene
 
-from ..nodes.button import ButtonNode 
-from ..nodes.pointer import PointerNode 
-from ..nodes.group import GroupNode 
+#from game.nodes.card import CardNode
+#from game.nodes.soldier_card import SoldierCard
+#from game.gamedata.soldier_data import SoldierData
+
+from ..nodes.button import ButtonNode
+from ..nodes.pointer import PointerNode
+from ..nodes.group import GroupNode#, Alignments
 from ..nodes.fps import FPSNode
 from ..nodes.border import BorderNode
 from ..nodes.board import BoardNode
 from ..nodes.text import TextNode
+#from ..nodes.card_interface import PlayerCardInterface
+#from game.nodes.group_manager import CardGroupManager
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Game
     from ..core.screen import Screen
+    from ..core.node import Node
 
 class GameScene(Scene):
     '''scene used for gameplay'''
-    def __init__(self, game:Game, screen:Screen, board:Board):
+    def __init__(self, game:Game, screen:Screen):#, board:Board):
         super().__init__(game, screen)
-
         self.type = Scene.GAMEPLAY
         self.typeNext = Scene.GAMEPLAY
+
+        self.context['sizeGrid'] = (1, 1)
+        self.context['sizeImg'] = (16, 16)
 
         self.pointer = PointerNode(self, self.context)
         #create a pointer for the user
@@ -46,8 +55,8 @@ class GameScene(Scene):
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
         #borders of the screen
-        
-        self.boardAvatar = BoardNode(board.gridSize, board.imgSize, self, self.context)
+
+        self.boardAvatar:BoardNode = BoardNode((1, 1), (16, 16), self, self.context)
         #represents the map
 
         mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
@@ -55,12 +64,29 @@ class GameScene(Scene):
         mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
 
         #debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
+
+        '''self.player1CardHandGroup = GroupNode((0, 50), 'ABSOLUTE_BOTTOM_CENTER', (100, 25), 'RELATIVE', self, self.context)
+        
+        self.player_1_interface = PlayerCardInterface(
+            (0,0), self.plyr1group, self.context, self.rand
+        )
+        self.player_2_interface = PlayerCardInterface(
+            (0,-64), self, self.context, self.rand, False
+        )
+        self.group_manager = CardGroupManager(
+            (0, 200), self, self.context, self.rand
+        )
+        self.player_1_interface.card_area.on_reordered.append(self.group_manager.update_bonus_from_area)'''
     
-    def restart_scene(self, screen:Screen) -> None:
+    def refresh(self, screen:Screen) -> None:
         '''update mouse position'''
+        super().refresh(screen)
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
-        super().restart_scene(screen)
+
+        self.children.remove(self.boardAvatar)
+
+        self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
 
     def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open the settings screen'''
@@ -83,7 +109,7 @@ class GameScene(Scene):
                 pass
         self.pointer.handle(action, self.context)
         return answer
-    
+
     def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions related to dragging the mouse and returns an answer'''
         answer:None|pg.event.Event = None
@@ -100,7 +126,7 @@ class GameScene(Scene):
             case _:
                 pass
         return answer
-    
+
     def handle_mouse(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions related to moving the mouse and returns an answer'''
         answer:None|pg.event.Event = None
@@ -114,8 +140,14 @@ class GameScene(Scene):
                 self.context['activeElement'] = self.get_element(action.pos)
                 self.context['mouseState'] = 'IDLE'
             case pg.MOUSEMOTION:
-                self.context['activeElement'] = self.get_element(action.pos)
+                previously_hovered:Node|Scene = self.context.get('activeElement')
+                newly_hovered:Node|Scene = self.get_element(action.pos)
                 self.context['mousePos'] = action.pos
+                if newly_hovered != previously_hovered:
+                    self.context['activeElement'] = newly_hovered
+                    previously_hovered.on_mouse_exit(self.context)
+                    newly_hovered.on_mouse_enter(self.context)
+                answer = previously_hovered.on_mouse_move(action, self.context)
             case _:
                 pass
         return answer

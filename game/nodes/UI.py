@@ -29,4 +29,3 @@ class UINode(Node):
         x, y = (index%8)*32, (index//8)*32
         pg.Surface.blit(self.surface, UINode.icons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
-

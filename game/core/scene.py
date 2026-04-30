@@ -43,7 +43,7 @@ class Scene():
             'mousePos':(0,0),
             'mouseState':'IDLE'
         }
-        
+
         self.game = game
 
         self.type:int = Scene.OTHER
@@ -79,7 +79,7 @@ class Scene():
         while len(stack):                       #While elements to run remain
             node = stack.pop()                  #Take the last one, further back on the screen
             stack += node.run(self.context)     #run it and get its children nodes
-        
+
         self.context['tick'] += 1
         return None
 
@@ -94,6 +94,9 @@ class Scene():
             stack += node.draw(self.display, self.context)  #run it and get its children nodes
         
         return None
+
+            # debugging statement to check node hitboxes
+            # pg.draw.rect(self.display, "#00FF88", node.rect, width=2)
 
     def reset_layout(self, screen:Screen) -> None:
         '''template method to reset the layout of the scene and all node objects. Painter's algorithm'''
@@ -127,12 +130,21 @@ class Scene():
                 #If the point is inside, reset the stack to only contain its children and it
                 stack = node.children + [node]
         return stack[0]
-    
+
     def on_mouse_down(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
         return None
     def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
+        return None
+    def on_mouse_move(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''method to replace to handle the event. returns None'''
+        return None
+    def on_mouse_enter(self, context:dict):
+        '''Called when the mouse first hovers a node'''
+        return None
+    def on_mouse_exit(self, context:dict):
+        '''Called when the mouse no longer hovers a node'''
         return None
     def on_drag_start(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''method to replace to handle the event. returns None'''
