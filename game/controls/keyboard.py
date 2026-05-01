@@ -1,6 +1,6 @@
 import pygame as pg
 
-from ..user_events import UserEvents
+from ..core.user_events import UserEvents
 
 class Keyboard:
     '''Handles pressing keys'''
@@ -21,7 +21,7 @@ class Keyboard:
             case pg.K_F11:
                 return pg.event.Event(UserEvents.TOGGLE_FULLSCREEN)
             case pg.K_ESCAPE:
-                return pg.event.Event(UserEvents.OPEN_SETTINGS)
+                return pg.event.Event(UserEvents.SCENE_OPEN_SETTINGS)
             case _:
                 return None
 

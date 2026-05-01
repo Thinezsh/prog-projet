@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 class GameScene(Scene):
     '''scene used for gameplay'''
-    def __init__(self, game:Game, screen:Screen):#, board:Board):
+    def __init__(self, game:Game, screen:Screen):
         super().__init__(game, screen)
         self.type = Scene.GAMEPLAY
         self.typeNext = Scene.GAMEPLAY
@@ -41,7 +41,7 @@ class GameScene(Scene):
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
-        parameters.mouseUpFunc = self.open_settings
+        parameters.mouseUpFunc = self.SCENE_OPEN_SETTINGS
         
         mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
@@ -79,7 +79,7 @@ class GameScene(Scene):
         self.player_1_interface.card_area.on_reordered.append(self.group_manager.update_bonus_from_area)'''
     
     def refresh(self, screen:Screen) -> None:
-        '''update mouse position'''
+        '''update mouse position, start up board and dealer properly, now that we have values'''
         super().refresh(screen)
         self.context['mousePos'] = pg.mouse.get_pos()
         self.pointer.position = self.context['mousePos']
@@ -88,7 +88,7 @@ class GameScene(Scene):
 
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
 
-    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def SCENE_OPEN_SETTINGS(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open the settings screen'''
         self.typeNext = Scene.SETTINGS
         return None
@@ -99,7 +99,7 @@ class GameScene(Scene):
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
-            case UserEvents.OPEN_SETTINGS:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

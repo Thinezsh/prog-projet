@@ -12,15 +12,17 @@ class UserEvents:
     TOGGLE_ASPECT_RATIO = pg.USEREVENT + 5
     
     #custom scene events
-    OPEN_SETTINGS = pg.USEREVENT + 6
+    SCENE_OPEN_SETTINGS = pg.USEREVENT + 6
     
     #custom map events
     MAP_CLICK = pg.USEREVENT + 7
     MAP_MOVE = pg.USEREVENT + 8
     MAP_FINISH = pg.USEREVENT + 9
+    MAP_ATTACK = pg.USEREVENT + 10
 
     #custom card events
-    CARD_SWITCH = pg.USEREVENT + 10
-    CARD_DISCARD = pg.USEREVENT + 11
-    CARD_FINISH = pg.USEREVENT + 12
+    CARD_SWITCH = pg.USEREVENT + 11
+    CARD_DISCARD = pg.USEREVENT + 12
+    CARD_FINISH = pg.USEREVENT + 13
+    CARD_DESTROY = pg.USEREVENT + 14
 

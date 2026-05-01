@@ -8,6 +8,7 @@ from .screen import Screen
 from .board import Board
 from .logic import Logic
 from .scene import Scene
+from .dealer import Dealer
 from .user_events import UserEvents
 
 from ..scenes.gameplay import GameScene
@@ -33,19 +34,24 @@ class Game:
         self.tick = 0
         self.dt = 1.0                           #global time attributes
 
+        self.playerID = 0
+        self.turn = 0
+
         self.rand = Random()
-        self.rand.seed(int(time()*100))
+        self.rand.seed(1234)
         
         self.sizeGrid = (8, 8)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
         self.logic = Logic(self)
-        self.board:Board = None#Board(self, self.sizeGrid, self.sizeImg)
+        self.board:Board = None
+        self.dealer:Dealer = None
+        #board and dealer are to be replaced whenever we start a game
 
         self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and open whenever necessary
             Scene.TITLE: TitleScene(self, self.screen),
-            Scene.GAMEPLAY: GameScene(self, self.screen),#, self.board),
+            Scene.GAMEPLAY: GameScene(self, self.screen),
             Scene.SETTINGS: SettingsScene(self, self.screen),
             Scene.LOBBY: LobbyScene(self, self.screen)
         }
@@ -101,8 +107,9 @@ class Game:
                 answer = self.scene.handle(action)            
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.scene.handle(action)
-            case UserEvents.OPEN_SETTINGS:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 answer = self.scene.handle(action)
+            
             #events handled by the screen
             case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
                 answer = self.screen.handle(action)
@@ -110,6 +117,14 @@ class Game:
             case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:
                 answer = self.screen.handle(action)
                 self.scene.reset_layout(self.screen)
+
+            #events handled by the board
+            case UserEvents.MAP_CLICK | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+                self.board.handle(action)
+            
+            #events handled by the Dealer
+            case UserEvents.CARD_DISCARD | UserEvents.CARD_SWITCH | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY:
+                self.dealer.handle(action)
             
             #Other events, ignored for now
             case _:
@@ -133,9 +148,13 @@ class Game:
             
             case Scene.GAMEPLAY:
                 self.board = Board(self, self.sizeGrid, self.sizeImg)
+                self.dealer = Dealer(self)
+
                 self.scene = self.sceneList[self.scene.typeNext]
+
                 self.scene.context['sizeImg'] = self.sizeImg
                 self.scene.context['sizeGrid'] = self.sizeGrid
+                #these attributes will be used by gameplay.refresh to recreate a board of the correct size
             
             case Scene.LOBBY:
                 self.scene = self.sceneList[self.scene.typeNext]

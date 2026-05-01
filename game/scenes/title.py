@@ -35,7 +35,7 @@ class TitleScene(Scene):
         startButton.mouseUpFunc = self.start_lobby
         
         settingsButton = TextButtonNode('PARAMETRES', 'title', 50, 'red', 'black', (50, 65), 'RELATIVE_CENTERED', self, self.context)
-        settingsButton.mouseUpFunc = self.open_settings
+        settingsButton.mouseUpFunc = self.SCENE_OPEN_SETTINGS
 
         quitButton = TextButtonNode('QUITTER', 'title', 50, 'red', 'black', (50, 80), 'RELATIVE_CENTERED', self, self.context)
         quitButton.mouseUpFunc = self.close_game
@@ -53,7 +53,7 @@ class TitleScene(Scene):
         self.typeNext = Scene.LOBBY
         return None
     
-    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def SCENE_OPEN_SETTINGS(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open settings'''
         self.typeNext = Scene.SETTINGS
         return None
@@ -69,7 +69,7 @@ class TitleScene(Scene):
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
-            case UserEvents.OPEN_SETTINGS:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

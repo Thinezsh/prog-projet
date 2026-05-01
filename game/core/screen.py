@@ -37,7 +37,7 @@ class Screen():
         self.aspectRatio = "4:3"
         self.mode = Screen.WINDOWED
         self.flags = pg.RESIZABLE
-        #Dafault values, that will soon change
+        #Default values, that will soon change
 
         self.display:pg.Surface = None
         self.rect:pg.Rect = None
@@ -135,6 +135,7 @@ class Screen():
 
     def update_size_fullscreen(self) -> None:
         '''Updates self.sizeFullscreen to the appropriate monitor's size. For multiple monitors'''
+        #TODO : FIX THIS INCOMPATIBILITY ISSUE
         # screenIndex = self.sdlWindow.display_index
         # self.sizeFullscreen = self.monitorSize[screenIndex]
         pass

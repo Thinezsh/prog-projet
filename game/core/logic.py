@@ -1,8 +1,8 @@
 from __future__ import annotations
 import pygame as pg
 
-from .controls.mouse import Mouse
-from .controls.keyboard import Keyboard
+from ..controls.mouse import Mouse
+from ..controls.keyboard import Keyboard
 from .user_events import UserEvents
 
 from typing import TYPE_CHECKING
@@ -14,7 +14,7 @@ class Logic():
 
     def __init__(self, game:Game):
         #pg.key.set_repeat(250, 100)
-        #When we use this, slow operations have make key events continue firing
+        #When we use this, slow operations make key events continue firing
 
         self.mouse = Mouse()
         self.keyboard = Keyboard()

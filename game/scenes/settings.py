@@ -97,7 +97,7 @@ class SettingsScene(Scene):
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
-            case UserEvents.OPEN_SETTINGS:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = self.callbackScene
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

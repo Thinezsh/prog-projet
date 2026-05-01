@@ -65,7 +65,7 @@ class Scene():
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
-            case UserEvents.OPEN_SETTINGS:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
             case _:
                 pass

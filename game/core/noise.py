@@ -2,9 +2,9 @@ import pygame as pg
 import numpy as np
 
 class Noise():
-    '''A noisemap of a given imgSize, cells and samples count'''
+    '''A noisemap of a given sizeImg, cells and samples count'''
     
-    def __init__(self, imgSize:tuple, tilesPerSide:tuple, samplesPerTileSide:tuple):
+    def __init__(self, sizeImg:tuple, tilesPerSide:tuple, samplesPerTileSide:tuple, seed:int):
         def cubic(w) -> float: return (3 - 2*w ) * w * w
         #cubic interpolation
         def cubicD(w) -> float: return 6*w*(1-w)
@@ -12,8 +12,11 @@ class Noise():
         def derivModifier(w) -> float: return 1/(1+8*w)
         #an additional operation from earlier versions of the noise map
         
-        self.imgSize = imgSize
-        self.data = pg.Surface(imgSize, 8)
+        np.random.seed(seed)
+        #ensures consistent random generation
+
+        self.sizeImg = sizeImg
+        self.data = pg.Surface(sizeImg, 8)
         #Create an 8 bit per pixel surface of the same size
 
         self.gradientVectors = np.random.uniform(0.0, np.pi*2,(tilesPerSide[1]+1,tilesPerSide[0]+1))
@@ -24,7 +27,7 @@ class Noise():
         
         self.samplesPerTileSide = samplesPerTileSide
         
-        self.tileSize = (self.imgSize[0] // tilesPerSide[0], self.imgSize[1] // tilesPerSide[1])
+        self.tileSize = (self.sizeImg[0] // tilesPerSide[0], self.sizeImg[1] // tilesPerSide[1])
         self.sampleSize = (self.tileSize[0] // samplesPerTileSide[0], self.tileSize[1] // samplesPerTileSide[1])
         #Get the size of a tile in the grid, and of a sample in a tile
         

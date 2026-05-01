@@ -1,6 +1,6 @@
 import pygame as pg
 
-from ..user_events import UserEvents
+from ..core.user_events import UserEvents
 
 class Mouse():
     '''Handles position, movement and state of the mouse'''
