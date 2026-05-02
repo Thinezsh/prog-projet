@@ -37,8 +37,8 @@ class Game:
         self.playerID = 0
         self.turn = 0
 
-        self.rand = Random()
-        self.rand.seed(1234)
+        self.random = Random()
+        self.random.seed(1234)
         
         self.sizeGrid = (8, 8)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
@@ -149,6 +149,7 @@ class Game:
             case Scene.GAMEPLAY:
                 self.board = Board(self, self.sizeGrid, self.sizeImg)
                 self.dealer = Dealer(self)
+                self.dealer.give_cards(self.random)
 
                 self.scene = self.sceneList[self.scene.typeNext]
 

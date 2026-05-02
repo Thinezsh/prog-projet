@@ -52,7 +52,7 @@ class Node:
             case 'ABSOLUTE_CENTERED':
                 self.rect.center = (self.parent.rect.left+self.position[0], self.parent.rect.top+self.position[1])
             case 'ABSOLUTE_BOTTOM_CENTER':
-                self.rect.centerx = self.parent.rect.center + self.position[0]
+                self.rect.centerx = self.parent.rect.centerx + self.position[0]
                 self.rect.bottom = self.parent.rect.bottom - self.position[1]
             #absolute positionning methods only work with pixels
         

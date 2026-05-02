@@ -11,7 +11,8 @@ from ..core.scene import Scene
 
 from ..nodes.button import ButtonNode
 from ..nodes.pointer import PointerNode
-from ..nodes.group import GroupNode#, Alignments
+from ..nodes.group import GroupNode
+from ..nodes.box import BoxNode
 from ..nodes.fps import FPSNode
 from ..nodes.border import BorderNode
 from ..nodes.board import BoardNode
@@ -43,9 +44,9 @@ class GameScene(Scene):
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         parameters.mouseUpFunc = self.SCENE_OPEN_SETTINGS
         
-        mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
-        mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
-        mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        self.mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        self.mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        self.mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         #create a sidebar which contains navigation buttons
         #functions tied later due to ordering
 
@@ -59,11 +60,9 @@ class GameScene(Scene):
         self.boardAvatar:BoardNode = BoardNode((1, 1), (16, 16), self, self.context)
         #represents the map
 
-        mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
-        mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
-        mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
+        turnCounter = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)
 
-        #debugText = TextNode('TEST2', 'main', 30, 'red', 'black', (0,0), 'ABSOLUTE_TOP_LEFT', self.boardAvatar, self.context)
+        self.player1Hand = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
         '''self.player1CardHandGroup = GroupNode((0, 50), 'ABSOLUTE_BOTTOM_CENTER', (100, 25), 'RELATIVE', self, self.context)
         
@@ -85,8 +84,13 @@ class GameScene(Scene):
         self.pointer.position = self.context['mousePos']
 
         self.children.remove(self.boardAvatar)
-
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
+        #Every time we open this scene, we might be starting a new game with a new board.
+        #We need to remove the old board and replace it
+
+        self.mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
+        self.mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
+        self.mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
 
     def SCENE_OPEN_SETTINGS(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open the settings screen'''
