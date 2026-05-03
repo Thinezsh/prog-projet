@@ -20,19 +20,20 @@ class StatBuff:
             output.append(f"+{self.speed} speed")
         return ",".join(output)
 
-class Soldier:
+class SoldierData:
     '''represents a soldier, a character to summon onto the field from your hand'''
     weapon_stats:list[tuple[int,int,int,int]] = [
-        (3, 1, 2, 5),
-        (3, 1, 3, 4),
-        (4, 1, 2, 3),
-        (4, 1, 3, 2),
-        (3, 2, 4, 2),
-        (3, 2, 2, 3),
-        (2, 3, 1, 5),
-        (2, 3, 2, 3),
-        (2, 2, 3, 3),
-        (1, 1, 3, 5)
+        (3, 1, 2, 5),   #WEAPON_KNUCKLE = 0
+        (3, 1, 3, 4),   #WEAPON_CLUB = 1
+        (4, 1, 2, 3),   #WEAPON_DAGGER = 2
+        (4, 1, 3, 2),   #WEAPON_AXE = 3
+        (3, 2, 4, 2),   #WEAPON_LANCE = 4
+        (3, 2, 2, 3),   #WEAPON_CHAINS = 5
+        (2, 3, 1, 5),   #WEAPON_SLINGSHOT = 6
+        (2, 3, 2, 3),   #WEAPON_BOW = 7
+        (2, 2, 3, 3),   #WEAPON_FIRE = 8
+        (1, 1, 3, 5),   #WEAPON_MEDIC = 10
+        (1, 1, 1, 1)    #WEAPON_MAIN = 11
     ]
 
     STATUS_NONE = 0
@@ -44,10 +45,10 @@ class Soldier:
     
     def __init__(self, weapon_type:int):
         self.weapon_type = weapon_type
-        stats = Soldier.weapon_stats[weapon_type]
+        stats = SoldierData.weapon_stats[weapon_type]
 
         self.health = 20
-        self.status = Soldier.STATUS_NONE
+        self.status = SoldierData.STATUS_NONE
         self.attack, self.defense, self.range, self.speed = stats
         self.buffs:list[StatBuff] = []
     

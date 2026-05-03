@@ -62,7 +62,9 @@ class GameScene(Scene):
 
         turnCounter = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)
 
-        self.player1Hand = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
+        self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
+
+        
 
         '''self.player1CardHandGroup = GroupNode((0, 50), 'ABSOLUTE_BOTTOM_CENTER', (100, 25), 'RELATIVE', self, self.context)
         
@@ -85,6 +87,7 @@ class GameScene(Scene):
 
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
+        self.boardAvatar.update_map(self.context['dataImg'])
         #Every time we open this scene, we might be starting a new game with a new board.
         #We need to remove the old board and replace it
 

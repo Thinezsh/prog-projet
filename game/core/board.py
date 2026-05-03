@@ -4,6 +4,8 @@ import numpy as np
 from random import Random
 
 from .noise import Noise
+from .player import Player
+from .character import PlayerCharacter, Character
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -17,9 +19,9 @@ class Board():
     MOUNTAIN = 1
     WATER = 2
 
-    def __init__(self, gameObject:Game, gridSize:tuple, sizeImg:tuple):
-        self.gridSize = np.array(gridSize)
-        self.gridData = np.zeros(self.gridSize, np.uint8)
+    def __init__(self, gameObject:Game, sizeGrid:tuple, sizeImg:tuple):
+        self.sizeGrid = np.array(sizeGrid)
+        self.gridData = np.zeros(self.sizeGrid, np.uint8)
         #the board's tile data
         
         self.noiseMaps:list[Noise] = []
@@ -29,20 +31,33 @@ class Board():
         self.sizeImg = sizeImg
         #the board's image data, to generate the world
 
-        self.tileWidth = np.array((self.sizeImg[0]//self.gridSize[0], self.sizeImg[1]//self.gridSize[1]))
+        self.tileWidth = np.array((self.sizeImg[0]//self.sizeGrid[0], self.sizeImg[1]//self.sizeGrid[1]))
         #the width of a tile in the grid
         
+        self.entities:list[Character] = []
+
         self.gameObject = gameObject
 
     def handle(self, action:pg.event.Event) -> pg.event.Event|None:
         raise NotImplementedError('GET TO IT')
-    
+
     def generate_world(self, random:Random) -> None:
         '''generates a world using octaves of noise and the height resulting from them'''
+        def height_to_grass_RGB(height:int) -> tuple:
+            return (40,height,40)
+        #convert a height value to an RGB value matching a grass tile
 
-        self.noiseMaps.append(Noise( self.sizeImg, (self.gridSize//4).tolist(), (4, 4), random.getrandbits(32) ))
-        self.noiseMaps.append(Noise( self.sizeImg, (self.gridSize//2).tolist(), (2, 2), random.getrandbits(32) ))
-        self.noiseMaps.append(Noise( self.sizeImg, (self.gridSize   ).tolist(), (1, 1), random.getrandbits(32) ))
+        def height_to_sea_RGB(height:int) -> tuple:
+            return (int(20-(1/(height-90))*135), int(20-(1/(height-90))*149), 120-height)
+        #convert a height value to an RGB value matching a sea tile
+
+        def height_to_mountain_RGB(height:int) -> tuple:
+            return ((height-130)*2, (height-130)*2, (height-130)*2)
+        #convert a height value to an RGB value matching a mountain tile
+
+        self.noiseMaps.append(Noise( self.sizeImg, (self.sizeGrid//4).tolist(), (4, 4), random.getrandbits(32) ))
+        self.noiseMaps.append(Noise( self.sizeImg, (self.sizeGrid//2).tolist(), (2, 2), random.getrandbits(32) ))
+        self.noiseMaps.append(Noise( self.sizeImg, (self.sizeGrid   ).tolist(), (1, 1), random.getrandbits(32) ))
         #create three noise maps of different scales in tile rows and samples
 
         dataArrayNoise1 = pg.surfarray.pixels2d(self.noiseMaps[0].data)
@@ -53,20 +68,36 @@ class Board():
         dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
         #array representing the final img
         
-        for y in range(self.sizeImg[1]):
-            for x in range(self.sizeImg[0]):
+        #[j, i] is for grid, [y, x] is for image
+        for j in range(self.sizeGrid[1]):
+            y = j * self.tileWidth[1]
+            y_end = y + self.tileWidth[1]
+            for i in range(self.sizeGrid[0]):
+                x = i * self.tileWidth[0]
+                x_end = x + self.tileWidth[0]
                 height = int(dataArrayNoise1[y, x]*0.7 + dataArrayNoise2[y, x]*0.2 + dataArrayNoise3[y, x]*0.1)
                 #a height value obtained from weighted noise maps
                 
-                if height < 90:     #This is now water
-                    dataArrayFinal[y, x] = (int(20-(1/(height-90))*135),int(20-(1/(height-90))*149),120-height)
-                    self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.WATER
+                if height < 90:     #this is now water
+                    dataArrayFinal[y: y_end, x: x_end] = height_to_sea_RGB(height)
+                    self.gridData[j, i] = Board.WATER
                 
-                elif height > 150:  #This is now part of a mountaineous region
-                    dataArrayFinal[y, x] = (height-130)*2
-                    self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.MOUNTAIN
+                elif height < 150:  #these are now plains
+                    dataArrayFinal[y: y_end, x: x_end] = height_to_grass_RGB(height)
+                    self.gridData[j, i] = Board.GRASS
                 
-                else:               #These are plains
-                    dataArrayFinal[y, x] = (40,height,40)
-                    self.gridData[y//self.tileWidth[1], x//self.tileWidth[0]] = Board.GRASS
+                else:
+                    dataArrayFinal[y: y_end, x: x_end] = height_to_mountain_RGB(height)
+                    self.gridData[j, i] = Board.MOUNTAIN
+        
         return None
+
+    def start(self, players:list[Player]) -> None:
+        '''postions players on board'''
+
+        for i, player in enumerate(players):
+            character = PlayerCharacter((i, i), i % 4)
+            self.entities.append(character)
+            player.character = character
+            #we create a character for each player and tie them to that character
+        return

@@ -8,6 +8,7 @@ from .screen import Screen
 from .board import Board
 from .logic import Logic
 from .scene import Scene
+from .player import Player
 from .dealer import Dealer
 from .user_events import UserEvents
 
@@ -34,11 +35,13 @@ class Game:
         self.tick = 0
         self.dt = 1.0                           #global time attributes
 
-        self.playerID = 0
+        self.players:list[Player] = []
         self.turn = 0
+        self.playerLocalIndex = 0               #this points to us in the list
 
         self.random = Random()
-        self.random.seed(1234)
+        self.seed = 1234
+        self.random.seed(self.seed)
         
         self.sizeGrid = (8, 8)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
@@ -147,14 +150,29 @@ class Game:
                 self.scene.callbackScene = sceneTypePrev
             
             case Scene.GAMEPLAY:
-                self.board = Board(self, self.sizeGrid, self.sizeImg)
-                self.dealer = Dealer(self)
-                self.dealer.give_cards(self.random)
-
                 self.scene = self.sceneList[self.scene.typeNext]
+
+                self.random.seed(self.seed)
+                #we should be given a number from host to set the seed
+                #so that the next instructions give a matching result to all players
+
+                self.players = []
+                #we should also get a player list eventually from the host and such
+                self.playerLocalIndex = len(self.players)
+                self.players.append(Player())
+
+                self.board = Board(self, self.sizeGrid, self.sizeImg)
+                self.board.generate_world(self.random)
+
+                self.dealer = Dealer(self)
+                self.dealer.generate_cards(self.random)
+
+                self.board.start(self.players)
+                self.dealer.start(self.players)
 
                 self.scene.context['sizeImg'] = self.sizeImg
                 self.scene.context['sizeGrid'] = self.sizeGrid
+                self.scene.context['dataImg'] = self.board.surface
                 #these attributes will be used by gameplay.refresh to recreate a board of the correct size
             
             case Scene.LOBBY:
@@ -164,7 +182,7 @@ class Game:
                 self.scene = self.sceneList[self.scene.typeNext]
             
             case _:
-                raise NotImplementedError('Get to it')
+                raise NotImplementedError('Get to it {}'.format(self.scene.typeNext))
         
         #call the method refreshing the scene and its elements whenever we reopen them
         self.scene.refresh(self.screen)

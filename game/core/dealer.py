@@ -3,47 +3,19 @@ import pygame as pg
 import random
 
 from .cards import Card, ModifierCard, SoldierCard, StatBuff
+from .player import Player
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
 
-class Player():
+class Hand():
     '''contains a player's cards, groups and buffs, etc'''
     
     initial_groups:dict[int, StatBuff] = {}
 
     def __init__(self):
-        cards:Card = []
-    
-    def generate_groups(self, rand:random.Random) -> None:
-        '''generate the groups of cards buffing the soldiers'''
-        numCreatedGroups = 0
-        while numCreatedGroups < 5:
-            groupingSet = [rand.randint(2, 5) for j in range(3)]
-            if sum(groupingSet) > 10:
-                groupingSet[2] = 0
-            #create groups of 2 to 5 cards
-
-            matchingBuff = StatBuff(1, 0, 0, 0)
-            randbuffname = rand.randint(0, 3)
-            match randbuffname:
-                case 1:
-                    matchingBuff = StatBuff(0,1,0,0)
-                case 2:
-                    matchingBuff = StatBuff(0,0,1,0)
-                case 3:
-                    matchingBuff = StatBuff(0,0,0,1)
-            
-            num = groupingSet[0]*100 + groupingSet[1]*10 + groupingSet[2]
-            
-            if num in Player.initial_groups:
-                continue
-
-            Player.initial_groups[num] = matchingBuff
-            numCreatedGroups += 1
-
-        return
+        self.cards:Card = []
 
 class Deck():
     '''is deck'''
@@ -53,11 +25,11 @@ class Deck():
     def generate_cards() -> None:
         '''generates 40 cards and adds them to the deck'''
         for i in range(10):
-            new_card = ModifierCard(i//2)
+            new_card = ModifierCard(i, i//2)
             Deck.add_card(new_card)
         
         for i in range(40):
-            new_card = SoldierCard(i%10, i//10)
+            new_card = SoldierCard(10+i, i%10, i//10)
             Deck.add_card(new_card)
         
         return None
@@ -78,25 +50,33 @@ class Dealer():
 
     def __init__(self, parent:Game):
         self.gameObject = parent
-        self.players:list[Player] = []
+        self.players:list[Hand] = []
 
     def handle(action:pg.event.Event) -> None|pg.event.Event:
         '''handles all events related to the cards'''
         raise NotImplementedError('GET TO IT TOO')
 
-    def add_player(self, player:Player) -> None:
+    def add_player(self, player:Hand) -> None:
         '''add a player to the game'''
         self.players.append(player)
         return
 
-    def give_cards(self, rand:random.Random) -> None:
+    def generate_cards(self, rand:random.Random) -> None:
         '''distribute cards'''
         Deck.generate_cards()
         Deck.shuffle(rand)
-
-        for player in self.players:
-            for _ in range(10):
-                player.cards.append(Deck.pop())
-            player.generate_groups()
         
         return None
+
+    def start(self, players:list[Player]) -> None:
+        '''gives hands to players'''
+        
+        for player in players:
+            #for every player in the match
+            hand = Hand()
+            for _ in range(10):
+                hand.cards.append(Deck.cards.pop())
+            #make a hand with 10 cards
+            player.hand = hand
+            #and tie it to them
+
