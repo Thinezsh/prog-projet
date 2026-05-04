@@ -118,6 +118,8 @@ class Scene():
         while len(stack):                               #While elements to run remain
             node = stack.pop()                          #Take the last one, further back on the screen
             stack += node.reset_layout(self.context)    #run it and get its children nodes
+        
+        return None
 
     def get_element(self, point:tuple) -> Node|Scene:
         '''template method to find the potential node at the point. Otherwise returns self'''

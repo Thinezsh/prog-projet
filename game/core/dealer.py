@@ -15,12 +15,12 @@ class Hand():
     initial_groups:dict[int, StatBuff] = {}
 
     def __init__(self):
-        self.cards:Card = []
+        self.cards:list[Card] = []
 
 class Deck():
     '''is deck'''
     
-    cards:Card = []
+    cards:list[Card] = []
 
     def generate_cards() -> None:
         '''generates 40 cards and adds them to the deck'''

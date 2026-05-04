@@ -17,7 +17,8 @@ class Node:
         'RELATIVE_CENTERED':5,
         'UNUSED':6,
         'ABSOLUTE_CENTERED':7,
-        'ABSOLUTE_BOTTOM_CENTER':8
+        'ABSOLUTE_BOTTOM_CENTER':8,
+        'RELATIVE_TOP_RIGHT':9
     }
 
     def __init__(self, surface:pg.Surface, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
@@ -60,6 +61,9 @@ class Node:
                 self.rect.topleft = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
             case 'RELATIVE_CENTERED':
                 self.rect.center = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
+            case 'RELATIVE_TOP_RIGHT':
+                self.rect.topright = (self.parent.rect.right - int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
+            
             #relative positionning methods can work with a percentage of the parent's dimensions and their position
         
         return self.children
