@@ -31,7 +31,7 @@ class BoardNode(Node):
         self.baseSurface = pg.Surface.copy(self.surface)
         #project the map onto the final surface
 
-    def update_map(self, baseSurface:pg.Surface) -> None:
+    def set_map(self, baseSurface:pg.Surface) -> None:
         '''update the node's surface with the parameter'''
         self.baseSurface = baseSurface
         pg.transform.scale(self.baseSurface, self.rect.size, self.surface)

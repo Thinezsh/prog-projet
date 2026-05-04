@@ -174,6 +174,9 @@ class Game:
                 self.scene.context['sizeGrid'] = self.sizeGrid
                 self.scene.context['dataImg'] = self.board.surface
                 #these attributes will be used by gameplay.refresh to recreate a board of the correct size
+
+                self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
+                #this attribute will be needed when creating a new game
             
             case Scene.LOBBY:
                 self.scene = self.sceneList[self.scene.typeNext]

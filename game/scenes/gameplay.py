@@ -17,6 +17,7 @@ from ..nodes.fps import FPSNode
 from ..nodes.border import BorderNode
 from ..nodes.board import BoardNode
 from ..nodes.text import TextNode
+from ..nodes.hand import HandNode
 #from ..nodes.card_interface import PlayerCardInterface
 #from game.nodes.group_manager import CardGroupManager
 
@@ -64,7 +65,7 @@ class GameScene(Scene):
 
         self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
-        
+        self.playerLocalHand = HandNode((0, 0), 'ABSOLUTE_BOTTOM_LEFT', (80, 95), 'RELATIVE', self.playerLocalHandZone, self.context)
 
         '''self.player1CardHandGroup = GroupNode((0, 50), 'ABSOLUTE_BOTTOM_CENTER', (100, 25), 'RELATIVE', self, self.context)
         
@@ -87,9 +88,12 @@ class GameScene(Scene):
 
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
-        self.boardAvatar.update_map(self.context['dataImg'])
+        self.boardAvatar.set_map(self.context['dataImg'])
         #Every time we open this scene, we might be starting a new game with a new board.
         #We need to remove the old board and replace it
+
+        self.playerLocalHand.set_hand(self.context['playerLocalHand'])
+        #Every time we open a new game, we will have a new hand to create and use
 
         self.mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
         self.mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out

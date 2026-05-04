@@ -6,7 +6,8 @@ from ..core.node import Node
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from ..core.game import Scene
+    from ..core.scene import Scene
+    from ..core.node import Node
 
 class BackgroundBlurNode(Node):
     '''represents a blurry, centered square background'''

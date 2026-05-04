@@ -3,8 +3,7 @@ import pygame as pg
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
-    from .game import Game
-
+    from .scene import Scene
 
 class Node:
     '''template class for nodes, elements positionned, drawn and interacting by the scene'''
@@ -17,10 +16,11 @@ class Node:
         'RELATIVE':4,
         'RELATIVE_CENTERED':5,
         'UNUSED':6,
-        'ABSOLUTE_CENTERED':7
+        'ABSOLUTE_CENTERED':7,
+        'ABSOLUTE_BOTTOM_CENTER':8
     }
 
-    def __init__(self, surface:pg.Surface, position:tuple, positionMode:str, parent:Game, context:dict):
+    def __init__(self, surface:pg.Surface, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
         self.parent = parent
         self.children:list[Node] = []
         self.surface = surface
