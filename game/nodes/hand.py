@@ -2,9 +2,10 @@ from __future__ import annotations
 import pygame as pg
 
 from ..core.dealer import Hand
+from ..core.cards import SoldierCard, ModifierCard
 
 from ..nodes.box import BoxNode
-from ..nodes.card import CardNode
+from ..nodes.card import SoldierCardNode, ModifierCardNode
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -26,7 +27,10 @@ class HandNode(BoxNode):
 
         self.children = []
         for card in self.hand.cards:
-            CardNode(self, context)
+            if isinstance(card, SoldierCard):
+                SoldierCardNode(card, self, context)
+            else:
+                ModifierCardNode(card, self, context)
         
         self.reset_layout(context)
         self.reset_layout_local(context)
