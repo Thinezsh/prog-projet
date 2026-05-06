@@ -55,5 +55,3 @@ class SoldierCard(Card):
         super().__init__(id)
         self.data = SoldierData(weapon)
         self.suit = suit
-
-    
