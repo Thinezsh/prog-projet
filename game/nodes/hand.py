@@ -16,7 +16,7 @@ class HandNode(BoxNode):
     '''represents the hand of a player'''
 
     def __init__(self, position:tuple, positionMode:int, size:tuple, sizeMode:int, parent:Scene|Node, context:dict):
-        super().__init__('grey', 'blue', position, positionMode, size, sizeMode, parent, context)
+        super().__init__('black', 'blue', position, positionMode, size, sizeMode, parent, context)
         self.hand:Hand = None
         self.cardSpacing = 0
     
@@ -43,7 +43,7 @@ class HandNode(BoxNode):
         def vertical_arch_offset(i:int, total:int) -> int:
             zeroToOne = (i/total)
             minusOneToOne = (zeroToOne*2)-1
-            return 10 + int((minusOneToOne**2)*15)
+            return 5 + int((minusOneToOne**2)*15)
         #returns a vertical offset for the cards
 
         result = super().reset_layout(context)

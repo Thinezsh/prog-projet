@@ -66,22 +66,9 @@ class GameScene(Scene):
 
         self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
-        self.playerLocalHand = HandNode((10, 0), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
+        self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
-        self.deck = DeckNode((3, 10), 'RELATIVE_TOP_RIGHT', self.playerLocalHandZone, self.context)
-
-        '''self.player1CardHandGroup = GroupNode((0, 50), 'ABSOLUTE_BOTTOM_CENTER', (100, 25), 'RELATIVE', self, self.context)
-        
-        self.player_1_interface = PlayerCardInterface(
-            (0,0), self.plyr1group, self.context, self.rand
-        )
-        self.player_2_interface = PlayerCardInterface(
-            (0,-64), self, self.context, self.rand, False
-        )
-        self.group_manager = CardGroupManager(
-            (0, 200), self, self.context, self.rand
-        )
-        self.player_1_interface.card_area.on_reordered.append(self.group_manager.update_bonus_from_area)'''
+        self.deck = DeckNode((3, 3), 'RELATIVE_TOP_RIGHT', self.playerLocalHandZone, self.context)
     
     def refresh(self, screen:Screen) -> None:
         '''update mouse position, start up board and dealer properly, now that we have values'''
