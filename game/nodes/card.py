@@ -103,10 +103,6 @@ class CardNode(Node):
         nextXPos = max(nextXPos, 9)
         nextXPos = min(nextXPos, self.parent.rect.width - self.rect.width)
         #clamp the map on the x axis so that half of the map is always visible
-        
-        #nextYPos = max(nextYPos, -self.rect.height)
-        #nextYPos = min(nextYPos, self.parent.rect.height)
-        #clamp the map on the y axis as well
 
         self.position = (nextXPos, nextYPos)
         nextRectPos = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
@@ -137,7 +133,7 @@ class CardNode(Node):
             info = {}
             info['card'] = self.card.id
             info['offset'] = self.switchActionOffset
-            return pg.event.Event(UserEvents.CARDSCENE_SWITCH, info)
+            return pg.event.Event(UserEvents.CARD_MOVE, info)
         #if the card was moved, this action will be broadcast to dealer.py
         return None
 

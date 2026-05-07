@@ -44,7 +44,7 @@ class HandNode(BoxNode):
         match(action.type):
             case UserEvents.SCENE_CARD_MOVE:
                 self.move_card(action, context)
-            case UserEvents.CARDSCENE_SWITCH:
+            case UserEvents.CARD_MOVE:
                 self.reset_layout(context)
             case _:
                 pass

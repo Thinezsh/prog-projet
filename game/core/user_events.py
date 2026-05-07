@@ -26,7 +26,5 @@ class UserEvents:
     CARD_DISCARD = pg.USEREVENT + 13
     CARD_FINISH = pg.USEREVENT + 14
     CARD_DESTROY = pg.USEREVENT + 15
-
-    #custom events
-    CARDSCENE_SWITCH = pg.USEREVENT + 16
+    CARD_MOVE = pg.USEREVENT + 16
 

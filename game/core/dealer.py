@@ -52,13 +52,30 @@ class Dealer():
     def __init__(self, parent:Game):
         self.gameObject = parent
         self.players:list[Hand] = []
+    
+    def find_card_hand(self, id:int) -> Hand|None:
+        '''find the hand containing a card'''
+        for hand in self.players:
+            if id in [card.id for card in hand.cards]:
+                return hand
+        
+        return None
+            
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles all events related to the cards'''
-        #raise NotImplementedError('GET TO IT TOO')
+        def move(hand:Hand, index1:int, index2:int) -> None:
+            pluckedCard = hand.cards.pop(index1)
+            hand.cards.insert(index2, pluckedCard)
+            return None
+        #swaps two cards in a hand
+        
         match action.type:
-            case UserEvents.CARDSCENE_SWITCH:
-                print(action.dict['card'], action.dict['offset'])
+            case UserEvents.CARD_MOVE:
+                cardHand = self.find_card_hand(action.dict['card'])
+                cardIndex = [card.id for card in cardHand.cards].index(action.dict['card'])
+                
+                move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
             case _:
                 pass
         return None
@@ -85,5 +102,6 @@ class Dealer():
                 hand.cards.append(Deck.cards.pop())
             #make a hand with 10 cards
             player.hand = hand
+            self.players.append(hand)
             #and tie it to them
 

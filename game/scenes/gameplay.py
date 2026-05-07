@@ -103,7 +103,7 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARDSCENE_SWITCH:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE:
                 self.playerLocalHand.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

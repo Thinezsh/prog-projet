@@ -132,7 +132,7 @@ class Game:
                 self.dealer.handle(action)
             
             #event that needs to be handled by both dealer and scene
-            case UserEvents.CARDSCENE_SWITCH:
+            case UserEvents.CARD_MOVE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action) 
             
