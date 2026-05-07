@@ -3,9 +3,10 @@ import pygame as pg
 
 from ..core.dealer import Hand
 from ..core.cards import SoldierCard, ModifierCard
+from ..core.user_events import UserEvents
 
 from ..nodes.box import BoxNode
-from ..nodes.card import SoldierCardNode, ModifierCardNode
+from ..nodes.card import SoldierCardNode, ModifierCardNode, CardNode
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -38,10 +39,48 @@ class HandNode(BoxNode):
 
         return None
     
+    def handle(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''peut mettre à jour la position des cartes, etc'''
+        match(action.type):
+            case UserEvents.SCENE_CARD_MOVE:
+                self.move_card(action, context)
+            case UserEvents.CARDSCENE_SWITCH:
+                self.reset_layout(context)
+            case _:
+                pass
+        return None
+    
+    def move_card(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''move cards around whenever dragging'''
+        def swap(index1:int, index2:int) -> None:
+            self.children[index1], self.children[index2] = self.children[index2], self.children[index1]
+            return None
+        #swap two cards around
+
+        movedCardIndex = 0
+        while movedCardIndex < len(self.children):
+            
+            if self.children[movedCardIndex].card.id == action.dict['card']:
+                break
+
+            movedCardIndex += 1
+        #find the card corresponding to the action's
+        if movedCardIndex == len(self.children):
+            return None
+        #if we couldn't find it, stop
+
+        if action.dict['towards'] == 'left':
+            swap(movedCardIndex, movedCardIndex-1)
+        else:
+            swap(movedCardIndex, movedCardIndex+1)
+        self.reset_layout(context)
+
+        return None
+    
     def reset_layout(self, context) -> list[Node]:
         '''repositions the cards'''
         def vertical_arch_offset(i:int, total:int) -> int:
-            zeroToOne = (i/total)
+            zeroToOne = (i/(total-1))
             minusOneToOne = (zeroToOne*2)-1
             return 5 + int((minusOneToOne**2)*15)
         #returns a vertical offset for the cards
@@ -57,10 +96,13 @@ class HandNode(BoxNode):
         #this is the max x value a card should be in
         
         self.cardSpacing = cardPositionSpan // (len(self.children) - 1)
+        context['cardSpacing'] = self.cardSpacing
         #we define the space between cards
 
-        for i in range(len(self.children)):
-            self.children[i].position = (10 + i*self.cardSpacing, vertical_arch_offset(i, len(self.children) -1 ))
+        for i, card in enumerate(self.children):
+            if card.state == CardNode.STATE_HELD:
+                continue
+            card.position = (10 + i*self.cardSpacing, vertical_arch_offset(i, len(self.children)-1 ))
         #and spread them out
 
         return result

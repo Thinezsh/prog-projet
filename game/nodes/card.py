@@ -5,6 +5,7 @@ import random
 from ..core import resources
 from ..core.node import Node
 from ..core.cards import Card, SoldierCard, ModifierCard
+from ..core.user_events import UserEvents
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -17,14 +18,33 @@ class CardNode(Node):
     carte_base:pg.Surface = None
     carte_border:pg.Surface = None
 
+    suit_color = {
+        SoldierCard.SUIT_SPADES:    "#5b66b2",
+        SoldierCard.SUIT_HEARTS:    "#b2625b",
+        SoldierCard.SUIT_CLUBS:     "#5bb265",
+        SoldierCard.SUIT_DIAMONDS:  "#afb25b"
+    }
+
+    STATE_NEUTRAL = 0
+    STATE_HELD = 1
+    STATE_HOVERED = 2
+
     def __init__(self, card:Card, parent:Scene|Node, context:dict):
         CardNode.load_faces()
 
         super().__init__(self.surface, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
         
+        self.state = 0
         self.card = card
         #this is the card that cardNode references
-    
+        self.positionActive = (0, 0)
+        self.switchActionOffset = 0
+        #these two attributes are helpful whenever we drag cards
+        #one tracks where the card first was to see if it moved past another
+        #   leading to us moving cards around
+        #the other will help us understand where the card was moved as a whole
+        #   helpful for whenever we send an action online/to dealer.py
+
     def load_faces() -> None:
         '''loads the images used to display cards'''        
         if CardNode.carte_back == None:
@@ -33,28 +53,109 @@ class CardNode(Node):
             CardNode.carte_border = pg.image.load(resources.image('carte_border.png'))
 
         return None
+    
+    def run(self, context:dict) -> list[Node]:
+        '''card have to interpolate to their position'''
+        def interp(start:tuple, end:tuple) -> tuple:
+            return ( (start[0] + end[0]) >> 1, (start[1] + end[1]) >> 1 )
+        #homes in to next position
+
+        end = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
+        self.rect.topleft = interp(self.rect.topleft, end)
+
+        return self.children
 
     def draw(self, display, context) -> list[Node]:
-        '''draw the card alongside the shadow and highlight'''
-        display.blit(self.surface, self.rect)
-        return super().draw(display, context)
+        '''draw the card alongside the shadow, offset and highlight'''
+        if self.state == CardNode.STATE_HOVERED:
+            self.rect.top = self.rect.top - 10
+            display.blit(self.surface, self.rect)
+            self.rect.top = self.rect.top + 10
+            #small offset so that drawing an offset card doesn't affect 'hitbox'
+        else:
+            display.blit(self.surface, self.rect)
+        
+        return self.children
+    
+    def on_mouse_enter(self, context:dict) -> pg.event.Event|None:
+        '''the card is stanced up'''
+        self.state = CardNode.STATE_HOVERED
+        return None
+    
+    def on_mouse_exit(self, context:dict) -> pg.event.Event|None:
+        '''the card settles down'''
+        self.state = CardNode.STATE_NEUTRAL
+        return None
+    
+    def on_drag_start(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
+        '''the card starts tracking the mouse'''
+        self.state = CardNode.STATE_HELD
+        self.positionActive = self.rect.topleft
+        self.switchActionOffset = 0
+        return None
+    
+    def on_dragging(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
+        '''the card tracks the mouse'''
+        self.position = (self.position[0]+action.rel[0], self.position[1]+action.rel[1])
+
+        nextXPos, nextYPos = self.position
+
+        nextXPos = max(nextXPos, 9)
+        nextXPos = min(nextXPos, self.parent.rect.width - self.rect.width)
+        #clamp the map on the x axis so that half of the map is always visible
+        
+        #nextYPos = max(nextYPos, -self.rect.height)
+        #nextYPos = min(nextYPos, self.parent.rect.height)
+        #clamp the map on the y axis as well
+
+        self.position = (nextXPos, nextYPos)
+        nextRectPos = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
+
+        if abs(self.positionActive[0] - nextRectPos[0]) > context['cardSpacing']:
+            
+            info = {}
+            info['card'] = self.card.id
+            if self.positionActive[0] > nextRectPos[0]:
+                self.positionActive = (self.positionActive[0] - context['cardSpacing'], self.positionActive[1])
+                info['towards'] = 'left'
+                self.switchActionOffset -= 1
+            else:
+                self.positionActive = (self.positionActive[0] + context['cardSpacing'], self.positionActive[1])
+                info['towards'] = 'right'
+                self.switchActionOffset += 1
+            #switch will be needed for when we release the mouse
+            #the total movement is given to a CARD_SWITCH event, which dealer will truly handle
+
+            return pg.event.Event(UserEvents.SCENE_CARD_MOVE, info)
+
+        return None
+    
+    def on_drag_end(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
+        '''the card snaps to the closest slot'''
+        self.state = CardNode.STATE_NEUTRAL
+        if self.switchActionOffset != 0:
+            info = {}
+            info['card'] = self.card.id
+            info['offset'] = self.switchActionOffset
+            return pg.event.Event(UserEvents.CARDSCENE_SWITCH, info)
+        #if the card was moved, this action will be broadcast to dealer.py
+        return None
 
 class SoldierCardNode(CardNode):
     '''represents a soldier card'''
 
     def __init__(self, card:Card, parent:Scene|Node, context:dict):
         CardNode.load_faces()
-        self.surface = CardNode.carte_base
-        super().__init__(card, parent, context)
+        self.surface = CardNode.carte_base.copy()
+        self.surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
 
-        #self.surface.fill('#{:02x}0000'.format(random.randint(0, 255)))
+        super().__init__(card, parent, context)
     
 class ModifierCardNode(CardNode):
     '''represents a modifier card'''
 
     def __init__(self, card:Card, parent:Scene|Node, context:dict):
         CardNode.load_faces()
-        self.surface = CardNode.carte_back
+        self.surface = CardNode.carte_back.copy()
         super().__init__(card, parent, context)
-        #self.surface.fill('#00{:02x}00'.format(random.randint(0, 255)))
     

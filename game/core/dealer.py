@@ -4,6 +4,7 @@ import random
 
 from .cards import Card, ModifierCard, SoldierCard, StatBuff
 from .player import Player
+from .user_events import UserEvents
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -52,9 +53,15 @@ class Dealer():
         self.gameObject = parent
         self.players:list[Hand] = []
 
-    def handle(action:pg.event.Event) -> None|pg.event.Event:
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles all events related to the cards'''
-        raise NotImplementedError('GET TO IT TOO')
+        #raise NotImplementedError('GET TO IT TOO')
+        match action.type:
+            case UserEvents.CARDSCENE_SWITCH:
+                print(action.dict['card'], action.dict['offset'])
+            case _:
+                pass
+        return None
 
     def add_player(self, player:Hand) -> None:
         '''add a player to the game'''

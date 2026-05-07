@@ -110,7 +110,9 @@ class Game:
                 answer = self.scene.handle(action)            
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.scene.handle(action)
-            case UserEvents.SCENE_OPEN_SETTINGS:
+            #TODO:ANY BOARD OR CARD-RELATED EVENT RETURNED
+            #NEEDS TO HAVE THE ID OF CONCERNED PLAYER
+            case UserEvents.SCENE_OPEN_SETTINGS | UserEvents.SCENE_CARD_MOVE:
                 answer = self.scene.handle(action)
             
             #events handled by the screen
@@ -126,8 +128,13 @@ class Game:
                 self.board.handle(action)
             
             #events handled by the Dealer
-            case UserEvents.CARD_DISCARD | UserEvents.CARD_SWITCH | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY:
+            case UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY:
                 self.dealer.handle(action)
+            
+            #event that needs to be handled by both dealer and scene
+            case UserEvents.CARDSCENE_SWITCH:
+                answer = self.dealer.handle(action)
+                self.scene.handle(action) 
             
             #Other events, ignored for now
             case _:

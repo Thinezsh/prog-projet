@@ -36,7 +36,8 @@ class GameScene(Scene):
         self.typeNext = Scene.GAMEPLAY
 
         self.context['sizeGrid'] = (1, 1)
-        self.context['sizeImg'] = (16, 16)
+        self.context['sizeImg'] = (16, 16)  #updated through self.refresh()
+        self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
 
         self.pointer = PointerNode(self, self.context)
         #create a pointer for the user
@@ -44,7 +45,7 @@ class GameScene(Scene):
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
-        parameters.mouseUpFunc = self.SCENE_OPEN_SETTINGS
+        parameters.mouseUpFunc = self.open_settings
         
         self.mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         self.mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
@@ -62,7 +63,7 @@ class GameScene(Scene):
         self.boardAvatar:BoardNode = BoardNode((1, 1), (16, 16), self, self.context)
         #represents the map
 
-        turnCounter = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)
+        self.status = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)
 
         self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
@@ -89,7 +90,7 @@ class GameScene(Scene):
         self.mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
         self.mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
 
-    def SCENE_OPEN_SETTINGS(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open the settings screen'''
         self.typeNext = Scene.SETTINGS
         return None
@@ -102,6 +103,8 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARDSCENE_SWITCH:
+                self.playerLocalHand.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
