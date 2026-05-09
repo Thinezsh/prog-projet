@@ -28,6 +28,7 @@ class CardNode(Node):
     STATE_NEUTRAL = 0
     STATE_HELD = 1
     STATE_HOVERED = 2
+    STATE_SELECTED = 3
 
     def __init__(self, card:Card, parent:Scene|Node, context:dict):
         CardNode.load_faces()
@@ -53,7 +54,7 @@ class CardNode(Node):
             CardNode.carte_border = pg.image.load(resources.image('carte_border.png'))
 
         return None
-    
+
     def run(self, context:dict) -> list[Node]:
         '''card have to interpolate to their position'''
         def interp(start:tuple, end:tuple) -> tuple:
@@ -67,24 +68,40 @@ class CardNode(Node):
 
     def draw(self, display, context) -> list[Node]:
         '''draw the card alongside the shadow, offset and highlight'''
-        if self.state == CardNode.STATE_HOVERED:
-            self.rect.top = self.rect.top - 10
-            display.blit(self.surface, self.rect)
-            self.rect.top = self.rect.top + 10
-            #small offset so that drawing an offset card doesn't affect 'hitbox'
-        else:
-            display.blit(self.surface, self.rect)
-        
+        match self.state:
+            case CardNode.STATE_HOVERED:
+                self.rect.top = self.rect.top - 10
+                display.blit(self.surface, self.rect)
+                self.rect.top = self.rect.top + 10
+                #small offset so that drawing an offset card doesn't affect 'hitbox'
+            case CardNode.STATE_SELECTED:
+                self.rect.top = self.rect.top - 20
+                display.blit(self.surface, self.rect)
+                self.rect.top = self.rect.top + 20
+                #small offset so that drawing an offset card doesn't affect 'hitbox'
+            case _:
+                display.blit(self.surface, self.rect)
+        #pg.draw.rect(display, "#00FF88", self.rect, width=2)
+
         return self.children
     
     def on_mouse_enter(self, context:dict) -> pg.event.Event|None:
         '''the card is stanced up'''
-        self.state = CardNode.STATE_HOVERED
+        if self.state == CardNode.STATE_NEUTRAL:
+            self.state = CardNode.STATE_HOVERED
+        #This is because the selected state must not be overwritten
         return None
     
     def on_mouse_exit(self, context:dict) -> pg.event.Event|None:
         '''the card settles down'''
-        self.state = CardNode.STATE_NEUTRAL
+        if self.state == CardNode.STATE_HOVERED:
+            self.state = CardNode.STATE_NEUTRAL
+        #This is because the selected state must not be overwritten
+        return None
+    
+    def on_mouse_up(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
+        '''the card becomes selected for modifiers. toggle'''
+        self.state = CardNode.STATE_SELECTED if self.state == CardNode.STATE_HOVERED else CardNode.STATE_HOVERED
         return None
     
     def on_drag_start(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:

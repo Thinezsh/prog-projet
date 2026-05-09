@@ -80,6 +80,8 @@ class Node:
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         '''template method to draw the element on the screen'''
         display.blit(self.surface, self.rect)
+        #pg.draw.rect(display, "#00FF88", self.rect, width=2)
+        
         return self.children
 
     def run(self, context:dict) -> list[Node]:

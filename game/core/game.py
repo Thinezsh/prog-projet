@@ -116,7 +116,7 @@ class Game:
                 answer = self.scene.handle(action)
             
             #events handled by the screen
-            case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
+            case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED | pg.VIDEORESIZE:
                 answer = self.screen.handle(action)
                 self.scene.reset_layout(self.screen)
             case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:

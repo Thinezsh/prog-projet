@@ -136,8 +136,8 @@ class Screen():
     def update_size_fullscreen(self) -> None:
         '''Updates self.sizeFullscreen to the appropriate monitor's size. For multiple monitors'''
         #TODO : FIX THIS INCOMPATIBILITY ISSUE
-        # screenIndex = self.sdlWindow.display_index
-        # self.sizeFullscreen = self.monitorSize[screenIndex]
+        screenIndex = self.sdlWindow.display_index
+        self.sizeFullscreen = self.monitorSize[screenIndex]
         pass
 
         return None
