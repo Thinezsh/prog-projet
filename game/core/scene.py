@@ -3,6 +3,8 @@ import pygame as pg
 
 from .user_events import UserEvents
 
+from ..nodes.pointer import PointerNode
+
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .game import Game
@@ -44,6 +46,8 @@ class Scene():
             'mouseState':'IDLE'
         }
 
+        self.pointer = PointerNode(self, self.context)
+        
         self.game = game
 
         self.type:int = Scene.OTHER
@@ -57,19 +61,73 @@ class Scene():
         '''template method to restart a scene when reopening them'''
         self.typeNext = self.type
         #if scene was previously swapped out, this resets the values
+
+        self.context['mousePos'] = pg.mouse.get_pos()
+        self.pointer.position = self.context['mousePos']
+        #update the mouse immediately
+
         self.reset_layout(screen)
-        return
+        
+        return None
     
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
+        answer:None|pg.event.Event = None
         match action.type:
             case pg.QUIT:
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
+            case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
+                answer = self.handle_drag(action)
+            case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
+                answer = self.handle_mouse(action)
             case _:
                 pass
-        return None
+        self.pointer.handle(action, self.context)
+        return answer
+    
+    def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions related to dragging the mouse and returns an answer'''
+        answer:None|pg.event.Event = None
+        match action.type:
+            case UserEvents.DRAG_START:
+                answer = self.context.get('activeElement').on_drag_start(action, self.context)
+                self.context['mouseState'] = 'DRAG'
+            case UserEvents.DRAGGING:
+                answer = self.context.get('activeElement').on_dragging(action, self.context)
+                self.context['mousePos'] = action.pos
+            case UserEvents.DRAG_END:
+                answer = self.context.get('activeElement').on_drag_end(action, self.context)
+                self.context['mouseState'] = 'IDLE'
+            case _:
+                pass
+        return answer
+
+    def handle_mouse(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions related to moving the mouse and returns an answer'''
+        answer:None|pg.event.Event = None
+        match action.type:
+            case pg.MOUSEBUTTONDOWN:
+                self.context['activeElement'] = self.get_element(action.pos)
+                answer = self.context.get('activeElement').on_mouse_down(action, self.context)
+                self.context['mouseState'] = 'ACTIVE'
+            case pg.MOUSEBUTTONUP:
+                answer = self.context.get('activeElement').on_mouse_up(action, self.context)
+                self.context['activeElement'] = self.get_element(action.pos)
+                self.context['mouseState'] = 'IDLE'
+            case pg.MOUSEMOTION:
+                previously_hovered:Node|Scene = self.context.get('activeElement')
+                newly_hovered:Node|Scene = self.get_element(action.pos)
+                self.context['mousePos'] = action.pos
+                if newly_hovered != previously_hovered:
+                    self.context['activeElement'] = newly_hovered
+                    previously_hovered.on_mouse_exit(self.context)
+                    newly_hovered.on_mouse_enter(self.context)
+                answer = previously_hovered.on_mouse_move(action, self.context)
+            case _:
+                pass
+        return answer
 
     def run(self, dt:float) -> None:
         '''template method for a scene to run every frame'''

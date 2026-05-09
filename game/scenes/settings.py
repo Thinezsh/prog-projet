@@ -28,8 +28,6 @@ class SettingsScene(Scene):
         self.callbackScene = 0
         #every time the settings are open, this attribute will let us remember where to go back once closed
 
-        self.pointer = PointerNode(self, self.context)
-
         settingsContainer = BoxNode('black', 'grey', (50, 50), 'RELATIVE_CENTERED', (330, 400), 'ABSOLUTE', self, self.context)
         #basic box containing the parameters
         
@@ -64,10 +62,6 @@ class SettingsScene(Scene):
         #resizing the scene then switching to another one makes the rects mismatch
 
         super().refresh(screen)
-        
-        self.context['mousePos'] = pg.mouse.get_pos()
-        self.pointer.position = self.context['mousePos']
-        
         return None
 
     def quit_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
@@ -90,56 +84,3 @@ class SettingsScene(Scene):
         '''button function used for whenever the user clicked the resume button, or the escape key was pressed'''
         self.typeNext = self.callbackScene
         return None
-    
-    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''Handles actions and gives back an answer'''
-        answer:None|pg.event.Event = None
-        match action.type:
-            case pg.QUIT:
-                self.typeNext = Scene.QUIT
-            case UserEvents.SCENE_OPEN_SETTINGS:
-                self.typeNext = self.callbackScene
-            case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                answer = self.handle_drag(action)
-            case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
-                answer = self.handle_mouse(action)
-            case _:
-                pass
-        self.pointer.handle(action, self.context)
-        return answer
-    
-    def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''Handles actions related to dragging the mouse and returns an answer'''
-        answer:None|pg.event.Event = None
-        match action.type:
-            case UserEvents.DRAG_START:
-                answer = self.context.get('activeElement').on_drag_start(action, self.context)
-                self.context['mouseState'] = 'DRAG'
-            case UserEvents.DRAGGING:
-                answer = self.context.get('activeElement').on_dragging(action, self.context)
-                self.context['mousePos'] = action.pos
-            case UserEvents.DRAG_END:
-                answer = self.context.get('activeElement').on_drag_end(action, self.context)
-                self.context['mouseState'] = 'IDLE'
-            case _:
-                pass
-        return answer
-    
-    def handle_mouse(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''Handles actions related to moving the mouse and returns an answer'''
-        answer:None|pg.event.Event = None
-        match action.type:
-            case pg.MOUSEBUTTONDOWN:
-                self.context['activeElement'] = self.get_element(action.pos)
-                answer = self.context.get('activeElement').on_mouse_down(action, self.context)
-                self.context['mouseState'] = 'ACTIVE'
-            case pg.MOUSEBUTTONUP:
-                answer = self.context.get('activeElement').on_mouse_up(action, self.context)
-                self.context['activeElement'] = self.get_element(action.pos)
-                self.context['mouseState'] = 'IDLE'
-            case pg.MOUSEMOTION:
-                self.context['activeElement'] = self.get_element(action.pos)
-                self.context['mousePos'] = action.pos
-            case _:
-                pass
-        return answer

@@ -38,9 +38,6 @@ class GameScene(Scene):
         self.context['sizeGrid'] = (1, 1)
         self.context['sizeImg'] = (16, 16)  #updated through self.refresh()
         self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
-
-        self.pointer = PointerNode(self, self.context)
-        #create a pointer for the user
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
@@ -74,9 +71,7 @@ class GameScene(Scene):
     def refresh(self, screen:Screen) -> None:
         '''update mouse position, start up board and dealer properly, now that we have values'''
         super().refresh(screen)
-        self.context['mousePos'] = pg.mouse.get_pos()
-        self.pointer.position = self.context['mousePos']
-
+        
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
         self.boardAvatar.set_map(self.context['dataImg'], self.context)
@@ -89,6 +84,8 @@ class GameScene(Scene):
         self.mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
         self.mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
         self.mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
+
+        return None
 
     def open_settings(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button function to open the settings screen'''
@@ -112,46 +109,4 @@ class GameScene(Scene):
             case _:
                 pass
         self.pointer.handle(action, self.context)
-        return answer
-
-    def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''Handles actions related to dragging the mouse and returns an answer'''
-        answer:None|pg.event.Event = None
-        match action.type:
-            case UserEvents.DRAG_START:
-                answer = self.context.get('activeElement').on_drag_start(action, self.context)
-                self.context['mouseState'] = 'DRAG'
-            case UserEvents.DRAGGING:
-                answer = self.context.get('activeElement').on_dragging(action, self.context)
-                self.context['mousePos'] = action.pos
-            case UserEvents.DRAG_END:
-                answer = self.context.get('activeElement').on_drag_end(action, self.context)
-                self.context['mouseState'] = 'IDLE'
-            case _:
-                pass
-        return answer
-
-    def handle_mouse(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''Handles actions related to moving the mouse and returns an answer'''
-        answer:None|pg.event.Event = None
-        match action.type:
-            case pg.MOUSEBUTTONDOWN:
-                self.context['activeElement'] = self.get_element(action.pos)
-                answer = self.context.get('activeElement').on_mouse_down(action, self.context)
-                self.context['mouseState'] = 'ACTIVE'
-            case pg.MOUSEBUTTONUP:
-                answer = self.context.get('activeElement').on_mouse_up(action, self.context)
-                self.context['activeElement'] = self.get_element(action.pos)
-                self.context['mouseState'] = 'IDLE'
-            case pg.MOUSEMOTION:
-                previously_hovered:Node|Scene = self.context.get('activeElement')
-                newly_hovered:Node|Scene = self.get_element(action.pos)
-                self.context['mousePos'] = action.pos
-                if newly_hovered != previously_hovered:
-                    self.context['activeElement'] = newly_hovered
-                    previously_hovered.on_mouse_exit(self.context)
-                    newly_hovered.on_mouse_enter(self.context)
-                answer = previously_hovered.on_mouse_move(action, self.context)
-            case _:
-                pass
         return answer
