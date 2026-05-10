@@ -17,6 +17,7 @@ class Hand():
 
     def __init__(self):
         self.cards:list[Card] = []
+        self.cardLimit = 10
 
 class Deck():
     '''is deck'''
@@ -52,6 +53,7 @@ class Dealer():
     def __init__(self, parent:Game):
         self.gameObject = parent
         self.players:list[Hand] = []
+        self.playerLocalIndex = 0
     
     def find_card_hand(self, id:int) -> Hand|None:
         '''find the hand containing a card'''
@@ -60,30 +62,73 @@ class Dealer():
                 return hand
         
         return None
-            
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles all events related to the cards'''
+        result = None
+        match action.type:
+            case UserEvents.CARD_MOVE_LOCAL:
+                result = self.handle_move_local(action)
+            case UserEvents.CARD_DRAW_LOCAL:
+                result = self.handle_draw_deck_local(action)
+            case UserEvents.CARD_DRAW_RESPONSE:
+                result = self.handle_draw_response(action)
+            case _:
+                pass
+        return result
+    
+    def handle_move_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''the card needs to insert itself somewhere else. for the local player'''
         def move(hand:Hand, index1:int, index2:int) -> None:
             pluckedCard = hand.cards.pop(index1)
             hand.cards.insert(index2, pluckedCard)
             return None
         #swaps two cards in a hand
+
+        if action.dict.get('offset') == 0:
+            return None
+        #if a change is truly needed, change
+
+        cardHand = self.players[self.playerLocalIndex]
+        cardIndex = [card.id for card in cardHand.cards].index(action.dict['card'])
         
-        match action.type:
-            case UserEvents.CARD_MOVE:
-                cardHand = self.find_card_hand(action.dict['card'])
-                cardIndex = [card.id for card in cardHand.cards].index(action.dict['card'])
-                
-                move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
-            case _:
-                pass
-        return None
+        move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
+
+        info = {}
+        info['player'] = self.playerLocalIndex
+        info['card'] = action.card
+        info['offset'] = action.dict.get('offset')
+        return pg.event.Event(UserEvents.CARD_MOVE, info)
+    
+    def handle_draw_deck_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''check and add a card to the local player'''
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+
+        cardHand = self.players[self.playerLocalIndex]
+        
+        if len(cardHand.cards) >= cardHand.cardLimit and len(Deck.cards) > 0:
+            info['validated'] = False
+        else:
+            info['validated'] = True
+            cardHand.cards.append(Deck.cards.pop(0))
+        
+        return pg.event.Event(UserEvents.CARD_DRAW_RESPONSE, info)
+    
+    def handle_draw_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''wierd way to reroute a response event into a broadcasting event'''
+        if action.dict.get('validated') == False:
+            return None
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+        return pg.event.Event(UserEvents.CARD_DRAW, info)
 
     def add_player(self, player:Hand) -> None:
         '''add a player to the game'''
         self.players.append(player)
-        return
+        return None
 
     def generate_cards(self, rand:random.Random) -> None:
         '''distribute cards'''
@@ -92,13 +137,15 @@ class Dealer():
         
         return None
 
-    def start(self, players:list[Player]) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int) -> None:
         '''gives hands to players'''
+
+        self.playerLocalIndex = playerLocalIndex
         
         for player in players:
             #for every player in the match
             hand = Hand()
-            for _ in range(10):
+            for _ in range(hand.cardLimit - 1):
                 hand.cards.append(Deck.cards.pop())
             #make a hand with 10 cards
             player.hand = hand

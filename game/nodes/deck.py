@@ -1,8 +1,10 @@
 from __future__ import annotations
 import pygame as pg
 
-from .card import CardNode
 from ..core.node import Node
+from ..core.user_events import UserEvents
+
+from .card import CardNode
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -48,3 +50,13 @@ class DeckNode(Node):
         
         #self.surface = CardNode.carte_back
         super().__init__(self.surface, position, positionMode, parent, context)
+    
+    def reset_layout(self, context):
+        result = super().reset_layout(context)
+
+        context['deckPosition'] = self.rect.topleft
+        
+        return result
+
+    def on_mouse_up(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        return pg.event.Event(UserEvents.CARD_DRAW_LOCAL)

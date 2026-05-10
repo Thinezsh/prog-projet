@@ -110,8 +110,6 @@ class Game:
                 answer = self.scene.handle(action)            
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.scene.handle(action)
-            #TODO:ANY BOARD OR CARD-RELATED EVENT RETURNED
-            #NEEDS TO HAVE THE ID OF CONCERNED PLAYER
             case UserEvents.SCENE_OPEN_SETTINGS | UserEvents.SCENE_CARD_MOVE:
                 answer = self.scene.handle(action)
             
@@ -125,16 +123,19 @@ class Game:
 
             #events handled by the board
             case UserEvents.MAP_CLICK | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
-                self.board.handle(action)
+                answer = self.board.handle(action)
             
             #events handled by the Dealer
-            case UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY:
-                self.dealer.handle(action)
+            case UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY | UserEvents.CARD_DRAW_LOCAL:
+                answer = self.dealer.handle(action)
             
             #event that needs to be handled by both dealer and scene
-            case UserEvents.CARD_MOVE:
+            case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE:
                 answer = self.dealer.handle(action)
-                self.scene.handle(action) 
+                self.scene.handle(action)
+            
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW:
+                print('ACTION TO BROADCAST')
             
             #Other events, ignored for now
             case _:
@@ -175,7 +176,7 @@ class Game:
                 self.dealer.generate_cards(self.random)
 
                 self.board.start(self.players)
-                self.dealer.start(self.players)
+                self.dealer.start(self.players, self.playerLocalIndex)
 
                 self.scene.context['sizeImg'] = self.sizeImg
                 self.scene.context['sizeGrid'] = self.sizeGrid

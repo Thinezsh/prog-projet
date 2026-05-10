@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.scene import Scene
     from ..core.node import Node
+    from ..core.cards import Card
 
 class HandNode(BoxNode):
     '''represents the hand of a player'''
@@ -28,10 +29,7 @@ class HandNode(BoxNode):
 
         self.children = []
         for card in self.hand.cards:
-            if isinstance(card, SoldierCard):
-                SoldierCardNode(card, self, context)
-            else:
-                ModifierCardNode(card, self, context)
+            self.add_node_from_card(card, context)
         
         self.reset_layout(context)
         self.reset_layout_local(context)
@@ -44,12 +42,35 @@ class HandNode(BoxNode):
         match(action.type):
             case UserEvents.SCENE_CARD_MOVE:
                 self.move_card(action, context)
-            case UserEvents.CARD_MOVE:
+            case UserEvents.CARD_MOVE_LOCAL:
                 self.reset_layout(context)
+            case UserEvents.CARD_DRAW_RESPONSE:
+                self.handle_draw_response(action, context)
             case _:
                 pass
         return None
     
+    def add_node_from_card(self, card:Card, context:dict) -> None:
+        '''look at the type of card and add the corresponding node'''
+        if isinstance(card, SoldierCard):
+            SoldierCardNode(card, self, context)
+        else:
+            ModifierCardNode(card, self, context)
+        
+        return None
+    
+    def handle_draw_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''analyses the response to add a card or show an error. answer ignored'''
+        if action.dict.get('validated') == False:
+            return None
+        
+        lastCard = self.hand.cards[-1]
+        self.add_node_from_card(lastCard, context)
+        
+        self.reset_layout(context)
+
+        return None
+
     def move_card(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''move cards around whenever dragging'''
         def swap(index1:int, index2:int) -> None:

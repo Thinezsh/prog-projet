@@ -38,6 +38,7 @@ class GameScene(Scene):
         self.context['sizeGrid'] = (1, 1)
         self.context['sizeImg'] = (16, 16)  #updated through self.refresh()
         self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
+        self.context['deckPosition'] = (0, 0)
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
@@ -100,7 +101,7 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE:
                 self.playerLocalHand.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

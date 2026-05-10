@@ -38,6 +38,11 @@ class CardNode(Node):
         self.state = 0
         self.card = card
         #this is the card that cardNode references
+
+        self.rect.topleft = context.get('deckPosition')
+        #this makes it so that cards appear on the deck and gravitate towards their true position
+        #cards have been modified so that the rect is their true position, but self.position is their target
+
         self.positionActive = (0, 0)
         self.switchActionOffset = 0
         #these two attributes are helpful whenever we drag cards
@@ -56,7 +61,7 @@ class CardNode(Node):
         return None
 
     def run(self, context:dict) -> list[Node]:
-        '''card have to interpolate to their position'''
+        '''card have to interpolate to their target position'''
         def interp(start:tuple, end:tuple) -> tuple:
             return ( (start[0] + end[0]) >> 1, (start[1] + end[1]) >> 1 )
         #homes in to next position
@@ -146,13 +151,11 @@ class CardNode(Node):
     def on_drag_end(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
         '''the card snaps to the closest slot'''
         self.state = CardNode.STATE_NEUTRAL
-        if self.switchActionOffset != 0:
-            info = {}
-            info['card'] = self.card.id
-            info['offset'] = self.switchActionOffset
-            return pg.event.Event(UserEvents.CARD_MOVE, info)
+        info = {}
+        info['card'] = self.card.id
+        info['offset'] = self.switchActionOffset
+        return pg.event.Event(UserEvents.CARD_MOVE_LOCAL, info)
         #if the card was moved, this action will be broadcast to dealer.py
-        return None
 
 class SoldierCardNode(CardNode):
     '''represents a soldier card'''
