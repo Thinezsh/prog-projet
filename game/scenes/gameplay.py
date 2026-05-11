@@ -65,6 +65,10 @@ class GameScene(Scene):
 
         self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
+        self.cardButtonsZone = GroupNode((77, 10), 'RELATIVE', (32, 96), 'ABSOLUTE', self.playerLocalHandZone, self.context)
+        self.discardButton = ButtonNode(24, (0, 0), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.discardButton.mouseUpFunc = self.discard_cards
+
         self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
         self.deck = DeckNode((3, 3), 'RELATIVE_TOP_RIGHT', self.playerLocalHandZone, self.context)
@@ -93,6 +97,10 @@ class GameScene(Scene):
         self.typeNext = Scene.SETTINGS
         return None
     
+    def discard_cards(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button event to start discarding cards'''
+        return pg.event.Event(UserEvents.CARD_DISCARD_REQUEST)
+    
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
@@ -101,8 +109,8 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE:
-                self.playerLocalHand.handle(action, self.context)
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
+                answer = self.playerLocalHand.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

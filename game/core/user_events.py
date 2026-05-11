@@ -13,6 +13,7 @@ class UserEvents:
     
     #custom scene events
     SCENE_OPEN_SETTINGS = pg.USEREVENT + 6
+    
     SCENE_CARD_MOVE = pg.USEREVENT + 7
     
     #custom map events
@@ -23,12 +24,17 @@ class UserEvents:
     MAP_SUMMON = pg.USEREVENT + 12
 
     #custom card events
-    CARD_DISCARD = pg.USEREVENT + 13
     CARD_FINISH = pg.USEREVENT + 14
-    CARD_DESTROY = pg.USEREVENT + 15
+    
     CARD_MOVE_LOCAL = pg.USEREVENT + 16
     CARD_MOVE = pg.USEREVENT + 17
+    
     CARD_DRAW_LOCAL = pg.USEREVENT + 18
     CARD_DRAW_RESPONSE = pg.USEREVENT + 19
     CARD_DRAW = pg.USEREVENT + 21
+
+    CARD_DISCARD_REQUEST = pg.USEREVENT + 22
+    CARD_DISCARD_LOCAL = pg.USEREVENT + 23
+    CARD_DISCARD_RESPONSE = pg.USEREVENT + 24
+    CARD_DISCARD = pg.USEREVENT + 13
 

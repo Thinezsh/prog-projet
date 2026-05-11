@@ -39,17 +39,49 @@ class HandNode(BoxNode):
     
     def handle(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''peut mettre à jour la position des cartes, etc'''
+        answer = None
         match(action.type):
             case UserEvents.SCENE_CARD_MOVE:
-                self.move_card(action, context)
+                answer = self.move_card(action, context)
             case UserEvents.CARD_MOVE_LOCAL:
                 self.reset_layout(context)
             case UserEvents.CARD_DRAW_RESPONSE:
                 self.handle_draw_response(action, context)
+            case UserEvents.CARD_DISCARD_REQUEST:
+                answer = self.handle_discard_request(action, context)
+            case UserEvents.CARD_DISCARD_RESPONSE:
+                self.handle_discard_response(action, context)
             case _:
                 pass
-        return None
+        return answer
     
+    def handle_discard_response(self, action:pg.event.Event, context:dict) -> None:
+        '''analyses the response to then discard cards or show an error. answer ignored'''
+        if action.dict.get('status') == False:
+            return None
+        
+        cardsToDiscard = action.dict.get('cards')
+
+        cardIndex = 0
+        while cardIndex < len(self.children):
+            cardNode = self.children[cardIndex]
+            if cardNode.card.id in cardsToDiscard:
+                self.children.pop(cardIndex)
+            else:
+                cardIndex += 1
+        
+        self.reset_layout(context)
+
+        return None
+
+    def handle_discard_request(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''get all cards marked as discarded and transmit the data to dealer'''
+        discarded_cards:list[int] = [cardNode.card.id for cardNode in self.children if cardNode.state == CardNode.STATE_SELECTED]
+        info = {}
+        info['cards'] = discarded_cards
+        
+        return pg.event.Event(UserEvents.CARD_DISCARD_LOCAL, info)
+
     def add_node_from_card(self, card:Card, context:dict) -> None:
         '''look at the type of card and add the corresponding node'''
         if isinstance(card, SoldierCard):
@@ -59,9 +91,9 @@ class HandNode(BoxNode):
         
         return None
     
-    def handle_draw_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        '''analyses the response to add a card or show an error. answer ignored'''
-        if action.dict.get('validated') == False:
+    def handle_draw_response(self, action:pg.event.Event, context:dict) -> None:
+        '''analyses the response to then add a card or show an error. answer ignored'''
+        if action.dict.get('status') == False:
             return None
         
         lastCard = self.hand.cards[-1]

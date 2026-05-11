@@ -18,6 +18,7 @@ class Hand():
     def __init__(self):
         self.cards:list[Card] = []
         self.cardLimit = 10
+        self.discardLimit = 3
 
 class Deck():
     '''is deck'''
@@ -73,9 +74,52 @@ class Dealer():
                 result = self.handle_draw_deck_local(action)
             case UserEvents.CARD_DRAW_RESPONSE:
                 result = self.handle_draw_response(action)
+            case UserEvents.CARD_DISCARD_LOCAL:
+                result = self.handle_discard_local(action)
+            case UserEvents.CARD_DISCARD_RESPONSE:
+                result = self.handle_discard_response(action)
             case _:
                 pass
         return result
+    
+    def can_be_discardable(self, card:Card, hand:Hand) -> bool:
+        '''custom check to find if a card can be discarded'''
+        if len(hand.cards) == 1 or hand.discardLimit == 0:
+            return False
+        
+        return True
+
+    def handle_discard_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''discard all cards from the deck and such'''
+        cardsToDiscard = action.dict.get('cards')
+        handToManipulate = self.players[self.playerLocalIndex]
+        
+        info = {}
+        info['status'] = False
+        info['cards'] = []
+
+        cardIndex = 0
+        while cardIndex < len(handToManipulate.cards):
+            card = handToManipulate.cards[cardIndex]
+            if card.id in cardsToDiscard and self.can_be_discardable(card, handToManipulate):
+                Deck.cards.insert(0, handToManipulate.cards.pop(cardIndex))
+                info['status'] = True
+                info['cards'] += [card.id]
+                handToManipulate.discardLimit -= 1
+            else:
+                cardIndex += 1
+        
+        return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
+    
+    def handle_discard_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''reroute a response event into a broadcasting event'''
+        if action.dict.get('status') == False:
+            return None
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+        info['cards'] = action.dict.get('cards')
+        return pg.event.Event(UserEvents.CARD_DISCARD, info)
     
     def handle_move_local(self, action:pg.event.Event) -> None|pg.event.Event:
         '''the card needs to insert itself somewhere else. for the local player'''
@@ -109,16 +153,16 @@ class Dealer():
         cardHand = self.players[self.playerLocalIndex]
         
         if len(cardHand.cards) >= cardHand.cardLimit and len(Deck.cards) > 0:
-            info['validated'] = False
+            info['status'] = False
         else:
-            info['validated'] = True
-            cardHand.cards.append(Deck.cards.pop(0))
+            info['status'] = True
+            cardHand.cards.append(Deck.cards.pop())
         
         return pg.event.Event(UserEvents.CARD_DRAW_RESPONSE, info)
     
     def handle_draw_response(self, action:pg.event.Event) -> None|pg.event.Event:
-        '''wierd way to reroute a response event into a broadcasting event'''
-        if action.dict.get('validated') == False:
+        '''reroute a response event into a broadcasting event'''
+        if action.dict.get('status') == False:
             return None
         
         info = {}

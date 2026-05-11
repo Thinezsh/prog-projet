@@ -110,7 +110,7 @@ class Game:
                 answer = self.scene.handle(action)            
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.scene.handle(action)
-            case UserEvents.SCENE_OPEN_SETTINGS | UserEvents.SCENE_CARD_MOVE:
+            case UserEvents.SCENE_OPEN_SETTINGS:
                 answer = self.scene.handle(action)
             
             #events handled by the screen
@@ -126,17 +126,22 @@ class Game:
                 answer = self.board.handle(action)
             
             #events handled by the Dealer
-            case UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.CARD_DESTROY | UserEvents.CARD_DRAW_LOCAL:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL:
                 answer = self.dealer.handle(action)
             
             #event that needs to be handled by both dealer and scene
-            case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE:
+            case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
             
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW:
-                print('ACTION TO BROADCAST')
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
+                answer = self.sceneList[Scene.GAMEPLAY].handle(action)
+            #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
             
+            #events to transmit to the other players
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH:
+                print('ACTION TO BROADCAST')
+
             #Other events, ignored for now
             case _:
                 pass
@@ -146,6 +151,34 @@ class Game:
             self.handle(answer)
         
         return None
+
+    def start_game(self) -> None:
+        '''code to start up a match'''
+        self.random.seed(self.seed)
+        #we should be given a number from host to set the seed
+        #so that the next instructions give a matching result to all players
+
+        self.players = []
+        #we should also get a player list eventually from the host and such
+        self.playerLocalIndex = len(self.players)
+        self.players.append(Player())
+
+        self.board = Board(self, self.sizeGrid, self.sizeImg)
+        self.board.generate_world(self.random)
+
+        self.dealer = Dealer(self)
+        self.dealer.generate_cards(self.random)
+
+        self.board.start(self.players)
+        self.dealer.start(self.players, self.playerLocalIndex)
+
+        self.scene.context['sizeImg'] = self.sizeImg
+        self.scene.context['sizeGrid'] = self.sizeGrid
+        self.scene.context['dataImg'] = self.board.surface
+        #these attributes will be used by gameplay.refresh to recreate a board of the correct size
+
+        self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
+        #this attribute will be needed when creating a new game
 
     def handle_scene_transition(self) -> None:
         '''transitions from one scene to another'''
@@ -158,33 +191,12 @@ class Game:
                 self.scene.callbackScene = sceneTypePrev
             
             case Scene.GAMEPLAY:
-                self.scene = self.sceneList[self.scene.typeNext]
+                if self.scene.type == Scene.LOBBY:
+                    #this is needed to avoid restarting the game when returning from the settings screen
+                    self.scene = self.sceneList[self.scene.typeNext]    
+                    self.start_game()
 
-                self.random.seed(self.seed)
-                #we should be given a number from host to set the seed
-                #so that the next instructions give a matching result to all players
-
-                self.players = []
-                #we should also get a player list eventually from the host and such
-                self.playerLocalIndex = len(self.players)
-                self.players.append(Player())
-
-                self.board = Board(self, self.sizeGrid, self.sizeImg)
-                self.board.generate_world(self.random)
-
-                self.dealer = Dealer(self)
-                self.dealer.generate_cards(self.random)
-
-                self.board.start(self.players)
-                self.dealer.start(self.players, self.playerLocalIndex)
-
-                self.scene.context['sizeImg'] = self.sizeImg
-                self.scene.context['sizeGrid'] = self.sizeGrid
-                self.scene.context['dataImg'] = self.board.surface
-                #these attributes will be used by gameplay.refresh to recreate a board of the correct size
-
-                self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
-                #this attribute will be needed when creating a new game
+                self.scene = self.sceneList[self.scene.typeNext]    
             
             case Scene.LOBBY:
                 self.scene = self.sceneList[self.scene.typeNext]
