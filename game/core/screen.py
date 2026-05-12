@@ -1,6 +1,6 @@
 from __future__ import annotations
 import pygame as pg
-from pygame._sdl2.video import Window
+# from pygame._sdl2.video import Window
 import os
 
 from . import resources
@@ -17,7 +17,7 @@ class Screen():
         "16:9": 16/9,
         "4:3": 4/3,
     }
-    
+
     #types of windows
     WINDOWED = 0
     FULLSCREEN = 1
@@ -42,21 +42,21 @@ class Screen():
         self.display:pg.Surface = None
         self.rect:pg.Rect = None
         #These values will change soon
-        
+
         self.game = game
 
         self.display = pg.display.set_mode(self.size, self.flags)
         self.reset_display()    #Create a temporary window
 
         self.monitorSize = pg.display.get_desktop_sizes()
-        self.sdlWindow = Window.from_display_module()
-        self.sizeFullscreen = self.monitorSize[self.sdlWindow.display_index]
+        # self.sdlWindow = Window.from_display_module()
+        # self.sizeFullscreen = self.monitorSize[self.sdlWindow.display_index]
         #Find which monitor it was created on, and get its size
 
         self.rect.size = (int(self.sizeFullscreen[0] * 0.75), int(self.sizeFullscreen[1] * 0.75))
         self.fit_screen()
         #Our window is three quarters the size of the monitor, and respects the aspect ratio
-        
+
         self.sizeWindowed = self.rect.size
         self.size = self.sizeWindowed
         os.environ["SDL_VIDEO_CENTERED"] = "1"
@@ -100,44 +100,44 @@ class Screen():
             case _:
                 pass
         return None
-    
+
     def handle_toggle_aspect_ratio(self, action:pg.event.Event) -> None|pg.event.Event:
         '''changes the aspect ratio and resizes the screen appropriately'''
         self.aspectRatio = "16:9" if self.aspectRatio == "4:3" else "4:3"
-        
+
         self.reset_display()
         self.fit_screen()
-        
+
         return None
-    
+
     def handle_moved(self, action:pg.event.Event) -> None|pg.event.Event:
         '''change sizeFullscreen if switched to another monitor'''
         self.update_size_fullscreen()
-        
+
         return None
 
     def handle_toggle_fullscreen(self, action:pg.event.Event) -> None|pg.event.Event:
         '''switch between windowed and fullscreen and update sizes, flags'''
         self.mode = not self.mode
-        
+
         if(self.mode == Screen.FULLSCREEN):
             self.flags = pg.NOFRAME | pg.RESIZABLE# | pg.FULLSCREEN
             self.size = self.sizeFullscreen
         else:
             self.flags = pg.RESIZABLE
             self.size = self.sizeWindowed
-        
+
         self.display = pg.display.set_mode(self.size, self.flags)
         self.reset_display()
         self.fit_screen()
-        
+
         return None
 
     def update_size_fullscreen(self) -> None:
         '''Updates self.sizeFullscreen to the appropriate monitor's size. For multiple monitors'''
         #TODO : FIX THIS INCOMPATIBILITY ISSUE
-        screenIndex = self.sdlWindow.display_index
-        self.sizeFullscreen = self.monitorSize[screenIndex]
+        # screenIndex = self.sdlWindow.display_index
+        self.sizeFullscreen = self.monitorSize[0]
         pass
 
         return None
@@ -152,21 +152,21 @@ class Screen():
         if self.mode == Screen.WINDOWED:
             self.sizeWindowed = self.size
             #Remember it for whenever we go back from fullscreen for comfort
-        
+
         self.reset_display()
         self.fit_screen()
         self.update_size_fullscreen()
-        
+
         return None
 
     def fit_screen(self) -> None:
         '''Positions and resizes rect to fit a target aspect resolution'''
         aspectRatioRaw = self.rect.width/self.rect.height
-        
+
         if self.get_aspect_ratio() < aspectRatioRaw:
             # 16/9 < 17/9 more wide than tall
             self.isWiderThanTall = True
-            
+
             widthRaw = self.rect.width
             widthTarget = int(self.rect.height*(self.get_aspect_ratio()))
             #shrunk width that conforms to aspect ratio
@@ -180,7 +180,7 @@ class Screen():
         else:
             # 4/3 > 16/9 more tall than wide
             self.isWiderThanTall = False
-            
+
             heightRaw = self.rect.height
             heightTarget = int(self.rect.width/(self.get_aspect_ratio()))
             #shrunk height that conforms to aspect ratio
@@ -191,5 +191,5 @@ class Screen():
             self.rect.top = borderSize
             self.rect.height = heightTarget
             #Center and resize the rect representing the surface*
-        
+
         return None

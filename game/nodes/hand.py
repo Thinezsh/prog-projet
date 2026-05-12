@@ -1,4 +1,5 @@
 from __future__ import annotations
+from colorsys import hsv_to_rgb
 import pygame as pg
 
 from ..core.dealer import Hand
@@ -21,7 +22,7 @@ class HandNode(BoxNode):
         super().__init__('black', 'blue', position, positionMode, size, sizeMode, parent, context)
         self.hand:Hand = None
         self.cardSpacing = 0
-    
+
     def set_hand(self, hand:Hand, context:dict) -> None:
         '''takes hand and creates cards'''
 
@@ -30,13 +31,13 @@ class HandNode(BoxNode):
         self.children = []
         for card in self.hand.cards:
             self.add_node_from_card(card, context)
-        
+
         self.reset_layout(context)
         self.reset_layout_local(context)
         #position the cards after creating them
 
         return None
-    
+
     def handle(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''peut mettre à jour la position des cartes, etc'''
         answer = None
@@ -54,12 +55,12 @@ class HandNode(BoxNode):
             case _:
                 pass
         return answer
-    
+
     def handle_discard_response(self, action:pg.event.Event, context:dict) -> None:
         '''analyses the response to then discard cards or show an error. answer ignored'''
         if action.dict.get('status') == False:
             return None
-        
+
         cardsToDiscard = action.dict.get('cards')
 
         cardIndex = 0
@@ -69,7 +70,7 @@ class HandNode(BoxNode):
                 self.children.pop(cardIndex)
             else:
                 cardIndex += 1
-        
+
         self.reset_layout(context)
 
         return None
@@ -79,7 +80,7 @@ class HandNode(BoxNode):
         discarded_cards:list[int] = [cardNode.card.id for cardNode in self.children if cardNode.state == CardNode.STATE_SELECTED]
         info = {}
         info['cards'] = discarded_cards
-        
+
         return pg.event.Event(UserEvents.CARD_DISCARD_LOCAL, info)
 
     def add_node_from_card(self, card:Card, context:dict) -> None:
@@ -88,17 +89,17 @@ class HandNode(BoxNode):
             SoldierCardNode(card, self, context)
         else:
             ModifierCardNode(card, self, context)
-        
+
         return None
-    
+
     def handle_draw_response(self, action:pg.event.Event, context:dict) -> None:
         '''analyses the response to then add a card or show an error. answer ignored'''
         if action.dict.get('status') == False:
             return None
-        
+
         lastCard = self.hand.cards[-1]
         self.add_node_from_card(lastCard, context)
-        
+
         self.reset_layout(context)
 
         return None
@@ -112,7 +113,7 @@ class HandNode(BoxNode):
 
         movedCardIndex = 0
         while movedCardIndex < len(self.children):
-            
+
             if self.children[movedCardIndex].card.id == action.dict['card']:
                 break
 
@@ -129,7 +130,50 @@ class HandNode(BoxNode):
         self.reset_layout(context)
 
         return None
-    
+
+    def color_cards_based_on_group(self, combos):
+        combonum = 0
+        for card in self.children:
+            card.border_color = CardNode.border_color
+        for combo in combos:
+            col = hsv_to_rgb(combonum/7.0, 1, 1)
+            for card in combo:
+                card.set_border(pg.Color(
+                    round(col[0]*255),
+                    round(col[1]*255),
+                    round(col[2]*255)
+                ))
+            combonum += 1
+
+    def check_combinations(self) -> list[list[CardNode]]:
+        output:list[list[CardNode]] = []
+
+        current_combo:list[CardNode] = []
+
+        # HACK: guess what. it's still ugly!
+        prev_card:SoldierCard = SoldierCard(-1,-1,-1)
+        prev_card_node:SoldierCardNode
+
+        # check suits
+        for card_node in self.children:
+            if issubclass(card_node.__class__, SoldierCardNode):
+                if card_node.card.suit == prev_card.suit:
+                    if len(current_combo) == 0:
+                        current_combo.append(prev_card_node)
+                    current_combo.append(card_node)
+                else:
+                    if len(current_combo) > 0:
+                        output.append(current_combo)
+                    current_combo = []
+                prev_card = card_node.card
+                prev_card_node = card_node
+        if len(current_combo) > 0:
+            output.append(current_combo)
+
+
+        return output
+
+
     def reset_layout(self, context) -> list[Node]:
         '''repositions the cards'''
         def vertical_arch_offset(i:int, total:int) -> int:
@@ -147,7 +191,7 @@ class HandNode(BoxNode):
 
         cardPositionSpan = (self.rect.width - 20) - self.children[0].rect.width
         #this is the max x value a card should be in
-        
+
         self.cardSpacing = cardPositionSpan // (len(self.children) - 1)
         context['cardSpacing'] = self.cardSpacing
         #we define the space between cards
@@ -157,5 +201,8 @@ class HandNode(BoxNode):
                 continue
             card.position = (10 + i*self.cardSpacing, vertical_arch_offset(i, len(self.children)-1 ))
         #and spread them out
+
+        self.color_cards_based_on_group(self.check_combinations())
+        #then add outline
 
         return result

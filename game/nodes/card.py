@@ -25,6 +25,9 @@ class CardNode(Node):
         SoldierCard.SUIT_DIAMONDS:  "#afb25b"
     }
 
+    border_color:pg.Color = pg.Color(0,0,0,0)
+    border_texture:pg.Surface
+
     STATE_NEUTRAL = 0
     STATE_HELD = 1
     STATE_HOVERED = 2
@@ -34,7 +37,7 @@ class CardNode(Node):
         CardNode.load_faces()
 
         super().__init__(self.surface, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
-        
+
         self.state = 0
         self.card = card
         #this is the card that cardNode references
@@ -52,13 +55,19 @@ class CardNode(Node):
         #   helpful for whenever we send an action online/to dealer.py
 
     def load_faces() -> None:
-        '''loads the images used to display cards'''        
+        '''loads the images used to display cards'''
         if CardNode.carte_back == None:
             CardNode.carte_back = pg.image.load(resources.image('carte_back.png'))
             CardNode.carte_base = pg.image.load(resources.image('carte_base.png'))
             CardNode.carte_border = pg.image.load(resources.image('carte_border.png'))
 
         return None
+
+    def set_border(self, color:pg.Color):
+        '''Defines the border color, and creates a new border texture to go along with it.'''
+        self.border_color = color
+        self.border_texture = self.carte_border.copy()
+        self.border_texture.fill(self.border_color, None, pg.BLEND_RGBA_MULT)
 
     def run(self, context:dict) -> list[Node]:
         '''card have to interpolate to their target position'''
@@ -72,50 +81,56 @@ class CardNode(Node):
         return self.children
 
     def draw(self, display, context) -> list[Node]:
-        '''draw the card alongside the shadow, offset and highlight'''
+        '''draw the card alongside the shadow, offset and border highlight'''
         match self.state:
             case CardNode.STATE_HOVERED:
                 self.rect.top = self.rect.top - 10
                 display.blit(self.surface, self.rect)
+                if self.border_color.a != 0:
+                    display.blit(self.border_texture, self.rect)
                 self.rect.top = self.rect.top + 10
                 #small offset so that drawing an offset card doesn't affect 'hitbox'
             case CardNode.STATE_SELECTED:
                 self.rect.top = self.rect.top - 20
                 display.blit(self.surface, self.rect)
+                if self.border_color.a != 0:
+                    display.blit(self.border_texture, self.rect)
                 self.rect.top = self.rect.top + 20
                 #small offset so that drawing an offset card doesn't affect 'hitbox'
             case _:
                 display.blit(self.surface, self.rect)
+                if self.border_color.a != 0:
+                    display.blit(self.border_texture, self.rect)
         #pg.draw.rect(display, "#00FF88", self.rect, width=2)
 
         return self.children
-    
+
     def on_mouse_enter(self, context:dict) -> pg.event.Event|None:
         '''the card is stanced up'''
         if self.state == CardNode.STATE_NEUTRAL:
             self.state = CardNode.STATE_HOVERED
         #This is because the selected state must not be overwritten
         return None
-    
+
     def on_mouse_exit(self, context:dict) -> pg.event.Event|None:
         '''the card settles down'''
         if self.state == CardNode.STATE_HOVERED:
             self.state = CardNode.STATE_NEUTRAL
         #This is because the selected state must not be overwritten
         return None
-    
+
     def on_mouse_up(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
         '''the card becomes selected for modifiers. toggle'''
         self.state = CardNode.STATE_SELECTED if self.state == CardNode.STATE_HOVERED else CardNode.STATE_HOVERED
         return None
-    
+
     def on_drag_start(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
         '''the card starts tracking the mouse'''
         self.state = CardNode.STATE_HELD
         self.positionActive = self.rect.topleft
         self.switchActionOffset = 0
         return None
-    
+
     def on_dragging(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
         '''the card tracks the mouse'''
         self.position = (self.position[0]+action.rel[0], self.position[1]+action.rel[1])
@@ -130,7 +145,7 @@ class CardNode(Node):
         nextRectPos = (self.parent.rect.left + self.position[0], self.parent.rect.top + self.position[1])
 
         if abs(self.positionActive[0] - nextRectPos[0]) > context['cardSpacing']:
-            
+
             info = {}
             info['card'] = self.card.id
             if self.positionActive[0] > nextRectPos[0]:
@@ -147,7 +162,7 @@ class CardNode(Node):
             return pg.event.Event(UserEvents.SCENE_CARD_MOVE, info)
 
         return None
-    
+
     def on_drag_end(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
         '''the card snaps to the closest slot'''
         self.state = CardNode.STATE_NEUTRAL
@@ -166,7 +181,7 @@ class SoldierCardNode(CardNode):
         self.surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
 
         super().__init__(card, parent, context)
-    
+
 class ModifierCardNode(CardNode):
     '''represents a modifier card'''
 
@@ -174,4 +189,3 @@ class ModifierCardNode(CardNode):
         CardNode.load_faces()
         self.surface = CardNode.carte_back.copy()
         super().__init__(card, parent, context)
-    
