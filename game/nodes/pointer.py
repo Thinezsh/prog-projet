@@ -1,15 +1,17 @@
 from __future__ import annotations
-from .UI import UINode
 import pygame as pg
-from ..core.user_events import UserEvents
-from ..core.node import Node
-from typing import TYPE_CHECKING
 
+from ..core.user_events import UserEvents
+
+from ..core.node import Node
+from .UI import UINode
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 
 class PointerNode(UINode):
-    '''represents the pointer on the screen. Superficial'''
+    '''represents the pointer on the screen'''
     STATES = {
         'IDLE':0,
         'HOVER':0,
@@ -21,30 +23,38 @@ class PointerNode(UINode):
         'DRAG_NULL':21,
         'DROP_NULL':0
     }
-    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
-        super().__init__(index, position, parent, context)
-        self.state = 0
+    def __init__(self, parent:Scene|Node, context:dict):
+        self.state = PointerNode.STATES['IDLE']
+        super().__init__(self.state, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
     
     def handle(self, action:pg.event.Event, context:dict) -> None:
         '''mouse shows user actions'''
         match action.type:
             case UserEvents.DRAG_START:
                 self.set_state('DRAG_CARD')
+            
             case UserEvents.DRAGGING:
                 self.position = action.pos
+            
             case UserEvents.DRAG_END:
                 self.set_state('DROP_CARD')
+            
             case pg.MOUSEBUTTONDOWN:
                 self.set_state('ACTIVE')
+            
             case pg.MOUSEBUTTONUP:
                 self.set_state('IDLE')
+                
                 state = 'HOVER' if context.get('activeElement').styleOnHover else 'IDLE'
                 self.set_state(state)
+            
             case pg.MOUSEMOTION:
                 self.position = action.pos
+                
                 if self.state != 'ACTIVE':
                     state = 'HOVER' if context.get('activeElement').styleOnHover else 'IDLE'
                     self.set_state(state)
+            
             case _:
                 pass
     
@@ -56,6 +66,7 @@ class PointerNode(UINode):
                 self.index = PointerNode.STATES['HOVER']
                 self.index += ((context.get('tick')%context.get('fpsTarget'))*2  // context.get('fpsTarget')) * 2
                 self.set_atlas_img(self.index)
+            
             case _:
                 pass
         return self.children

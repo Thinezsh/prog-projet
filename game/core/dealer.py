@@ -1,0 +1,198 @@
+from __future__ import annotations
+import pygame as pg
+import random
+
+from .cards import Card, ModifierCard, SoldierCard, StatBuff
+from .player import Player
+from .user_events import UserEvents
+
+from typing import TYPE_CHECKING
+if TYPE_CHECKING:
+    from .game import Game
+
+class Hand():
+    '''contains a player's cards, groups and buffs, etc'''
+    
+    initial_groups:dict[int, StatBuff] = {}
+
+    def __init__(self):
+        self.cards:list[Card] = []
+        self.cardLimit = 10
+        self.discardLimit = 3
+
+class Deck():
+    '''is deck'''
+    
+    cards:list[Card] = []
+
+    def generate_cards() -> None:
+        '''generates 40 cards and adds them to the deck'''
+        for i in range(10):
+            new_card = ModifierCard(i, i//2)
+            Deck.add_card(new_card)
+        
+        for i in range(40):
+            new_card = SoldierCard(10+i, i%10, i//10)
+            Deck.add_card(new_card)
+        
+        return None
+    
+    def add_card(card:Card) -> bool:
+        '''adds a card to the deck'''
+        Deck.cards.append(card)
+        
+        return True
+
+    def shuffle(rand:random.Random) -> None:
+        '''shuffle the deck'''
+        rand.shuffle(Deck.cards)
+        return None
+
+class Dealer():
+    '''takes care of players' cards'''
+
+    def __init__(self, parent:Game):
+        self.gameObject = parent
+        self.players:list[Hand] = []
+        self.playerLocalIndex = 0
+    
+    def find_card_hand(self, id:int) -> Hand|None:
+        '''find the hand containing a card'''
+        for hand in self.players:
+            if id in [card.id for card in hand.cards]:
+                return hand
+        
+        return None
+
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles all events related to the cards'''
+        result = None
+        match action.type:
+            case UserEvents.CARD_MOVE_LOCAL:
+                result = self.handle_move_local(action)
+            case UserEvents.CARD_DRAW_LOCAL:
+                result = self.handle_draw_deck_local(action)
+            case UserEvents.CARD_DRAW_RESPONSE:
+                result = self.handle_draw_response(action)
+            case UserEvents.CARD_DISCARD_LOCAL:
+                result = self.handle_discard_local(action)
+            case UserEvents.CARD_DISCARD_RESPONSE:
+                result = self.handle_discard_response(action)
+            case _:
+                pass
+        return result
+    
+    def can_be_discardable(self, card:Card, hand:Hand) -> bool:
+        '''custom check to find if a card can be discarded'''
+        if len(hand.cards) == 1 or hand.discardLimit == 0:
+            return False
+        
+        return True
+
+    def handle_discard_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''discard all cards from the deck and such'''
+        cardsToDiscard = action.dict.get('cards')
+        handToManipulate = self.players[self.playerLocalIndex]
+        
+        info = {}
+        info['status'] = False
+        info['cards'] = []
+
+        cardIndex = 0
+        while cardIndex < len(handToManipulate.cards):
+            card = handToManipulate.cards[cardIndex]
+            if card.id in cardsToDiscard and self.can_be_discardable(card, handToManipulate):
+                Deck.cards.insert(0, handToManipulate.cards.pop(cardIndex))
+                info['status'] = True
+                info['cards'] += [card.id]
+                handToManipulate.discardLimit -= 1
+            else:
+                cardIndex += 1
+        
+        return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
+    
+    def handle_discard_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''reroute a response event into a broadcasting event'''
+        if action.dict.get('status') == False:
+            return None
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+        info['cards'] = action.dict.get('cards')
+        return pg.event.Event(UserEvents.CARD_DISCARD, info)
+    
+    def handle_move_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''the card needs to insert itself somewhere else. for the local player'''
+        def move(hand:Hand, index1:int, index2:int) -> None:
+            pluckedCard = hand.cards.pop(index1)
+            hand.cards.insert(index2, pluckedCard)
+            return None
+        #swaps two cards in a hand
+
+        if action.dict.get('offset') == 0:
+            return None
+        #if a change is truly needed, change
+
+        cardHand = self.players[self.playerLocalIndex]
+        cardIndex = [card.id for card in cardHand.cards].index(action.dict['card'])
+        
+        move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
+
+        info = {}
+        info['player'] = self.playerLocalIndex
+        info['card'] = action.card
+        info['offset'] = action.dict.get('offset')
+        return pg.event.Event(UserEvents.CARD_MOVE, info)
+    
+    def handle_draw_deck_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''check and add a card to the local player'''
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+
+        cardHand = self.players[self.playerLocalIndex]
+        
+        if len(cardHand.cards) >= cardHand.cardLimit and len(Deck.cards) > 0:
+            info['status'] = False
+        else:
+            info['status'] = True
+            cardHand.cards.append(Deck.cards.pop())
+        
+        return pg.event.Event(UserEvents.CARD_DRAW_RESPONSE, info)
+    
+    def handle_draw_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''reroute a response event into a broadcasting event'''
+        if action.dict.get('status') == False:
+            return None
+        
+        info = {}
+        info['player'] = self.playerLocalIndex
+        return pg.event.Event(UserEvents.CARD_DRAW, info)
+
+    def add_player(self, player:Hand) -> None:
+        '''add a player to the game'''
+        self.players.append(player)
+        return None
+
+    def generate_cards(self, rand:random.Random) -> None:
+        '''distribute cards'''
+        Deck.generate_cards()
+        Deck.shuffle(rand)
+        
+        return None
+
+    def start(self, players:list[Player], playerLocalIndex:int) -> None:
+        '''gives hands to players'''
+
+        self.playerLocalIndex = playerLocalIndex
+        
+        for player in players:
+            #for every player in the match
+            hand = Hand()
+            for _ in range(hand.cardLimit - 1):
+                hand.cards.append(Deck.cards.pop())
+            #make a hand with 10 cards
+            player.hand = hand
+            self.players.append(hand)
+            #and tie it to them
+

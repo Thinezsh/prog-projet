@@ -1,20 +1,25 @@
 from __future__ import annotations
-from ..core.node import Node
 import pygame as pg
-from ..core.resources import image
-from typing import TYPE_CHECKING
 
+from ..core import resources
+
+from ..core.node import Node
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
 
 class UINode(Node):
     '''template class for UI elements'''
     icons = None
-    def __init__(self, index:int, position:tuple, parent:Scene|Node, context:dict):
-        if UINode.icons == None:
-            UINode.icons = pg.image.load(image('atlasUI.png')).convert()
+    intialised = None
+    def __init__(self, index:int, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
+        if not UINode.intialised:
+            UINode.icons = pg.image.load(resources.image('atlasUI.png')).convert()
+
+            UINode.intialised = True
         
-        super().__init__(pg.Surface((32, 32)), position, parent, context)
+        super().__init__(pg.Surface((32, 32)), position, positionMode, parent, context)
         
         self.set_atlas_img(index)
         self.index = index
@@ -24,4 +29,3 @@ class UINode(Node):
         x, y = (index%8)*32, (index//8)*32
         pg.Surface.blit(self.surface, UINode.icons, (-x, -y, 32, 32), None, )
         self.surface.set_colorkey("#FF00FF")
-

@@ -1,82 +1,211 @@
 from __future__ import annotations
 import pygame as pg
+import pygame.freetype
+from random import Random
+from time import time
+
 from .screen import Screen
 from .board import Board
 from .logic import Logic
-from ..scenes.gameplay import GameScene
+from .scene import Scene
+from .player import Player
+from .dealer import Dealer
 from .user_events import UserEvents
-from typing import TYPE_CHECKING
 
+from ..scenes.gameplay import GameScene
+from ..scenes.settings import SettingsScene
+from ..scenes.lobby import LobbyScene
+from ..scenes.title import TitleScene
+
+from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .scene import Scene
 
 class Game:
-    """
-    Keeps track of the screen, the logic(mouse, keyboard), and the current scene
-    """
-    FPS_TARGET = 30
+    '''Keeps track of the screen, the logic(mouse, keyboard), and the current scene'''
+
+    FPS_TARGET = 60
+    
     def __init__(self):
         print('Starting...')    #TODO: Make this more interesting
 
         pg.init()
-        
+
         self.clock = pg.time.Clock()
         self.tick = 0
-        self.dt = 1.0
+        self.dt = 1.0                           #global time attributes
+
+        self.players:list[Player] = []
+        self.turn = 0
+        self.playerLocalIndex = 0               #this points to us in the list
+
+        self.random = Random()
+        self.seed = 1234
+        self.random.seed(self.seed)
         
         self.sizeGrid = (8, 8)
-        self.sizeImg = (512, 512)
+        self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
         self.logic = Logic(self)
-        self.board = Board(self, self.sizeGrid, self.sizeImg)
-        self.scene = GameScene(self, self.screen, self.board)
+        self.board:Board = None
+        self.dealer:Dealer = None
+        #board and dealer are to be replaced whenever we start a game
 
-        #self.scene.boardAvatar.baseSurface = self.board.generate_world()
-        #self.scene.boardAvatar.update_map(self.board.surface)
+        self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and open whenever necessary
+            Scene.TITLE: TitleScene(self, self.screen),
+            Scene.GAMEPLAY: GameScene(self, self.screen),
+            Scene.SETTINGS: SettingsScene(self, self.screen),
+            Scene.LOBBY: LobbyScene(self, self.screen)
+        }
 
+        self.scene = self.sceneList[Scene.TITLE]    #Start off on the title screen
+        self.scene.refresh(self.screen)
 
     def run(self) -> None:
-        "Runs the current scene which can switch, or return None to quit"
+        "updates and draws game in an unending loop"
         
         while True:
             actions = self.logic.poll()
-            self.handle(actions)
+            self.handle_all(actions)
+            #takes and handle all events
             
-            if self.scene.typeNext == self.scene.TYPES['QUIT']:
+            if self.scene.typeNext == Scene.QUIT:
                 break
-            if self.scene.typeNext != self.scene.type:
+                #if the user wants to quit the game in one way or another, break the infinite loop
+            elif self.scene.typeNext != self.scene.type:
                 self.handle_scene_transition()
+                #the game switches scenes
             
             self.scene.run(self.dt)
+            #update the scene
 
             self.scene.draw()
             pg.display.flip()
+            #draw the scene
 
             self.dt = self.clock.tick(Game.FPS_TARGET)
             self.tick += 1
+            #wait for next tick
 
         pg.quit()
+        #if loop is broken, stop the program
     
-    def handle(self, actions:list[pg.event.Event]) -> None:
-        '''reroutes actions and handles answers'''
+    def handle_all(self, actions:list[pg.event.Event]) -> None:
+        '''iterates over and handles all actions'''
         for action in actions:
-            answer:None|pg.event.Event = None
+            self.handle(action)
+        
+        return None
+    
+    def handle(self, action:pg.event.Event) -> None:
+        '''handles action recursively'''
+        answer:None|pg.event.Event = None
 
-            match action.type:
-                case pg.QUIT:
-                    answer = self.scene.handle(action)
-                case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                    answer = self.scene.handle(action)
-                case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
-                    answer = self.scene.handle(action)
-                case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED:
-                    self.screen.handle(action)
-                    self.scene.reset_layout(self.screen)
-                case _:
-                    pass
-            if answer:
-                print("ANSWER",answer)
+        match action.type:
+            #events handled by the scene
+            case pg.QUIT:
+                answer = self.scene.handle(action)
+            case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
+                answer = self.scene.handle(action)            
+            case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
+                answer = self.scene.handle(action)
+            case UserEvents.SCENE_OPEN_SETTINGS:
+                answer = self.scene.handle(action)
+            
+            #events handled by the screen
+            case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED | pg.VIDEORESIZE:
+                answer = self.screen.handle(action)
+                self.scene.reset_layout(self.screen)
+            case UserEvents.TOGGLE_ASPECT_RATIO | UserEvents.TOGGLE_FULLSCREEN:
+                answer = self.screen.handle(action)
+                self.scene.reset_layout(self.screen)
+
+            #events handled by the board
+            case UserEvents.MAP_CLICK | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+                answer = self.board.handle(action)
+            
+            #events handled by the Dealer
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL:
+                answer = self.dealer.handle(action)
+            
+            #event that needs to be handled by both dealer and scene
+            case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
+                answer = self.dealer.handle(action)
+                self.scene.handle(action)
+            
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
+                answer = self.sceneList[Scene.GAMEPLAY].handle(action)
+            #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
+            
+            #events to transmit to the other players
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH:
+                print('ACTION TO BROADCAST')
+
+            #Other events, ignored for now
+            case _:
+                pass
+        
+        #Instructions can have answers for us to recursively handle until None is returned
+        if answer:
+            self.handle(answer)
+        
+        return None
+
+    def start_game(self) -> None:
+        '''code to start up a match'''
+        self.random.seed(self.seed)
+        #we should be given a number from host to set the seed
+        #so that the next instructions give a matching result to all players
+
+        self.players = []
+        #we should also get a player list eventually from the host and such
+        self.playerLocalIndex = len(self.players)
+        self.players.append(Player())
+
+        self.board = Board(self, self.sizeGrid, self.sizeImg)
+        self.board.generate_world(self.random)
+
+        self.dealer = Dealer(self)
+        self.dealer.generate_cards(self.random)
+
+        self.board.start(self.players)
+        self.dealer.start(self.players, self.playerLocalIndex)
+
+        self.scene.context['sizeImg'] = self.sizeImg
+        self.scene.context['sizeGrid'] = self.sizeGrid
+        self.scene.context['dataImg'] = self.board.surface
+        #these attributes will be used by gameplay.refresh to recreate a board of the correct size
+
+        self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
+        #this attribute will be needed when creating a new game
 
     def handle_scene_transition(self) -> None:
-        raise NotImplementedError('Get to it for the param')
+        '''transitions from one scene to another'''
+
+        match self.scene.typeNext:
+            case Scene.SETTINGS:
+                #closing the settings screen should always bring you back to where you were
+                sceneTypePrev = self.scene.type
+                self.scene = self.sceneList[self.scene.typeNext]
+                self.scene.callbackScene = sceneTypePrev
+            
+            case Scene.GAMEPLAY:
+                if self.scene.type == Scene.LOBBY:
+                    #this is needed to avoid restarting the game when returning from the settings screen
+                    self.scene = self.sceneList[self.scene.typeNext]    
+                    self.start_game()
+
+                self.scene = self.sceneList[self.scene.typeNext]    
+            
+            case Scene.LOBBY:
+                self.scene = self.sceneList[self.scene.typeNext]
+            
+            case Scene.TITLE:
+                self.scene = self.sceneList[self.scene.typeNext]
+            
+            case _:
+                raise NotImplementedError('Get to it {}'.format(self.scene.typeNext))
+        
+        #call the method refreshing the scene and its elements whenever we reopen them
+        self.scene.refresh(self.screen)
