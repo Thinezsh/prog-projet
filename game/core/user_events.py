@@ -3,38 +3,40 @@ import pygame as pg
 class UserEvents:
     '''full of static attributes representing custom event types'''
     #custom mouse events
-    DRAG_START = pg.USEREVENT + 1
-    DRAGGING = pg.USEREVENT + 2
-    DRAG_END = pg.USEREVENT + 3
+    DRAG_START = pg.USEREVENT + 1               #Mouse -> Logic -> Game -> Scene (pos, buttons, touch)
+    DRAGGING = pg.USEREVENT + 2                 #Mouse -> Logic -> Game -> Scene (pos, rel, buttons, touch)
+    DRAG_END = pg.USEREVENT + 3                 #Mouse -> Logic -> Game -> Scene (pos, buttons, touch)
 
     #custom screen events
-    TOGGLE_FULLSCREEN = pg.USEREVENT + 4
-    TOGGLE_ASPECT_RATIO = pg.USEREVENT + 5
+    TOGGLE_FULLSCREEN = pg.USEREVENT + 4        #Any -> Screen ()
+    TOGGLE_ASPECT_RATIO = pg.USEREVENT + 5      #Any -> Screen ()
     
     #custom scene events
-    SCENE_OPEN_SETTINGS = pg.USEREVENT + 6
+    SCENE_OPEN_SETTINGS = pg.USEREVENT + 6      #Any -> Scene ()
     
-    SCENE_CARD_MOVE = pg.USEREVENT + 7
+    SCENE_CARD_MOVE = pg.USEREVENT + 7          #CardNode -> Game -> HandNode (card:int, towards:str)
+    #this action is called whenever the local player drags a card onto another card's slot. superficial
     
     #custom map events
-    MAP_CLICK = pg.USEREVENT + 8
-    MAP_MOVE = pg.USEREVENT + 9
-    MAP_FINISH = pg.USEREVENT + 10
-    MAP_ATTACK = pg.USEREVENT + 11
-    MAP_SUMMON = pg.USEREVENT + 12
+    MAP_CLICK = pg.USEREVENT + 8                #TODO : UNFINISHED
+    MAP_MOVE = pg.USEREVENT + 9                 #TODO : UNFINISHED
+    MAP_FINISH = pg.USEREVENT + 10              #TODO : UNFINISHED
+    MAP_ATTACK = pg.USEREVENT + 11              #TODO : UNFINISHED
+    MAP_SUMMON = pg.USEREVENT + 12              #TODO : UNFINISHED
 
     #custom card events
-    CARD_FINISH = pg.USEREVENT + 14
+    CARD_FINISH = pg.USEREVENT + 13             #UNFINISHED
     
-    CARD_MOVE_LOCAL = pg.USEREVENT + 16
-    CARD_MOVE = pg.USEREVENT + 17
+    CARD_MOVE_LOCAL = pg.USEREVENT + 14         #CardNode -> Game -> Dealer (card:int, offset:int)
+    CARD_MOVE_RESPONSE = pg.USEREVENT + 15      #TODO : Dealer -> HandNode, Dealer (status:bool, offset:int)
+    CARD_MOVE = pg.USEREVENT + 17               #TODO : Dealer -> WEB (player:int, offset:int)
     
-    CARD_DRAW_LOCAL = pg.USEREVENT + 18
-    CARD_DRAW_RESPONSE = pg.USEREVENT + 19
-    CARD_DRAW = pg.USEREVENT + 21
+    CARD_DRAW_LOCAL = pg.USEREVENT + 18         #CardNode -> Game -> Dealer ()
+    CARD_DRAW_RESPONSE = pg.USEREVENT + 19      #Dealer -> Game -> HandNode, Dealer (status:bool)
+    CARD_DRAW = pg.USEREVENT + 21               #TODO : Dealer -> WEB (player:int)
 
-    CARD_DISCARD_REQUEST = pg.USEREVENT + 22
-    CARD_DISCARD_LOCAL = pg.USEREVENT + 23
-    CARD_DISCARD_RESPONSE = pg.USEREVENT + 24
-    CARD_DISCARD = pg.USEREVENT + 13
+    CARD_DISCARD_REQUEST = pg.USEREVENT + 22    #ButtonNode -> Game -> HandNode
+    CARD_DISCARD_LOCAL = pg.USEREVENT + 23      #HandNode -> Game -> Dealer (cards:list[int])
+    CARD_DISCARD_RESPONSE = pg.USEREVENT + 24   #Dealer -> Game -> Dealer, HandNode (status:bool, cards:list[int])
+    CARD_DISCARD = pg.USEREVENT + 13            #TODO : Dealer -> WEB (player:int, cards:list[int])
 

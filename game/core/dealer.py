@@ -148,7 +148,6 @@ class Dealer():
         '''check and add a card to the local player'''
         
         info = {}
-        info['player'] = self.playerLocalIndex
 
         cardHand = self.players[self.playerLocalIndex]
         
