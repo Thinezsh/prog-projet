@@ -22,14 +22,14 @@ class ModifierCard(CardNode):
         if self.selected:
             pg.draw.rect(display, (255,0,0), pg.Rect(
                 self.rect.x+30,
-                self.rect.y+self.height - 64,
+                self.rect.y+64,
                 self.width-60,
                 64
             ))
         return self.children
 
     def on_mouse_down(self, action: pg.event.Event, context: dict) -> None | pg.event.Event:
-        rect = pg.Rect(self.rect.x+30, self.rect.y+self.rect.height - 64, self.rect.width-60, 64)
+        rect = pg.Rect(self.rect.x+30, self.rect.y+ 64, self.rect.width-60, 64)
         if self.selected and self.is_pos_in_rect(context.get("mousePos"), rect):
             for card in self.card_list:
                 if card.selected and card != self and issubclass(card.__class__, SoldierCard):

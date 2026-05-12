@@ -48,7 +48,7 @@ class GameScene(Scene):
         self.rand = Random()
         self.rand.seed(int(time()*100))
 
-        self.plyr1group = GroupNode(Alignments.BOTTOM_CENTER, (0, -64), (screen.get_rect().w, int(64*3.5)), self, self.context)
+        self.plyr1group = GroupNode(Alignments.BOTTOM_CENTER, (0, -16), (screen.get_rect().w, int(64*3.5)), self, self.context)
         self.plyr2group = GroupNode(Alignments.TOP_CENTER, (0,0), (screen.get_rect().w, int(64*3.5)), self, self.context)
 
         self.player_1_interface = PlayerCardInterface(
