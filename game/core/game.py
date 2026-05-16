@@ -158,7 +158,7 @@ class Game:
         #we should be given a number from host to set the seed
         #so that the next instructions give a matching result to all players
 
-        self.players = []
+        self.players = [Player(), Player(), Player()]
         #we should also get a player list eventually from the host and such
         self.playerLocalIndex = len(self.players)
         self.players.append(Player())
@@ -169,15 +169,15 @@ class Game:
         self.dealer = Dealer(self)
         self.dealer.generate_cards(self.random)
 
-        self.board.start(self.players)
+        self.board.start(self.players, self.playerLocalIndex)
         self.dealer.start(self.players, self.playerLocalIndex)
 
         self.scene.context['sizeImg'] = self.sizeImg
         self.scene.context['sizeGrid'] = self.sizeGrid
-        self.scene.context['dataImg'] = self.board.surface
         #these attributes will be used by gameplay.refresh to recreate a board of the correct size
 
         self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
+        self.scene.context['playerBoard'] = self.board
         #this attribute will be needed when creating a new game
 
     def handle_scene_transition(self) -> None:

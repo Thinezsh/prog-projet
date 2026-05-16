@@ -79,7 +79,7 @@ class GameScene(Scene):
         
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
-        self.boardAvatar.set_map(self.context['dataImg'], self.context)
+        self.boardAvatar.set_map(self.context['playerBoard'], self.context)
         #Every time we open this scene, we might be starting a new game with a new board.
         #We need to remove the old board and replace it
 

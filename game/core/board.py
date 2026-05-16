@@ -36,6 +36,7 @@ class Board():
         
         self.entities:list[Character] = []
 
+        self.playerLocalIndex = 0
         self.gameObject = gameObject
 
     def handle(self, action:pg.event.Event) -> pg.event.Event|None:
@@ -92,12 +93,41 @@ class Board():
         
         return None
 
-    def start(self, players:list[Player]) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int) -> None:
         '''postions players on board'''
+        def position_iterator(n:int):
+            '''generator that positions all the players'''
+            match n:
+                case 1:
+                    yield (0, 0)
+                case 2:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )
+                    yield (0, 0)
+                    yield corner
+                case 3:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )   # 1    #
+                    cornerPeak = (int(((3**0.5)/2)*corner[0]), corner[1]//2)            #    3 #
+                                                                                        # 2    #
+                    offset = (cornerPeak[0] + (corner[0])) // 2
+                    #cornerPeak = (cornerPeak[0] + offset, cornerPeak[1])
 
+                    yield (0, 0)
+                    yield (0, corner[1])
+                    yield cornerPeak        #equilateral triangle
+                case 4:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )
+                    yield (0, 0)
+                    yield corner
+                    yield (corner[0], 0)
+                    yield (0, corner[1])
+        #positions players sequentially based on the number of players
+
+        positionner = iter(position_iterator(len(players)))
         for i, player in enumerate(players):
-            character = PlayerCharacter((i, i), i % 4)
+            character = PlayerCharacter(next(positionner), i % 4)
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character
+        print([charac.position for charac in self.entities])
+        self.playerLocalIndex = playerLocalIndex
         return

@@ -4,6 +4,7 @@ import numpy as np
 
 from ..core.user_events import UserEvents
 from ..core.node import Node
+from ..core.board import Board
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -29,13 +30,32 @@ class BoardNode(Node):
         #make a basic grid as a placeholder
             
         self.baseSurface = pg.Surface.copy(self.surface)
-        #project the map onto the final surface
+        self.userSurface = pg.Surface.copy(self.surface)
+        #project the map onto the final surface later on
 
-    def set_map(self, baseSurface:pg.Surface, context:dict) -> None:
+        self.boardLogic:Board = None
+
+    def set_map(self, boardLogic:Board, context:dict) -> None:
         '''update the node's surface with the parameter'''
-        self.baseSurface = baseSurface
-        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
-        #project the map onto the surface
+        self.boardLogic = boardLogic
+        self.baseSurface = boardLogic.surface
+        self.update_map_display()
+        
+        return None
+    
+    def update_map_display(self) -> None:
+        '''draw the board displayed on the screen based on what the player should see'''
+        self.userSurface.blit(self.baseSurface, (0,0))
+        #use the baseSurface surface, a reference from Board, as a base
+
+        #TODO: DRAW PLAYERS, FOG, FIRE AND SUCH ON USERSURFACE
+        for entity in self.boardLogic.entities:
+            entityPosition = (entity.position[0]*self.tileWidth[0] + (self.tileWidth[0] // 2), entity.position[1]*self.tileWidth[1] + (self.tileWidth[1] // 2))
+            pg.draw.circle(self.userSurface, 'red', entityPosition, 15, 2)
+
+        pg.transform.scale(self.userSurface, self.rect.size, self.surface)
+        #project the map onto the final surface
+        return None
 
     def on_dragging(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''Dragging the map will move the map along with the cursor'''
@@ -74,7 +94,7 @@ class BoardNode(Node):
         self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
         #reset the position of the map if necessary, and update local position attribute
         
-        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
+        self.update_map_display()
         #project the baseSurface onto the final surface
         
         self.reset_layout_local(context)

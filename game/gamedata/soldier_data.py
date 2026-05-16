@@ -41,7 +41,7 @@ class SoldierData:
     STATUS_BLEED = 2
     STATUS_CHAINED = 3
     STATUS_STRUCK = 4
-    STATUS_HEALED = 5    
+    STATUS_HEALED = 5
     
     def __init__(self, weapon_type:int):
         self.weapon_type = weapon_type

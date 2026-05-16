@@ -188,7 +188,7 @@ class Dealer():
         for player in players:
             #for every player in the match
             hand = Hand()
-            for _ in range(hand.cardLimit - 1):
+            for _ in range(hand.cardLimit):
                 hand.cards.append(Deck.cards.pop())
             #make a hand with 10 cards
             player.hand = hand
