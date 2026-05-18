@@ -9,8 +9,8 @@ if TYPE_CHECKING:
 class Player():
     '''contains a hand and a character'''
 
+    team_id = -1
+
     def __init__(self):
         self.hand:Hand = None
         self.character:Character = None
-    
-

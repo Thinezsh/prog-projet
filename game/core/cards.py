@@ -9,9 +9,10 @@ from typing import TYPE_CHECKING
 
 class Card():
     '''template card'''
-    
-    def __init__(self, id:int):
+
+    def __init__(self, id:int, team_id:int):
         self.id = id
+        self.team_id = id
 
 class ModifierCard(Card):
     '''cards that can buff soldiers whenever grouped properly'''
@@ -23,10 +24,10 @@ class ModifierCard(Card):
         StatBuff(0, 0, -1, 1)
     ]
 
-    def __init__(self, id:int, buff:int):
-        super().__init__(id)
+    def __init__(self, id:int, buff:int, team:int):
+        super().__init__(id, team)
         self.stat_buff = ModifierCard.buffs[buff]
-    
+
     def apply_modifier(self, card:SoldierCard) -> None:
         card.data.apply_buff(self.stat_buff)
         return None
@@ -51,7 +52,7 @@ class SoldierCard(Card):
     SUIT_CLUBS = 2
     SUIT_DIAMONDS = 3
 
-    def __init__(self, id:int, weapon:int, suit:int):
-        super().__init__(id)
+    def __init__(self, id:int, weapon:int, suit:int, team_id:int):
+        super().__init__(id, team_id)
         self.data = SoldierData(weapon)
         self.suit = suit

@@ -151,7 +151,7 @@ class HandNode(BoxNode):
         current_combo:list[CardNode] = []
 
         # HACK: guess what. it's still ugly!
-        prev_card:SoldierCard = SoldierCard(-1,-1,-1)
+        prev_card:SoldierCard = SoldierCard(-1,-1,-1,-1)
         prev_card_node:SoldierCardNode
 
         # check suits

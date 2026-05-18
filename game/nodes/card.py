@@ -82,25 +82,21 @@ class CardNode(Node):
 
     def draw(self, display, context) -> list[Node]:
         '''draw the card alongside the shadow, offset and border highlight'''
+        y_offset = 0
         match self.state:
             case CardNode.STATE_HOVERED:
-                self.rect.top = self.rect.top - 10
-                display.blit(self.surface, self.rect)
-                if self.border_color.a != 0:
-                    display.blit(self.border_texture, self.rect)
-                self.rect.top = self.rect.top + 10
-                #small offset so that drawing an offset card doesn't affect 'hitbox'
+                y_offset = 10
             case CardNode.STATE_SELECTED:
-                self.rect.top = self.rect.top - 20
-                display.blit(self.surface, self.rect)
-                if self.border_color.a != 0:
-                    display.blit(self.border_texture, self.rect)
-                self.rect.top = self.rect.top + 20
-                #small offset so that drawing an offset card doesn't affect 'hitbox'
+                y_offset = 20
             case _:
-                display.blit(self.surface, self.rect)
-                if self.border_color.a != 0:
-                    display.blit(self.border_texture, self.rect)
+                y_offset = 0
+
+        #small offset so that drawing an offset card doesn't affect 'hitbox'
+        self.rect.top = self.rect.top - y_offset
+        display.blit(self.surface, self.rect)
+        if self.border_color.a != 0:
+            display.blit(self.border_texture, self.rect)
+        self.rect.top = self.rect.top + y_offset
         #pg.draw.rect(display, "#00FF88", self.rect, width=2)
 
         return self.children
