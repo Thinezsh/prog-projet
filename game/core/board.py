@@ -128,6 +128,5 @@ class Board():
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character
-        print([charac.position for charac in self.entities])
         self.playerLocalIndex = playerLocalIndex
         return

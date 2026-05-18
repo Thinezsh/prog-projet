@@ -39,6 +39,7 @@ class GameScene(Scene):
         self.context['sizeImg'] = (16, 16)  #updated through self.refresh()
         self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
         self.context['deckPosition'] = (0, 0)
+        self.context['tileWidth'] = 10
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
@@ -58,7 +59,7 @@ class GameScene(Scene):
         rightBorder = BorderNode(0, self, self.context)
         #borders of the screen
 
-        self.boardAvatar:BoardNode = BoardNode((1, 1), (16, 16), self, self.context)
+        self.boardAvatar = BoardNode((1, 1), (16, 16), self, self.context)
         #represents the map
 
         self.status = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)

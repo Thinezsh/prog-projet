@@ -6,6 +6,8 @@ from ..core.user_events import UserEvents
 from ..core.node import Node
 from ..core.board import Board
 
+from ..nodes.character import CharacterNode
+
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from ..core.game import Scene
@@ -18,19 +20,22 @@ class BoardNode(Node):
         self.imgSizeBase = sizeImg
         #set the size of the image
         
+        self.sizeGrid = sizeGrid
         self.tileWidth = (sizeImg[0]//sizeGrid[0], sizeImg[1]//sizeGrid[1])
+        context['tileWidthBase'] = self.tileWidth
         #set the size of a tile in the image
 
         self.surface.fill("red")
         #base color
         dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
-        for y in range(0, self.rect.height, self.tileWidth[1]):
-            for x in range(0, self.rect.width, self.tileWidth[0]):
-                dataArrayFinal[x:x+self.tileWidth[0],y:y+self.tileWidth[1],0]= int(((x/self.rect.width + y/self.rect.height))*127)
+        for y in range(0, self.rect.height, context['tileWidthBase'][1]):
+            for x in range(0, self.rect.width, context['tileWidthBase'][0]):
+                dataArrayFinal[x:x+context['tileWidthBase'][0],y:y+context['tileWidthBase'][1],0]= int(((x/self.rect.width + y/self.rect.height))*127)
         #make a basic grid as a placeholder
             
         self.baseSurface = pg.Surface.copy(self.surface)
         self.userSurface = pg.Surface.copy(self.surface)
+        self.finalSurface = pg.Surface.copy(self.surface)
         #project the map onto the final surface later on
 
         self.boardLogic:Board = None
@@ -39,6 +44,10 @@ class BoardNode(Node):
         '''update the node's surface with the parameter'''
         self.boardLogic = boardLogic
         self.baseSurface = boardLogic.surface
+        
+        for entity in boardLogic.entities:
+            CharacterNode(entity, self, context)
+
         self.update_map_display()
         
         return None
@@ -48,14 +57,27 @@ class BoardNode(Node):
         self.userSurface.blit(self.baseSurface, (0,0))
         #use the baseSurface surface, a reference from Board, as a base
 
-        #TODO: DRAW PLAYERS, FOG, FIRE AND SUCH ON USERSURFACE
-        for entity in self.boardLogic.entities:
-            entityPosition = (entity.position[0]*self.tileWidth[0] + (self.tileWidth[0] // 2), entity.position[1]*self.tileWidth[1] + (self.tileWidth[1] // 2))
-            pg.draw.circle(self.userSurface, 'red', entityPosition, 15, 2)
-
-        pg.transform.scale(self.userSurface, self.rect.size, self.surface)
+        #TODO: FOG, FIRE AND SUCH ON USERSURFACE
+        
+        
+        #pg.transform.scale(self.userSurface, self.rect.size, self.surface)
         #project the map onto the final surface
         return None
+
+    def draw(self, display:pg.Surface, context:dict) -> list[Node]:
+        '''project surface after making children draw on it. return nothing'''
+
+        self.finalSurface = self.userSurface.copy()
+        #run draw locally
+        stack = self.children[:]
+        #Take all children
+        while len(stack):                                   #While elements to run remain
+            node = stack.pop()                              #Take the last one, further back on the screen
+            stack += node.draw(display, context)       #run it and get its children nodes
+
+        pg.transform.scale(self.finalSurface, self.rect.size, self.surface)
+        display.blit(self.surface, self.rect)
+        return []
 
     def on_dragging(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''Dragging the map will move the map along with the cursor'''
@@ -97,6 +119,8 @@ class BoardNode(Node):
         self.update_map_display()
         #project the baseSurface onto the final surface
         
+        self.tileWidth = (int(self.rect.width/self.sizeGrid[0]), int(self.rect.height/self.sizeGrid[1]))
+        self.surface = pg.Surface(self.rect.size)
         self.reset_layout_local(context)
 
         return None

@@ -43,7 +43,7 @@ class Game:
         self.seed = 1234
         self.random.seed(self.seed)
         
-        self.sizeGrid = (8, 8)
+        self.sizeGrid = (16, 16)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
