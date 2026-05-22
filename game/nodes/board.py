@@ -38,6 +38,8 @@ class BoardNode(Node):
         self.finalSurface = pg.Surface.copy(self.surface)
         #project the map onto the final surface later on
 
+        context['boardRenderSurface'] = self.userSurface
+
         self.boardLogic:Board = None
 
     def set_map(self, boardLogic:Board, context:dict) -> None:
@@ -155,5 +157,5 @@ class BoardNode(Node):
         targetPos = (targetPos[0] // self.tileWidth[0], targetPos[1] // self.tileWidth[1])
         #convert from pixel to tile
         
-        return pg.event.Event(UserEvents.MAP_CLICK, {"pos":targetPos})
+        return pg.event.Event(UserEvents.BOARD_CLICK_LOCAL, {"position":targetPos})
 

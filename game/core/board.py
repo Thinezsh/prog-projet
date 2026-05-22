@@ -6,6 +6,7 @@ from random import Random
 from .noise import Noise
 from .player import Player
 from .character import PlayerCharacter, Character
+from .user_events import UserEvents
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -22,6 +23,8 @@ class Board():
     def __init__(self, gameObject:Game, sizeGrid:tuple, sizeImg:tuple):
         self.sizeGrid = np.array(sizeGrid)
         self.gridData = np.zeros(self.sizeGrid, np.uint8)
+        self.fireData = np.zeros(self.sizeGrid, np.bool)
+        self.pathData = np.zeros(self.sizeGrid, np.bool)
         #the board's tile data
         
         self.noiseMaps:list[Noise] = []
@@ -40,7 +43,26 @@ class Board():
         self.gameObject = gameObject
 
     def handle(self, action:pg.event.Event) -> pg.event.Event|None:
-        raise NotImplementedError('GET TO IT')
+        '''needs to handle map clicks and such'''
+        answer:pg.event.Event|None = None
+        match action.type:
+            case UserEvents.BOARD_CLICK_LOCAL:
+                answer = self.handle_click(action)
+            case _:
+                pass
+        return answer
+    
+    def handle_click(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles a click from the user'''
+        print(action.dict['position'])
+        
+        is_at_position = lambda entity : entity.position[0] == action.dict['position'][0] and entity.position[1] == action.dict['position'][1]
+        target_entity:None|Character = next((entity.id for entity in self.entities if is_at_position(entity)), None)
+        print(target_entity)
+
+        #print([(entity.id, entity.card.id) for entity in self.entities if (entity.position[0] == action.dict['position'][0] and entity.position[1] == action.dict['position'][1])])
+        
+        return None
 
     def generate_world(self, random:Random) -> None:
         '''generates a world using octaves of noise and the height resulting from them'''

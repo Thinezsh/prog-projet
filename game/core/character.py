@@ -6,22 +6,22 @@ from .cards import SoldierCard
 class Character():
     '''represents an entity on the board'''
 
-    def __init__(self, position:tuple):
+    def __init__(self, position:tuple, id:int):
         self.position = position
+        self.id = id
 
 class SoldierCharacter(Character):
     '''represents a soldier on the board'''
 
     def __init__(self, position:tuple, card:SoldierCard):
-        super().__init__(position)
         self.card = card
         self.data = card.data
-        self.id = card.id
+        super().__init__(position, card.id)
 
 class PlayerCharacter(Character):
     '''represents a player on the board'''
 
     def __init__(self, position:tuple, suit:int):
-        super().__init__(position)
+        super().__init__(position, -suit)
         self.card = SoldierCard(-suit, SoldierCard.WEAPON_MAIN, suit)
         self.data = self.card.data

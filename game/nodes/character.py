@@ -39,22 +39,27 @@ class CharacterNode(Node):
         self.surface = pg.Surface((32, 32))
         self.index = CharacterNode.atlasIndex[character.card.data.weapon_type]
         self.set_atlas_img(self.index)
+        
+        self.position = (self.character.position[0]*context['tileWidthBase'][0], self.character.position[1]*context['tileWidthBase'][1])
 
-        super().__init__(self.surface, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
+        super().__init__(self.surface, self.position, 'ABSOLUTE_TOP_LEFT', parent, context)
     
     def set_atlas_img(self, index:int) -> None:
         '''the index will set a corresponding surface out of the atlas'''
         x, y = (index%8)*32, (index//8)*32
-        pg.Surface.blit(self.surface, CharacterNode.atlas, (-x, -y, 32, 32), None, )
+        pg.Surface.blit(self.surface, CharacterNode.atlas, (-x, -y, 32, 32), None)
         self.surface.set_colorkey("#FF00FF")
     
     def reset_layout(self, context):
         '''the node need to update position based on character.position'''
-        self.position = (self.character.position[0]*context['tileWidthBase'][0], self.character.position[1]*context['tileWidthBase'][1])
+        self.rect.size = context['tileWidthBase']
         return super().reset_layout(context)
 
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         '''draws character on board directly instead of display'''
-        self.parent.finalSurface.blit(self.surface, self.position)
+        context['boardRenderSurface'].blit(self.surface, self.position)
         return self.children
-
+    
+    def contains(self, point:tuple):
+        '''the board will manage tiles and characters'''
+        return False

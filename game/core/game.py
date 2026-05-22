@@ -122,7 +122,7 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.MAP_CLICK | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
                 answer = self.board.handle(action)
             
             #events handled by the Dealer

@@ -18,7 +18,8 @@ class UserEvents:
     #this action is called whenever the local player drags a card onto another card's slot. superficial
     
     #custom map events
-    MAP_CLICK = pg.USEREVENT + 8                #TODO : UNFINISHED
+    BOARD_CLICK_LOCAL = pg.USEREVENT + 8    #BoardNode -> Game -> Board (position:tuple)
+
     MAP_MOVE = pg.USEREVENT + 9                 #TODO : UNFINISHED
     MAP_FINISH = pg.USEREVENT + 10              #TODO : UNFINISHED
     MAP_ATTACK = pg.USEREVENT + 11              #TODO : UNFINISHED

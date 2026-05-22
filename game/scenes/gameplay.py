@@ -40,6 +40,7 @@ class GameScene(Scene):
         self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
         self.context['deckPosition'] = (0, 0)
         self.context['tileWidth'] = 10
+        self.context['boardRenderSurface'] = None
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
         
