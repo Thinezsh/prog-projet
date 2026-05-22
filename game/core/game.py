@@ -173,7 +173,7 @@ class Game:
         self.dealer.generate_cards(self.random)
 
         self.board.start(self.players)
-        self.dealer.start(self.players, self.playerLocalIndex)
+        self.dealer.start(self.players, self.playerLocalIndex, self.random)
 
         self.scene.context['sizeImg'] = self.sizeImg
         self.scene.context['sizeGrid'] = self.sizeGrid

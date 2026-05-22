@@ -22,6 +22,27 @@ class Hand():
         self.discardLimit = 3
         self.team_id = team
 
+    def generate_groups(self, rand:random.Random):
+        for i in range(5):
+            thing = [rand.randint(2,5) for j in range(3)]
+            if thing[0]+thing[1]+thing[2] > 10:
+                thing[2] = 0
+            buff = StatBuff(1,0,0,0)
+            randbuffname = rand.randint(0,3)
+            match randbuffname:
+                case 1:
+                    buff = StatBuff(0,1,0,0)
+                case 2:
+                    buff = StatBuff(0,0,1,0)
+                case 3:
+                    buff = StatBuff(0,0,0,1)
+
+            num = thing[0]*100 + thing[1]*10 + thing[2]
+            if num in self.initial_groups:
+                i -= 1
+                continue
+            self.initial_groups[num] = buff
+
 class Deck():
     '''is deck'''
 
@@ -183,7 +204,7 @@ class Dealer():
 
         return None
 
-    def start(self, players:list[Player], playerLocalIndex:int) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int, rand:random.Random) -> None:
         '''gives hands to players'''
 
         self.playerLocalIndex = playerLocalIndex
@@ -192,10 +213,12 @@ class Dealer():
             #for every player in the match
             hand = Hand(player.team_id)
             for _ in range(hand.cardLimit - 1):
+                #make a hand with 10 cards
                 card = Deck.cards.pop()
                 card.team_id = hand.team_id
                 hand.cards.append(card)
-            #make a hand with 10 cards
+            # generate the target groups
+            hand.generate_groups(rand)
             player.hand = hand
             self.players.append(hand)
-            #and tie it to them
+            #and tie everything to them

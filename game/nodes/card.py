@@ -173,10 +173,19 @@ class SoldierCardNode(CardNode):
 
     def __init__(self, card:Card, parent:Scene|Node, context:dict):
         CardNode.load_faces()
-        self.surface = CardNode.carte_base.copy()
-        self.surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
+        self.setup_surface(card)
 
         super().__init__(card, parent, context)
+
+    def setup_surface(self, card:Card):
+        surface = CardNode.carte_base.copy()
+        surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
+        if card.suit == SoldierCard.SUIT_HEARTS: #and card.id < 0:
+            kingface = pg.image.load(resources.image("kinghearts_face.png"))
+            kingface.blit(surface, (0, 0))
+            surface = kingface
+
+        self.surface = surface
 
 class ModifierCardNode(CardNode):
     '''represents a modifier card'''

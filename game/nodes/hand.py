@@ -2,6 +2,8 @@ from __future__ import annotations
 from colorsys import hsv_to_rgb
 import pygame as pg
 
+from game.nodes.text import TextNode
+
 from ..core.dealer import Hand
 from ..core.cards import SoldierCard, ModifierCard
 from ..core.user_events import UserEvents
@@ -22,6 +24,15 @@ class HandNode(BoxNode):
         super().__init__('black', 'blue', position, positionMode, size, sizeMode, parent, context)
         self.hand:Hand = None
         self.cardSpacing = 0
+        self.pairstext = TextNode(
+            "a\nb\nc\nd\be",
+            "main",
+            16,
+            pg.Color("#FFFFFF"),
+            pg.Color("#FF00FF00"),
+            (0,-15), 'ABSOLUTE_TOP_LEFT',
+            parent,context
+        )
 
     def set_hand(self, hand:Hand, context:dict) -> None:
         '''takes hand and creates cards'''
@@ -35,6 +46,13 @@ class HandNode(BoxNode):
         self.reset_layout(context)
         self.reset_layout_local(context)
         #position the cards after creating them
+
+        # stringify groups:
+        print(self.hand.initial_groups)
+        self.pairstext.text = " // ".join([
+            f"{i}: {str(self.hand.initial_groups[i])}" for i in self.hand.initial_groups.keys()
+        ])
+        self.pairstext.refresh_text()
 
         return None
 
