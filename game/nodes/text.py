@@ -25,16 +25,19 @@ class TextNode(Node):
             TextNode.fonts['console'] = pg.freetype.SysFont('Arial', 20)
             TextNode.fonts['main'] = pg.freetype.Font(resources.font('main.ttf'), 20)
             TextNode.fonts['title'] = pg.freetype.Font(resources.font('title.ttf'), 20)
-            
+
             TextNode.initialised = True
-        
+
         self.size = size
         self.font = font
-        
+
         self.surface = TextNode.fonts[font].render(text, mainColor, bgColor, pg.freetype.STYLE_DEFAULT, 0, self.size)[0]
 
         super().__init__(self.surface, position, positionMode, parent, context)
-        
+
         self.mainColor = mainColor
         self.bgColor = bgColor
         self.text = text
+
+    def refresh_text(self):
+        self.surface = TextNode.fonts[self.font].render(self.text, self.mainColor, self.bgColor, pg.freetype.STYLE_DEFAULT, 0, self.size)[0]

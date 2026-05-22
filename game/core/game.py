@@ -25,7 +25,7 @@ class Game:
     '''Keeps track of the screen, the logic(mouse, keyboard), and the current scene'''
 
     FPS_TARGET = 60
-    
+
     def __init__(self):
         print('Starting...')    #TODO: Make this more interesting
 
@@ -64,19 +64,19 @@ class Game:
 
     def run(self) -> None:
         "updates and draws game in an unending loop"
-        
+
         while True:
             actions = self.logic.poll()
             self.handle_all(actions)
             #takes and handle all events
-            
+
             if self.scene.typeNext == Scene.QUIT:
                 break
                 #if the user wants to quit the game in one way or another, break the infinite loop
             elif self.scene.typeNext != self.scene.type:
                 self.handle_scene_transition()
                 #the game switches scenes
-            
+
             self.scene.run(self.dt)
             #update the scene
 
@@ -90,14 +90,14 @@ class Game:
 
         pg.quit()
         #if loop is broken, stop the program
-    
+
     def handle_all(self, actions:list[pg.event.Event]) -> None:
         '''iterates over and handles all actions'''
         for action in actions:
             self.handle(action)
-        
+
         return None
-    
+
     def handle(self, action:pg.event.Event) -> None:
         '''handles action recursively'''
         answer:None|pg.event.Event = None
@@ -107,12 +107,12 @@ class Game:
             case pg.QUIT:
                 answer = self.scene.handle(action)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
-                answer = self.scene.handle(action)            
+                answer = self.scene.handle(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.scene.handle(action)
             case UserEvents.SCENE_OPEN_SETTINGS:
                 answer = self.scene.handle(action)
-            
+
             #events handled by the screen
             case UserEvents.TOGGLE_FULLSCREEN | pg.WINDOWRESIZED | pg.WINDOWMOVED | pg.VIDEORESIZE:
                 answer = self.screen.handle(action)
@@ -124,20 +124,20 @@ class Game:
             #events handled by the board
             case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
                 answer = self.board.handle(action)
-            
+
             #events handled by the Dealer
             case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL:
                 answer = self.dealer.handle(action)
-            
+
             #event that needs to be handled by both dealer and scene
             case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
-            
+
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
                 answer = self.sceneList[Scene.GAMEPLAY].handle(action)
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
-            
+
             #events to transmit to the other players
             case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH:
                 print('ACTION TO BROADCAST')
@@ -145,11 +145,11 @@ class Game:
             #Other events, ignored for now
             case _:
                 pass
-        
+
         #Instructions can have answers for us to recursively handle until None is returned
         if answer:
             self.handle(answer)
-        
+
         return None
 
     def start_game(self) -> None:
@@ -161,7 +161,9 @@ class Game:
         self.players = [Player(), Player(), Player()]
         #we should also get a player list eventually from the host and such
         self.playerLocalIndex = len(self.players)
-        self.players.append(Player())
+        local_player = Player()
+        self.players.append(local_player)
+
 
         self.board = Board(self, self.sizeGrid, self.sizeImg)
         self.board.generate_world(self.random)
@@ -170,7 +172,7 @@ class Game:
         self.dealer.generate_cards(self.random)
 
         self.board.start(self.players, self.playerLocalIndex)
-        self.dealer.start(self.players, self.playerLocalIndex)
+        self.dealer.start(self.players, self.playerLocalIndex, self.random)
 
         self.scene.context['sizeImg'] = self.sizeImg
         self.scene.context['sizeGrid'] = self.sizeGrid
@@ -189,23 +191,23 @@ class Game:
                 sceneTypePrev = self.scene.type
                 self.scene = self.sceneList[self.scene.typeNext]
                 self.scene.callbackScene = sceneTypePrev
-            
+
             case Scene.GAMEPLAY:
                 if self.scene.type == Scene.LOBBY:
                     #this is needed to avoid restarting the game when returning from the settings screen
-                    self.scene = self.sceneList[self.scene.typeNext]    
+                    self.scene = self.sceneList[self.scene.typeNext]
                     self.start_game()
 
-                self.scene = self.sceneList[self.scene.typeNext]    
-            
+                self.scene = self.sceneList[self.scene.typeNext]
+
             case Scene.LOBBY:
                 self.scene = self.sceneList[self.scene.typeNext]
-            
+
             case Scene.TITLE:
                 self.scene = self.sceneList[self.scene.typeNext]
-            
+
             case _:
                 raise NotImplementedError('Get to it {}'.format(self.scene.typeNext))
-        
+
         #call the method refreshing the scene and its elements whenever we reopen them
         self.scene.refresh(self.screen)

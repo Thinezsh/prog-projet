@@ -26,7 +26,7 @@ class Board():
         self.fireData = np.zeros(self.sizeGrid, np.bool)
         self.pathData = np.zeros(self.sizeGrid, np.bool)
         #the board's tile data
-        
+
         self.noiseMaps:list[Noise] = []
         #noise maps that could be generated and used for terrain, clouds, and more
 
@@ -36,7 +36,7 @@ class Board():
 
         self.tileWidth = np.array((self.sizeImg[0]//self.sizeGrid[0], self.sizeImg[1]//self.sizeGrid[1]))
         #the width of a tile in the grid
-        
+
         self.entities:list[Character] = []
 
         self.playerLocalIndex = 0
@@ -87,10 +87,10 @@ class Board():
         dataArrayNoise2 = pg.surfarray.pixels2d(self.noiseMaps[1].data)
         dataArrayNoise3 = pg.surfarray.pixels2d(self.noiseMaps[2].data)
         #get three 2D arrays to obtain the heights of all noise maps
-        
+
         dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
         #array representing the final img
-        
+
         #[j, i] is for grid, [y, x] is for image
         for j in range(self.sizeGrid[1]):
             y = j * self.tileWidth[1]
@@ -100,19 +100,19 @@ class Board():
                 x_end = x + self.tileWidth[0]
                 height = int(dataArrayNoise1[y, x]*0.7 + dataArrayNoise2[y, x]*0.2 + dataArrayNoise3[y, x]*0.1)
                 #a height value obtained from weighted noise maps
-                
+
                 if height < 90:     #this is now water
                     dataArrayFinal[y: y_end, x: x_end] = height_to_sea_RGB(height)
                     self.gridData[j, i] = Board.WATER
-                
+
                 elif height < 150:  #these are now plains
                     dataArrayFinal[y: y_end, x: x_end] = height_to_grass_RGB(height)
                     self.gridData[j, i] = Board.GRASS
-                
+
                 else:
                     dataArrayFinal[y: y_end, x: x_end] = height_to_mountain_RGB(height)
                     self.gridData[j, i] = Board.MOUNTAIN
-        
+
         return None
 
     def start(self, players:list[Player], playerLocalIndex:int) -> None:
@@ -146,7 +146,7 @@ class Board():
 
         positionner = iter(position_iterator(len(players)))
         for i, player in enumerate(players):
-            character = PlayerCharacter(next(positionner), i % 4)
+            character = PlayerCharacter(next(positionner), i % 4, player.team_id)
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character
