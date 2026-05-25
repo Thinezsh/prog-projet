@@ -150,6 +150,9 @@ class HandNode(BoxNode):
         return None
 
     def color_cards_based_on_group(self, combos):
+        """this changes the border color of every node based on their combo group
+        (first one gets red, second gets orange, third yellow, and so on around the hue circle)
+        """
         combonum = 0
         for card in self.children:
             card.border_color = CardNode.border_color
@@ -164,6 +167,10 @@ class HandNode(BoxNode):
             combonum += 1
 
     def check_combinations(self) -> list[list[CardNode]]:
+        """
+        It takes its card children, and outputs a list of groups of adjacent cards matching suits.
+        TODO: does not currently factor in modifier cards. Guigui you need to fix this
+        """
         output:list[list[CardNode]] = []
 
         current_combo:list[CardNode] = []

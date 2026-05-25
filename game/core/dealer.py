@@ -23,6 +23,7 @@ class Hand():
         self.team_id = team
 
     def generate_groups(self, rand:random.Random):
+        """Set up the "buffed groups", which are groupings of cards that give bonuses"""
         for i in range(5):
             thing = [rand.randint(2,5) for j in range(3)]
             if thing[0]+thing[1]+thing[2] > 10:
@@ -42,6 +43,20 @@ class Hand():
                 i -= 1
                 continue
             self.initial_groups[num] = buff
+
+    def get_current_bonus(self, combo_list:list[list]) -> StatBuff|None:
+        """Gives you the stat bonus associated with that arrangement of cards, or None."""
+        combonumber:int = 0
+        for combo in combo_list:
+            combonumber = combonumber * 10 + len(combo)
+        if combonumber < 100: # case where we got 2 groups
+            combonumber *= 10
+            # don't even consider the case where there's only one group because it cannot generate a valid group
+        if combonumber in self.initial_groups:
+            return self.initial_groups[combonumber]
+        return None
+
+
 
 class Deck():
     '''is deck'''
