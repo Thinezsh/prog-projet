@@ -65,16 +65,16 @@ class Board():
         info = {}
         if action.dict['targetId'] == None:
             #the local player clicked on a tile while not having previously clicked an ally
-            if targetEntity != None and targetEntity.card.team_id != self.playerLocalIndex:
-                #yet if the player clicked on an enemy, there is nothing to be done
-                info['targetId'] = None
-                info['status'] = 'none'
-
-            elif targetEntity != None and targetEntity.card.team_id == self.playerLocalIndex:
+            if targetEntity != None and targetEntity.card.team_id == self.playerLocalIndex:
                 #and clicked on an ally, return its id and show paths
                 info['targetId'] = targetEntity.id
                 info['status'] = 'select'
                 self.show_path(targetEntity)
+
+            elif targetEntity != None and targetEntity.card.team_id != self.playerLocalIndex:
+                #yet if the player clicked on an enemy, there is nothing to be done
+                info['targetId'] = None
+                info['status'] = 'none'
             
             else:
                 #if the player clicked on a blank tile, there is nothing to be done
@@ -90,11 +90,13 @@ class Board():
                 info['targetId'] = action.dict['targetId']
                 info['status'] = 'move'
                 info['position'] = action.dict['position']
+                self.clear_path()
             
             elif targetEntity != None and targetEntity.id == action.dict['targetId']:
                 #and he clicked the character he selected again, cancel ally click
                 info['targetId'] = None
                 info['status'] = 'unselect'
+                self.clear_path()
             
             else:
                 #if the player clicked on an occupied, enemy or inaccessible tile, do nothing
@@ -102,48 +104,56 @@ class Board():
                 info['status'] = 'none'
 
         return pg.event.Event(UserEvents.BOARD_CLICK_RESPONSE, info)
+    
+    def clear_path(self) -> None:
+        '''clear the paths grid'''
+        self.pathData[:] = 0
+        return None
 
     def show_path(self, character:Character) -> None:
         '''show all squares the unit can traverse from where he is'''
-        self.pathData[:] = 0
+        
+        self.clear_path()
         #reset the path array
 
-        queue = [(character.position, character.data.speed+5)]
+        pathHeight, pathWidth = self.pathData.shape
+        queue = [(character.position, character.data.speed+2)]
         #create a queue for filling potential paths
         while len(queue) != 0:
             #while the queue is not emptied
             nextItem = queue.pop(0)
+            nextPos, nextValue = nextItem
             #take the next item
             
-            if self.pathData[nextItem[0][1], nextItem[0][0]] != 0:
-                continue
-            #if already filled, skip
-
-            self.pathData[nextItem[0][1], nextItem[0][0]] = nextItem[1]
+            self.pathData[nextPos[1], nextPos[0]] = nextValue
             #apply the value at the tile
 
-            if nextItem[1] == 1 or self.gridData[nextItem[0][1], nextItem[0][0]] == Board.WATER:
+            if nextValue == 1:
                 continue
-            #if spread far enough or water, stop
+            #if spread far enough, don't propagate
 
+            weight = 1
+            if self.gridData[nextPos[1], nextPos[0]] == Board.MOUNTAIN:
+                weight = 2
+            elif self.gridData[nextPos[1], nextPos[0]] == Board.WATER:
+                weight = 4
             #if the tile is a mountain, travel is twice as hard
-            weight = 2 if self.gridData[nextItem[0][1], nextItem[0][0]] == Board.MOUNTAIN else 1
 
-            neighborWeight = nextItem[1] - weight
+            neighborValue = nextValue - weight
 
-            if neighborWeight <= 0:
+            if neighborValue <= 0:
                 continue
-            #if the neighbors will have a negative spread value, stop
+            #if the neighbors will have a negative spread value, don't propagate
 
-            #if possible, spread the values to the neighbors
             neighborOffsets = [(0, -1), (1, 0), (0, 1), (-1, 0)]
-            i = 0
+            #otherwise, spread the values to the neighboring tiles
             for neighborOffset in neighborOffsets:
-                neighborPosition = (nextItem[0][0] + neighborOffset[0], nextItem[0][1] + neighborOffset[1])
+
+                neighborPosition = (nextPos[0] + neighborOffset[0], nextPos[1] + neighborOffset[1])
                 #find the neighbor's position
                 
-                if neighborPosition[0] < 0 or neighborPosition[0] >= np.shape(self.pathData)[0] or\
-                    neighborPosition[1] < 0 or neighborPosition[1] >= np.shape(self.pathData)[1]:
+                if neighborPosition[0] < 0 or neighborPosition[0] >= pathWidth or\
+                    neighborPosition[1] < 0 or neighborPosition[1] >= pathHeight:
                     continue
                 #stop if out of bounds
 
@@ -151,9 +161,8 @@ class Board():
                     continue
                 #stop if already filled
 
-                queue.append((neighborPosition, neighborWeight))
-                i += 1
-            
+                queue.append((neighborPosition, neighborValue))
+
         return None
     
     def handle_click_response(self, action:pg.event.Event) -> None|pg.event.Event:

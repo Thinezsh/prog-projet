@@ -33,7 +33,7 @@ class SoldierData:
         (2, 3, 2, 3),   #WEAPON_BOW = 7
         (2, 2, 3, 3),   #WEAPON_FIRE = 8
         (1, 1, 3, 5),   #WEAPON_MEDIC = 10
-        (1, 1, 1, 1)    #WEAPON_MAIN = 11
+        (2, 2, 2, 3)    #WEAPON_MAIN = 11
     ]
 
     STATUS_NONE = 0
