@@ -180,8 +180,13 @@ class SoldierCardNode(CardNode):
     def setup_surface(self, card:Card):
         surface = CardNode.carte_base.copy()
         surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
+        face = ""
         if card.suit == SoldierCard.SUIT_HEARTS: #and card.id < 0:
-            kingface = pg.image.load(resources.image("kinghearts_face.png"))
+            face = "kinghearts_face.png"
+        if card.suit == SoldierCard.SUIT_SPADES:
+            face = "kingspades_face.png"
+        if face != "":
+            kingface = pg.image.load(resources.image(face))
             kingface.blit(surface, (0, 0))
             surface = kingface
 
