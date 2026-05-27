@@ -43,10 +43,10 @@ class GameScene(Scene):
         self.context['boardRenderSurface'] = None
         
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
-        
+
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         parameters.mouseUpFunc = self.open_settings
-        
+
         self.mapZoomIn = ButtonNode(8, (0, 42), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         self.mapZoomOut = ButtonNode(10, (0, 84), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         self.mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
@@ -55,7 +55,7 @@ class GameScene(Scene):
 
         fpscounter = FPSNode('title', 40, 'red', 'black', (0, 0), 'ABSOLUTE_TOP_LEFT', self, self.context)
         #basic fps counter
-        
+
         leftBorder = BorderNode(1, self, self.context)
         rightBorder = BorderNode(0, self, self.context)
         #borders of the screen
@@ -74,11 +74,13 @@ class GameScene(Scene):
         self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
         self.deck = DeckNode((3, 3), 'RELATIVE_TOP_RIGHT', self.playerLocalHandZone, self.context)
-    
+
+        # TODO: no ready button yet? how are we going to implement that
+
     def refresh(self, screen:Screen) -> None:
         '''update mouse position, start up board and dealer properly, now that we have values'''
         super().refresh(screen)
-        
+
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
         self.boardAvatar.set_map(self.context['playerBoard'], self.context)
@@ -98,11 +100,11 @@ class GameScene(Scene):
         '''button function to open the settings screen'''
         self.typeNext = Scene.SETTINGS
         return None
-    
+
     def discard_cards(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button event to start discarding cards'''
         return pg.event.Event(UserEvents.CARD_DISCARD_REQUEST)
-    
+
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
