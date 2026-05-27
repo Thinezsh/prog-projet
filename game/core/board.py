@@ -62,14 +62,9 @@ class Board():
         targetEntity:None|Character = next((entity for entity in self.entities if is_at_position(entity)), None)
         #find the entity clicked by the player
         
-        print('CLICK AT POS {} : {}'.format(action.dict['position'], targetEntity))
-        print('targeted previously : {}'.format(action.dict['targetId']))
-
         info = {}
         if action.dict['targetId'] == None:
             #the local player clicked on a tile while not having previously clicked an ally
-            if targetEntity != None:
-                print(targetEntity.card.team_id)
             if targetEntity != None and targetEntity.card.team_id != self.playerLocalIndex:
                 #yet if the player clicked on an enemy, there is nothing to be done
                 info['targetId'] = None
@@ -106,7 +101,6 @@ class Board():
                 info['targetId'] = action.dict['targetId']
                 info['status'] = 'none'
 
-        #print([(entity.id, entity.card.id) for entity in self.entities if (entity.position[0] == action.dict['position'][0] and entity.position[1] == action.dict['position'][1])])        
         return pg.event.Event(UserEvents.BOARD_CLICK_RESPONSE, info)
 
     def show_path(self, character:Character) -> None:
@@ -114,8 +108,6 @@ class Board():
         self.pathData[:] = 0
         #reset the path array
 
-        print(self.gridData)
-        
         queue = [(character.position, character.data.speed+5)]
         #create a queue for filling potential paths
         while len(queue) != 0:
@@ -123,10 +115,7 @@ class Board():
             nextItem = queue.pop(0)
             #take the next item
             
-            print(nextItem[0], end=' : ')
-
             if self.pathData[nextItem[0][1], nextItem[0][0]] != 0:
-                print('already handled, skip')
                 continue
             #if already filled, skip
 
@@ -134,7 +123,6 @@ class Board():
             #apply the value at the tile
 
             if nextItem[1] == 1 or self.gridData[nextItem[0][1], nextItem[0][0]] == Board.WATER:
-                print('spread/water, skip')
                 continue
             #if spread far enough or water, stop
 
@@ -144,7 +132,6 @@ class Board():
             neighborWeight = nextItem[1] - weight
 
             if neighborWeight <= 0:
-                print('spread thin, skip')
                 continue
             #if the neighbors will have a negative spread value, stop
 
@@ -167,11 +154,6 @@ class Board():
                 queue.append((neighborPosition, neighborWeight))
                 i += 1
             
-            print('neighbors', i)
-
-        print(self.pathData)
-
-
         return None
     
     def handle_click_response(self, action:pg.event.Event) -> None|pg.event.Event:

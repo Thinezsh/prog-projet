@@ -67,7 +67,6 @@ class BoardNode(Node):
 
     def handle_click_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''handle the response given by core.board to update display'''
-        print('response : {}'.format(action.dict))
         
         self.targetedCharacter = action.dict['targetId']
         
@@ -78,7 +77,6 @@ class BoardNode(Node):
                 self.update_map_display()
                 return None
             case 'move':
-                print('node: we moved')
                 entityToMove = next((entity for entity in self.children if entity.card.id == action.dict['targetId']), None)
                 entityToMove.reset_layout(context)
                 self.targetedCharacter = None
