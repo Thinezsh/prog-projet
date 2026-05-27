@@ -18,17 +18,19 @@ class UserEvents:
     #this action is called whenever the local player drags a card onto another card's slot. superficial
     
     #custom map events
-    BOARD_CLICK_LOCAL = pg.USEREVENT + 8    #BoardNode -> Game -> Board (position:tuple, targetId:int)
-    BOARD_CLICK_RESPONSE = pg.USEREVENT + 9 #Board -> Game -> BoardNode (targetId:None|int, status:str[none, select, move, unselect])
-    BOARD_MOVE = pg.USEREVENT + 10          #Board -> Game -> WEB
+    BOARD_PHASE_END = pg.USEREVENT + 20         #UNFINISHED
 
-    #MAP_MOVE = pg.USEREVENT + 9                 #TODO : UNFINISHED
-    #MAP_FINISH = pg.USEREVENT + 10              #TODO : UNFINISHED
+    BOARD_CLICK_LOCAL = pg.USEREVENT + 8        #BoardNode -> Game -> Board (position:tuple, targetId:int)
+    BOARD_CLICK_RESPONSE = pg.USEREVENT + 9     #Board -> Game -> BoardNode (targetId:None|int, status:str[none, select, move, unselect])
+    BOARD_MOVE = pg.USEREVENT + 10              #Board -> Game -> WEB
+
+    #MAP_MOVE = pg.USEREVENT + 9                #TODO : UNFINISHED
+    #MAP_FINISH = pg.USEREVENT + 10             #TODO : UNFINISHED
     MAP_ATTACK = pg.USEREVENT + 11              #TODO : UNFINISHED
     MAP_SUMMON = pg.USEREVENT + 12              #TODO : UNFINISHED
 
     #custom card events
-    CARD_FINISH = pg.USEREVENT + 13             #UNFINISHED
+    CARD_PHASE_END = pg.USEREVENT + 13          #UNFINISHED
     
     CARD_MOVE_LOCAL = pg.USEREVENT + 14         #CardNode -> Game -> Dealer (card:int, offset:int)
     CARD_MOVE_RESPONSE = pg.USEREVENT + 15      #TODO : Dealer -> HandNode, Dealer (status:bool, offset:int)
