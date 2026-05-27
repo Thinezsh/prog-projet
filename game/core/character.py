@@ -9,6 +9,7 @@ class Character():
     def __init__(self, position:tuple, id:int):
         self.position = position
         self.id = id
+        self.actionnable = True
 
 class SoldierCharacter(Character):
     '''represents a soldier on the board'''
