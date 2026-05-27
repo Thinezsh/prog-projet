@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 class UINode(Node):
     '''template class for UI elements'''
-    icons = None
+    icons:pg.Surface = None
     intialised = None
     def __init__(self, index:int, position:tuple, positionMode:str, parent:Scene|Node, context:dict):
         if not UINode.intialised:

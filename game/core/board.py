@@ -6,6 +6,7 @@ from random import Random
 from .noise import Noise
 from .player import Player
 from .character import PlayerCharacter, Character
+from .user_events import UserEvents
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -22,6 +23,9 @@ class Board():
     def __init__(self, gameObject:Game, sizeGrid:tuple, sizeImg:tuple):
         self.sizeGrid = np.array(sizeGrid)
         self.gridData = np.zeros(self.sizeGrid, np.uint8)
+        self.fireData = np.zeros(self.sizeGrid, np.bool)
+        self.pathData = np.zeros(self.sizeGrid, np.uint8)
+        self.fogData = np.ones(self.sizeGrid, np.bool)
         #the board's tile data
 
         self.noiseMaps:list[Noise] = []
@@ -36,10 +40,131 @@ class Board():
 
         self.entities:list[Character] = []
 
+        self.playerLocalIndex = 0
         self.gameObject = gameObject
 
     def handle(self, action:pg.event.Event) -> pg.event.Event|None:
-        raise NotImplementedError('GET TO IT')
+        '''needs to handle map clicks and such'''
+        answer:pg.event.Event|None = None
+        match action.type:
+            case UserEvents.BOARD_CLICK_LOCAL:
+                answer = self.handle_click(action)
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.handle_click_response(action)
+            case _:
+                pass
+        return answer
+    
+    def handle_click(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles a click from the user'''
+        is_at_position = lambda entity : entity.position[0] == action.dict['position'][0] and entity.position[1] == action.dict['position'][1]
+        
+        targetEntity:None|Character = next((entity for entity in self.entities if is_at_position(entity)), None)
+        #find the entity clicked by the player
+        
+        info = {}
+        if action.dict['targetId'] == None:
+            #the local player clicked on a tile while not having previously clicked an ally
+            if targetEntity != None and targetEntity.card.team_id != self.playerLocalIndex:
+                #yet if the player clicked on an enemy, there is nothing to be done
+                info['targetId'] = None
+                info['status'] = 'none'
+
+            elif targetEntity != None and targetEntity.card.team_id == self.playerLocalIndex:
+                #and clicked on an ally, return its id and show paths
+                info['targetId'] = targetEntity.id
+                info['status'] = 'select'
+                self.show_path(targetEntity)
+            
+            else:
+                #if the player clicked on a blank tile, there is nothing to be done
+                info['targetId'] = None
+                info['status'] = 'none'
+
+        else:
+            #the local player clicked on a tile while having previously clicked on an ally
+            if targetEntity == None and self.pathData[action.dict['position'][1], action.dict['position'][0]] != 0:
+                #and the player clicked on an empty, accessible tile, move the character
+                entityToMove = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)
+                entityToMove.position = action.dict['position']
+                info['targetId'] = action.dict['targetId']
+                info['status'] = 'move'
+                info['position'] = action.dict['position']
+            
+            elif targetEntity != None and targetEntity.id == action.dict['targetId']:
+                #and he clicked the character he selected again, cancel ally click
+                info['targetId'] = None
+                info['status'] = 'unselect'
+            
+            else:
+                #if the player clicked on an occupied, enemy or inaccessible tile, do nothing
+                info['targetId'] = action.dict['targetId']
+                info['status'] = 'none'
+
+        return pg.event.Event(UserEvents.BOARD_CLICK_RESPONSE, info)
+
+    def show_path(self, character:Character) -> None:
+        '''show all squares the unit can traverse from where he is'''
+        self.pathData[:] = 0
+        #reset the path array
+
+        queue = [(character.position, character.data.speed+5)]
+        #create a queue for filling potential paths
+        while len(queue) != 0:
+            #while the queue is not emptied
+            nextItem = queue.pop(0)
+            #take the next item
+            
+            if self.pathData[nextItem[0][1], nextItem[0][0]] != 0:
+                continue
+            #if already filled, skip
+
+            self.pathData[nextItem[0][1], nextItem[0][0]] = nextItem[1]
+            #apply the value at the tile
+
+            if nextItem[1] == 1 or self.gridData[nextItem[0][1], nextItem[0][0]] == Board.WATER:
+                continue
+            #if spread far enough or water, stop
+
+            #if the tile is a mountain, travel is twice as hard
+            weight = 2 if self.gridData[nextItem[0][1], nextItem[0][0]] == Board.MOUNTAIN else 1
+
+            neighborWeight = nextItem[1] - weight
+
+            if neighborWeight <= 0:
+                continue
+            #if the neighbors will have a negative spread value, stop
+
+            #if possible, spread the values to the neighbors
+            neighborOffsets = [(0, -1), (1, 0), (0, 1), (-1, 0)]
+            i = 0
+            for neighborOffset in neighborOffsets:
+                neighborPosition = (nextItem[0][0] + neighborOffset[0], nextItem[0][1] + neighborOffset[1])
+                #find the neighbor's position
+                
+                if neighborPosition[0] < 0 or neighborPosition[0] >= np.shape(self.pathData)[0] or\
+                    neighborPosition[1] < 0 or neighborPosition[1] >= np.shape(self.pathData)[1]:
+                    continue
+                #stop if out of bounds
+
+                if self.pathData[neighborPosition[1], neighborPosition[0]] != 0:
+                    continue
+                #stop if already filled
+
+                queue.append((neighborPosition, neighborWeight))
+                i += 1
+            
+        return None
+    
+    def handle_click_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles the response of the board to see if we need to broadcast, etc'''
+        match action.dict['status']:
+            case 'none' | 'select' | 'unselect':
+                return None
+            case 'move':
+                return pg.event.Event(UserEvents.BOARD_MOVE, action.dict)
+            case _:
+                return None
 
     def generate_world(self, random:Random) -> None:
         '''generates a world using octaves of noise and the height resulting from them'''
@@ -79,25 +204,53 @@ class Board():
                 #a height value obtained from weighted noise maps
 
                 if height < 90:     #this is now water
-                    dataArrayFinal[y: y_end, x: x_end] = height_to_sea_RGB(height)
+                    dataArrayFinal[x: x_end, y: y_end] = height_to_sea_RGB(height)
                     self.gridData[j, i] = Board.WATER
 
                 elif height < 150:  #these are now plains
-                    dataArrayFinal[y: y_end, x: x_end] = height_to_grass_RGB(height)
+                    dataArrayFinal[x: x_end, y: y_end] = height_to_grass_RGB(height)
                     self.gridData[j, i] = Board.GRASS
 
                 else:
-                    dataArrayFinal[y: y_end, x: x_end] = height_to_mountain_RGB(height)
+                    dataArrayFinal[x: x_end, y: y_end] = height_to_mountain_RGB(height)
                     self.gridData[j, i] = Board.MOUNTAIN
 
         return None
 
-    def start(self, players:list[Player]) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int) -> None:
         '''postions players on board'''
+        def position_iterator(n:int):
+            '''generator that positions all the players'''
+            match n:
+                case 1:
+                    yield (0, 0)
+                case 2:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )
+                    yield (0, 0)
+                    yield corner
+                case 3:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )   # 1    #
+                    cornerPeak = (int(((3**0.5)/2)*corner[0]), corner[1]//2)            #    3 #
+                                                                                        # 2    #
+                    offset = (cornerPeak[0] + (corner[0])) // 2
+                    #cornerPeak = (cornerPeak[0] + offset, cornerPeak[1])
 
+                    yield (0, 0)
+                    yield (0, corner[1])
+                    yield cornerPeak        #equilateral triangle
+                case 4:
+                    corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )
+                    yield (0, 0)
+                    yield corner
+                    yield (corner[0], 0)
+                    yield (0, corner[1])
+        #positions players sequentially based on the number of players
+
+        positionner = iter(position_iterator(len(players)))
         for i, player in enumerate(players):
-            character = PlayerCharacter((i, i), i % 4, player.team_id)
+            character = PlayerCharacter(next(positionner), i % 4, player.team_id)
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character
+        self.playerLocalIndex = playerLocalIndex
         return

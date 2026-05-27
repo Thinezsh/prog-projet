@@ -42,8 +42,8 @@ class Game:
         self.random = Random()
         self.seed = 1234
         self.random.seed(self.seed)
-
-        self.sizeGrid = (8, 8)
+        
+        self.sizeGrid = (16, 16)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
         self.screen = Screen(self)
@@ -122,7 +122,7 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.MAP_CLICK | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
@@ -134,12 +134,17 @@ class Game:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
 
+            #event that needs to be handled by both board and scene
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.board.handle(action)
+                self.scene.handle(action)
+
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
                 answer = self.sceneList[Scene.GAMEPLAY].handle(action)
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.BOARD_MOVE:
                 print('ACTION TO BROADCAST')
 
             #Other events, ignored for now
@@ -158,11 +163,10 @@ class Game:
         #we should be given a number from host to set the seed
         #so that the next instructions give a matching result to all players
 
-        self.players = []
+        self.players = [Player(), Player(), Player()]
         #we should also get a player list eventually from the host and such
         self.playerLocalIndex = len(self.players)
         local_player = Player()
-        local_player.team_id = len(self.players)
         self.players.append(local_player)
 
 
@@ -172,15 +176,15 @@ class Game:
         self.dealer = Dealer(self)
         self.dealer.generate_cards(self.random)
 
-        self.board.start(self.players)
+        self.board.start(self.players, self.playerLocalIndex)
         self.dealer.start(self.players, self.playerLocalIndex, self.random)
 
         self.scene.context['sizeImg'] = self.sizeImg
         self.scene.context['sizeGrid'] = self.sizeGrid
-        self.scene.context['dataImg'] = self.board.surface
         #these attributes will be used by gameplay.refresh to recreate a board of the correct size
 
         self.scene.context['playerLocalHand'] = self.players[self.playerLocalIndex].hand
+        self.scene.context['playerBoard'] = self.board
         #this attribute will be needed when creating a new game
 
     def handle_scene_transition(self) -> None:

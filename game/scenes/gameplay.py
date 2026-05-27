@@ -39,7 +39,9 @@ class GameScene(Scene):
         self.context['sizeImg'] = (16, 16)  #updated through self.refresh()
         self.context['cardSpacing'] = 10    #updated through hand.reset_layout()
         self.context['deckPosition'] = (0, 0)
-
+        self.context['tileWidth'] = 10
+        self.context['boardRenderSurface'] = None
+        
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
 
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
@@ -58,7 +60,7 @@ class GameScene(Scene):
         rightBorder = BorderNode(0, self, self.context)
         #borders of the screen
 
-        self.boardAvatar:BoardNode = BoardNode((1, 1), (16, 16), self, self.context)
+        self.boardAvatar = BoardNode((1, 1), (16, 16), self, self.context)
         #represents the map
 
         self.status = TextNode('YOUR TURN!', 'main', 30, 'red', 'black', (50,5), 'RELATIVE_CENTERED', self.boardAvatar, self.context)
@@ -81,7 +83,7 @@ class GameScene(Scene):
 
         self.children.remove(self.boardAvatar)
         self.boardAvatar = BoardNode(self.context['sizeGrid'], self.context['sizeImg'], self, self.context)
-        self.boardAvatar.set_map(self.context['dataImg'], self.context)
+        self.boardAvatar.set_map(self.context['playerBoard'], self.context)
         #Every time we open this scene, we might be starting a new game with a new board.
         #We need to remove the old board and replace it
 
@@ -113,6 +115,8 @@ class GameScene(Scene):
                 self.typeNext = Scene.SETTINGS
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.playerLocalHand.handle(action, self.context)
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.boardAvatar.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

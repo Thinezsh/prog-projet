@@ -4,6 +4,9 @@ import numpy as np
 
 from ..core.user_events import UserEvents
 from ..core.node import Node
+from ..core.board import Board
+
+from ..nodes.character import CharacterNode
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -17,25 +20,97 @@ class BoardNode(Node):
         self.imgSizeBase = sizeImg
         #set the size of the image
         
+        self.sizeGrid = sizeGrid
         self.tileWidth = (sizeImg[0]//sizeGrid[0], sizeImg[1]//sizeGrid[1])
+        context['tileWidthBase'] = self.tileWidth
         #set the size of a tile in the image
 
         self.surface.fill("red")
         #base color
         dataArrayFinal  = pg.surfarray.pixels3d(self.surface)
-        for y in range(0, self.rect.height, self.tileWidth[1]):
-            for x in range(0, self.rect.width, self.tileWidth[0]):
-                dataArrayFinal[x:x+self.tileWidth[0],y:y+self.tileWidth[1],0]= int(((x/self.rect.width + y/self.rect.height))*127)
+        for y in range(0, self.rect.height, context['tileWidthBase'][1]):
+            for x in range(0, self.rect.width, context['tileWidthBase'][0]):
+                dataArrayFinal[x:x+context['tileWidthBase'][0],y:y+context['tileWidthBase'][1],0]= int(((x/self.rect.width + y/self.rect.height))*127)
         #make a basic grid as a placeholder
             
         self.baseSurface = pg.Surface.copy(self.surface)
-        #project the map onto the final surface
+        self.userSurface = pg.Surface.copy(self.surface)
+        self.finalSurface = pg.Surface.copy(self.surface)
+        #project finalSurface onto self.surface later on and display
 
-    def set_map(self, baseSurface:pg.Surface, context:dict) -> None:
+        context['boardRenderSurface'] = self.userSurface
+
+        self.boardLogic:Board = None
+        self.targetedCharacter:None|int = None      #id of a character the local player is interacting with
+
+    def set_map(self, boardLogic:Board, context:dict) -> None:
         '''update the node's surface with the parameter'''
-        self.baseSurface = baseSurface
-        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
-        #project the map onto the surface
+        self.boardLogic = boardLogic
+        self.baseSurface = boardLogic.surface
+        
+        for entity in boardLogic.entities:
+            CharacterNode(entity, self, context)
+
+        self.update_map_display()
+        
+        return None
+    
+    def handle(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''handle events that could update the board display'''
+        answer:None|pg.event.Event = None
+        match action.type:
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.handle_click_response(action, context)
+            case _:
+                pass
+        return answer
+
+    def handle_click_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''handle the response given by core.board to update display'''
+        
+        self.targetedCharacter = action.dict['targetId']
+        
+        match action.dict['status']:
+            case 'none':
+                return None
+            case 'select' | 'unselect':
+                self.update_map_display()
+                return None
+            case 'move':
+                entityToMove = next((entity for entity in self.children if entity.card.id == action.dict['targetId']), None)
+                entityToMove.reset_layout(context)
+                self.targetedCharacter = None
+                self.update_map_display()
+                return None
+            case _:
+                return None
+    
+    def update_map_display(self) -> None:
+        '''draw the board displayed on the screen based on what the player should see'''
+        self.userSurface.blit(self.baseSurface, (0,0))
+        #use the baseSurface surface, a reference from Board, as a base
+
+        #TODO: FOG, FIRE AND SUCH ON USERSURFACE
+        
+        
+        #pg.transform.scale(self.userSurface, self.rect.size, self.surface)
+        #project the map onto the final surface
+        return None
+
+    def draw(self, display:pg.Surface, context:dict) -> list[Node]:
+        '''project surface after making children draw on it. return nothing'''
+
+        self.finalSurface = self.userSurface.copy()
+        #run draw locally
+        stack = self.children[:]
+        #Take all children
+        while len(stack):                                   #While elements to run remain
+            node = stack.pop()                              #Take the last one, further back on the screen
+            stack += node.draw(display, context)            #run it and get its children nodes
+
+        pg.transform.scale(self.finalSurface, self.rect.size, self.surface)
+        display.blit(self.surface, self.rect)
+        return []
 
     def on_dragging(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''Dragging the map will move the map along with the cursor'''
@@ -74,9 +149,11 @@ class BoardNode(Node):
         self.position = (self.rect.left - self.parent.rect.left, self.rect.top - self.parent.rect.top)
         #reset the position of the map if necessary, and update local position attribute
         
-        pg.transform.scale(self.baseSurface, self.rect.size, self.surface)
+        self.update_map_display()
         #project the baseSurface onto the final surface
         
+        self.tileWidth = (int(self.rect.width/self.sizeGrid[0]), int(self.rect.height/self.sizeGrid[1]))
+        self.surface = pg.Surface(self.rect.size)
         self.reset_layout_local(context)
 
         return None
@@ -110,6 +187,10 @@ class BoardNode(Node):
         #find position relative to board
         targetPos = (targetPos[0] // self.tileWidth[0], targetPos[1] // self.tileWidth[1])
         #convert from pixel to tile
+
+        info = {}
+        info['position'] = targetPos
+        info['targetId'] = self.targetedCharacter
         
-        return pg.event.Event(UserEvents.MAP_CLICK, {"pos":targetPos})
+        return pg.event.Event(UserEvents.BOARD_CLICK_LOCAL, info)
 

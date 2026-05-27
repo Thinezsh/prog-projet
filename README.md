@@ -1,4 +1,4 @@
-# prog-projet
+# SLIDESWIPE
 
 Ceci est un jeu programmé sur Python, avec la librairie Pygame.
 Ce programme provient d'un projet de programmation.

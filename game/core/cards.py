@@ -12,7 +12,7 @@ class Card():
 
     def __init__(self, id:int, team_id:int):
         self.id = id
-        self.team_id = id
+        self.team_id = team_id
 
 class ModifierCard(Card):
     '''cards that can buff soldiers whenever grouped properly'''
