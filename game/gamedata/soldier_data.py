@@ -49,29 +49,22 @@ class SoldierData:
 
         self.health = 20
         self.status = SoldierData.STATUS_NONE
-        self.attack, self.defense, self.range, self.speed = stats
+        self._attack, self._defense, self._range, self._speed = stats
         self.buffs:list[StatBuff] = []
     
     def apply_buff(self, buff:StatBuff) -> None:
         self.buffs.append(buff)
         return None
     
-    def __getattribute__(self, stat):
-        '''get stats'''
-        output = 0
-        match stat:
-            case 'attack':
-                output = self.attack
-                output += sum([buff.attack for buff in self.buffs])
-            case 'defense':
-                output = self.attack
-                output += sum([buff.defense for buff in self.buffs])
-            case 'range':
-                output = self.attack
-                output += sum([buff.range for buff in self.buffs])
-            case 'speed':
-                output = self.attack
-                output += sum([buff.speed for buff in self.buffs])
-            case _:
-                pass
-        return output
+    @property
+    def attack(self) -> int:
+        return self._attack + sum(buff.attack for buff in self.buffs)
+    @property
+    def defense(self) -> int:
+        return self._defense + sum(buff.defense for buff in self.buffs)
+    @property
+    def range(self) -> int:
+        return self._range + sum(buff.range for buff in self.buffs)
+    @property
+    def speed(self) -> int:
+        return self._speed + sum(buff.speed for buff in self.buffs)

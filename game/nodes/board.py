@@ -36,11 +36,12 @@ class BoardNode(Node):
         self.baseSurface = pg.Surface.copy(self.surface)
         self.userSurface = pg.Surface.copy(self.surface)
         self.finalSurface = pg.Surface.copy(self.surface)
-        #project the map onto the final surface later on
+        #project finalSurface onto self.surface later on and display
 
         context['boardRenderSurface'] = self.userSurface
 
         self.boardLogic:Board = None
+        self.targetedCharacter:None|int = None      #id of a character the local player is interacting with
 
     def set_map(self, boardLogic:Board, context:dict) -> None:
         '''update the node's surface with the parameter'''
@@ -53,6 +54,38 @@ class BoardNode(Node):
         self.update_map_display()
         
         return None
+    
+    def handle(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''handle events that could update the board display'''
+        answer:None|pg.event.Event = None
+        match action.type:
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.handle_click_response(action, context)
+            case _:
+                pass
+        return answer
+
+    def handle_click_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''handle the response given by core.board to update display'''
+        print('response : {}'.format(action.dict))
+        
+        self.targetedCharacter = action.dict['targetId']
+        
+        match action.dict['status']:
+            case 'none':
+                return None
+            case 'select' | 'unselect':
+                self.update_map_display()
+                return None
+            case 'move':
+                print('node: we moved')
+                entityToMove = next((entity for entity in self.children if entity.card.id == action.dict['targetId']), None)
+                entityToMove.reset_layout(context)
+                self.targetedCharacter = None
+                self.update_map_display()
+                return None
+            case _:
+                return None
     
     def update_map_display(self) -> None:
         '''draw the board displayed on the screen based on what the player should see'''
@@ -75,7 +108,7 @@ class BoardNode(Node):
         #Take all children
         while len(stack):                                   #While elements to run remain
             node = stack.pop()                              #Take the last one, further back on the screen
-            stack += node.draw(display, context)       #run it and get its children nodes
+            stack += node.draw(display, context)            #run it and get its children nodes
 
         pg.transform.scale(self.finalSurface, self.rect.size, self.surface)
         display.blit(self.surface, self.rect)
@@ -156,6 +189,10 @@ class BoardNode(Node):
         #find position relative to board
         targetPos = (targetPos[0] // self.tileWidth[0], targetPos[1] // self.tileWidth[1])
         #convert from pixel to tile
+
+        info = {}
+        info['position'] = targetPos
+        info['targetId'] = self.targetedCharacter
         
-        return pg.event.Event(UserEvents.BOARD_CLICK_LOCAL, {"position":targetPos})
+        return pg.event.Event(UserEvents.BOARD_CLICK_LOCAL, info)
 

@@ -113,6 +113,8 @@ class GameScene(Scene):
                 self.typeNext = Scene.SETTINGS
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.playerLocalHand.handle(action, self.context)
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.boardAvatar.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

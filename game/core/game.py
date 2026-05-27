@@ -122,7 +122,7 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_MOVE | UserEvents.MAP_FINISH | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
@@ -134,12 +134,17 @@ class Game:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
 
+            #event that needs to be handled by both board and scene
+            case UserEvents.BOARD_CLICK_RESPONSE:
+                answer = self.board.handle(action)
+                self.scene.handle(action)
+
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
                 answer = self.sceneList[Scene.GAMEPLAY].handle(action)
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.BOARD_MOVE:
                 print('ACTION TO BROADCAST')
 
             #Other events, ignored for now

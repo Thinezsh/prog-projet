@@ -35,14 +35,12 @@ class CharacterNode(Node):
             CharacterNode.initialised = True
         self.character = character
         self.card = character.card
-        
+
         self.surface = pg.Surface((32, 32))
         self.index = CharacterNode.atlasIndex[character.card.data.weapon_type]
         self.set_atlas_img(self.index)
-        
-        self.position = (self.character.position[0]*context['tileWidthBase'][0], self.character.position[1]*context['tileWidthBase'][1])
 
-        super().__init__(self.surface, self.position, 'ABSOLUTE_TOP_LEFT', parent, context)
+        super().__init__(self.surface, (0, 0), 'ABSOLUTE_TOP_LEFT', parent, context)
     
     def set_atlas_img(self, index:int) -> None:
         '''the index will set a corresponding surface out of the atlas'''
@@ -52,6 +50,7 @@ class CharacterNode(Node):
     
     def reset_layout(self, context):
         '''the node need to update position based on character.position'''
+        self.position = (self.character.position[0]*context['tileWidthBase'][0], self.character.position[1]*context['tileWidthBase'][1])
         self.rect.size = context['tileWidthBase']
         return super().reset_layout(context)
 
