@@ -62,8 +62,8 @@ class HandNode(BoxNode):
         match(action.type):
             case UserEvents.SCENE_CARD_MOVE:
                 answer = self.move_card(action, context)
-            case UserEvents.CARD_MOVE_LOCAL:
-                self.reset_layout(context)
+            case UserEvents.CARD_MOVE_RESPONSE:
+                self.handle_move_response(action, context)
             case UserEvents.CARD_DRAW_RESPONSE:
                 self.handle_draw_response(action, context)
             case UserEvents.CARD_DISCARD_REQUEST:
@@ -73,6 +73,33 @@ class HandNode(BoxNode):
             case _:
                 pass
         return answer
+    
+    def handle_move_response(self, action:pg.event.Event, context:dict) -> None:
+        '''acts whenever the cards in our hand have been moved and released'''
+
+        #if the action wasn't accepted, cancel changes
+        if action.dict['status'] == False:
+            previouslyMovedCard = self.children[0]
+            i = 0
+            while i < len(self.children):
+                tempCard = self.children[i]
+                if tempCard.card.id == action.dict['card']:
+                    previouslyMovedCard = tempCard
+                    break
+                i += 1
+            #find the moved card
+
+            if i == len(self.children):
+                raise IndexError('the card you just moved cant be found again')
+            
+            offset = action.dict.get('offset')
+
+            self.children[i], self.children[i-offset] = self.children[i-offset], self.children[i]
+            #swap the cards positions back to how they were before we moved them
+
+        #in any case, the cards have already been ordered locally, and what remains is to position them
+        self.reset_layout(context)
+        return None
 
     def handle_discard_response(self, action:pg.event.Event, context:dict) -> None:
         '''analyses the response to then discard cards or show an error. answer ignored'''
@@ -123,7 +150,7 @@ class HandNode(BoxNode):
         return None
 
     def move_card(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        '''move cards around whenever dragging'''
+        '''move cards around whenever dragging past another'''
         def swap(index1:int, index2:int) -> None:
             self.children[index1], self.children[index2] = self.children[index2], self.children[index1]
             return None

@@ -36,7 +36,9 @@ class Game:
         self.dt = 1.0                           #global time attributes
 
         self.players:list[Player] = []
+        self.numPlayers = 0
         self.turn = 0
+        self.get_turn = lambda : self.turn
         self.playerLocalIndex = 0               #this points to us in the list
 
         self.random = Random()
@@ -126,11 +128,11 @@ class Game:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
-            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL:
                 answer = self.dealer.handle(action)
 
             #event that needs to be handled by both dealer and scene
-            case UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
+            case UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
 
@@ -145,7 +147,7 @@ class Game:
 
             #events to transmit to the other players
             case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.BOARD_MOVE:
-                print('ACTION TO BROADCAST')
+                print('ACTION TO BROADCAST', action.dict)
 
             #Other events, ignored for now
             case _:
@@ -164,11 +166,11 @@ class Game:
         #so that the next instructions give a matching result to all players
 
         self.players = [Player(), Player(), Player()]
-        #we should also get a player list eventually from the host and such
+        #we should also get a player list sometime before from the host
         self.playerLocalIndex = len(self.players)
         local_player = Player()
         self.players.append(local_player)
-
+        self.numPlayers = len(self.players)
 
         self.board = Board(self, self.sizeGrid, self.sizeImg)
         self.board.generate_world(self.random)
@@ -176,8 +178,8 @@ class Game:
         self.dealer = Dealer(self)
         self.dealer.generate_cards(self.random)
 
-        self.board.start(self.players, self.playerLocalIndex)
-        self.dealer.start(self.players, self.playerLocalIndex, self.random)
+        self.board.start(self.players, self.playerLocalIndex, self.numPlayers, self.get_turn)
+        self.dealer.start(self.players, self.playerLocalIndex, self.numPlayers, self.get_turn, self.random)
 
         self.scene.context['sizeImg'] = self.sizeImg
         self.scene.context['sizeGrid'] = self.sizeGrid

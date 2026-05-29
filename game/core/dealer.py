@@ -1,6 +1,7 @@
 from __future__ import annotations
 import pygame as pg
 import random
+from typing import Callable
 
 from .cards import Card, ModifierCard, SoldierCard, StatBuff
 from .player import Player
@@ -93,9 +94,28 @@ class Dealer():
         self.gameObject = parent
         self.players:list[Hand] = []
         self.playerLocalIndex = 0
+        self.numPlayers = 0
+
+    def is_our_turn(self) -> int:
+        '''tells us if it is our turn'''
+
+        turn = self.get_turn() % (self.numPlayers*2)
+        #if 4 players, 0 through 7 with even numbers card phase, odd numbers soldier phase
+
+        turn = turn // 2
+
+        return self.playerLocalIndex == turn
+    
+    def get_phase(self) -> int:
+        '''tells us the phase of whichever player's turn it is'''
+        return self.get_turn() % 2
+    
+    def is_our_phase(self) -> bool:
+        '''tells us if it is the dealer's phase of whichever player's turn'''
+        return self.get_phase() == 0
 
     def find_card_hand(self, id:int) -> Hand|None:
-        '''find the hand containing a card'''
+        '''find the hand containing a card through its id'''
         for hand in self.players:
             if id in [card.id for card in hand.cards]:
                 return hand
@@ -116,6 +136,8 @@ class Dealer():
                 result = self.handle_discard_local(action)
             case UserEvents.CARD_DISCARD_RESPONSE:
                 result = self.handle_discard_response(action)
+            case UserEvents.CARD_MOVE_RESPONSE:
+                result = self.handle_move_response(action)
             case _:
                 pass
         return result
@@ -159,6 +181,10 @@ class Dealer():
         info['cards'] = action.dict.get('cards')
         return pg.event.Event(UserEvents.CARD_DISCARD, info)
 
+    def is_our_turn(self) -> bool:
+        '''tells if it is our turn'''
+        return self.gameObject.is_our_turn()
+
     def handle_move_local(self, action:pg.event.Event) -> None|pg.event.Event:
         '''the card needs to insert itself somewhere else. for the local player'''
         def move(hand:Hand, index1:int, index2:int) -> None:
@@ -167,20 +193,32 @@ class Dealer():
             return None
         #swaps two cards in a hand
 
-        if action.dict.get('offset') == 0:
-            return None
-        #if a change is truly needed, change
+        info = {}
+        info['status'] = False
+        info['player'] = self.playerLocalIndex
+        info['card'] = action.card
+        info['offset'] = action.dict.get('offset')
 
+        if action.dict.get('offset') == 0:
+            return pg.event.Event(UserEvents.CARD_MOVE_RESPONSE, info)
+        #if the card was moved in place, don't do anything
+
+        info['status'] = True
         cardHand = self.players[self.playerLocalIndex]
         cardIndex = [card.id for card in cardHand.cards].index(action.dict['card'])
 
         move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
 
-        info = {}
-        info['player'] = self.playerLocalIndex
-        info['card'] = action.card
-        info['offset'] = action.dict.get('offset')
-        return pg.event.Event(UserEvents.CARD_MOVE, info)
+        return pg.event.Event(UserEvents.CARD_MOVE_RESPONSE, info)
+    
+    def handle_move_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle the response of the dealer regarding the card moving. broadcast if valid'''
+        if action.dict['status'] == False:
+            return None
+        #if the local player's action was invalid, don't broadcast it
+
+        return pg.event.Event(UserEvents.CARD_DRAW, action.dict)
+
 
     def handle_draw_deck_local(self, action:pg.event.Event) -> None|pg.event.Event:
         '''check and add a card to the local player'''
@@ -218,10 +256,12 @@ class Dealer():
 
         return None
 
-    def start(self, players:list[Player], playerLocalIndex:int, rand:random.Random) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int, numPlayers:int, get_turn:Callable, rand:random.Random) -> None:
         '''gives hands to players'''
 
         self.playerLocalIndex = playerLocalIndex
+        self.numPlayers = numPlayers
+        self.get_turn = get_turn
 
         for player in players:
             #for every player in the match

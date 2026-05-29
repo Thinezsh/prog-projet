@@ -93,6 +93,7 @@ class GameScene(Scene):
         self.mapZoomIn.mouseUpFunc = self.boardAvatar.zoom_in
         self.mapZoomOut.mouseUpFunc = self.boardAvatar.zoom_out
         self.mapReset.mouseUpFunc = self.boardAvatar.reset_zoom
+        #tie all buttons to the new board object
 
         return None
 
@@ -113,7 +114,7 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.playerLocalHand.handle(action, self.context)
             case UserEvents.BOARD_CLICK_RESPONSE:
                 answer = self.boardAvatar.handle(action, self.context)

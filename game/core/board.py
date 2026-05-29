@@ -2,6 +2,7 @@ from __future__ import annotations
 import pygame as pg
 import numpy as np
 from random import Random
+from typing import Callable
 
 from .noise import Noise
 from .player import Player
@@ -41,7 +42,26 @@ class Board():
         self.entities:list[Character] = []
 
         self.playerLocalIndex = 0
+        self.numPlayers = 0
         self.gameObject = gameObject
+
+    def is_our_turn(self) -> int:
+        '''tells us if it is our turn'''
+
+        turn = self.get_turn() % (self.numPlayers*2)
+        #if 4 players, 0 through 7 with even numbers card phase, odd numbers soldier phase
+
+        turn = turn // 2
+
+        return self.playerLocalIndex == turn
+    
+    def get_phase(self) -> int:
+        '''tells us the phase of whichever player's turn it is'''
+        return self.get_turn() % 2
+    
+    def is_our_phase(self) -> bool:
+        '''tells us if it is the board's phase'''
+        return self.get_phase() == 1
 
     def handle(self, action:pg.event.Event) -> pg.event.Event|None:
         '''needs to handle map clicks and such'''
@@ -86,10 +106,19 @@ class Board():
             if targetEntity == None and self.pathData[action.dict['position'][1], action.dict['position'][0]] != 0:
                 #and the player clicked on an empty, accessible tile, move the character
                 entityToMove = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)
-                entityToMove.position = action.dict['position']
-                info['targetId'] = action.dict['targetId']
-                info['status'] = 'move'
-                info['position'] = action.dict['position']
+
+                if entityToMove.actionnable == False:
+                    info['targetId'] = action.dict['targetId']
+                    info['status'] = 'none'
+                #unless the character has already moved
+
+                else:
+                    entityToMove.position = action.dict['position']
+                    entityToMove.actionnable = False
+
+                    info['targetId'] = action.dict['targetId']
+                    info['status'] = 'move'
+                    info['position'] = action.dict['position']
                 self.clear_path()
             
             elif targetEntity != None and targetEntity.id == action.dict['targetId']:
@@ -226,7 +255,7 @@ class Board():
 
         return None
 
-    def start(self, players:list[Player], playerLocalIndex:int) -> None:
+    def start(self, players:list[Player], playerLocalIndex:int, numPlayers:int, get_turn:Callable) -> None:
         '''postions players on board'''
         def position_iterator(n:int):
             '''generator that positions all the players'''
@@ -255,11 +284,15 @@ class Board():
                     yield (0, corner[1])
         #positions players sequentially based on the number of players
 
+        self.playerLocalIndex = playerLocalIndex
+        self.numPlayers = numPlayers
+        self.get_turn = get_turn
+
         positionner = iter(position_iterator(len(players)))
         for i, player in enumerate(players):
             character = PlayerCharacter(next(positionner), i % 4, player.team_id)
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character
-        self.playerLocalIndex = playerLocalIndex
+
         return
