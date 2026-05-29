@@ -22,6 +22,7 @@ class BoardNode(Node):
         
         self.sizeGrid = sizeGrid
         self.tileWidth = (sizeImg[0]//sizeGrid[0], sizeImg[1]//sizeGrid[1])
+        self.tileWidthBase = self.tileWidth
         context['tileWidthBase'] = self.tileWidth
         #set the size of a tile in the image
 
@@ -85,13 +86,27 @@ class BoardNode(Node):
             case _:
                 return None
     
+    def reveal_paths(self) -> None:
+        '''uses the pathData array to show the local player where a unit can go'''
+        for (y, x), value in np.ndenumerate(self.boardLogic.pathData):
+            if value != 0:
+                rect = pg.Rect(x * self.tileWidth[0], y * self.tileWidth[1], self.tileWidth[0], self.tileWidth[0])
+                color = self.userSurface.get_at(rect.topleft)
+                color.g = color.g >> 1
+                color.r = (color.r >> 1) + 64
+                pg.draw.rect(self.userSurface, color, rect)
+        return None
+
     def update_map_display(self) -> None:
         '''draw the board displayed on the screen based on what the player should see'''
         self.userSurface.blit(self.baseSurface, (0,0))
         #use the baseSurface surface, a reference from Board, as a base
 
         #TODO: FOG, FIRE AND SUCH ON USERSURFACE
-        
+
+        self.reveal_paths()
+        #reveal paths of a selected unit
+
         
         #pg.transform.scale(self.userSurface, self.rect.size, self.surface)
         #project the map onto the final surface

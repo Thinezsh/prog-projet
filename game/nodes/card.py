@@ -47,11 +47,11 @@ class CardNode(Node):
         #cards have been modified so that the rect is their true position, but self.position is their target
 
         self.positionActive = (0, 0)
-        self.switchActionOffset = 0
+        self.moveActionOffset = 0
         #these two attributes are helpful whenever we drag cards
         #one tracks where the card first was to see if it moved past another
         #   leading to us moving cards around
-        #the other will help us understand where the card was moved as a whole
+        #the other will help us understand where the card was moved on your hand overall
         #   helpful for whenever we send an action online/to dealer.py
 
     def load_faces() -> None:
@@ -124,7 +124,7 @@ class CardNode(Node):
         '''the card starts tracking the mouse'''
         self.state = CardNode.STATE_HELD
         self.positionActive = self.rect.topleft
-        self.switchActionOffset = 0
+        self.moveActionOffset = 0
         return None
 
     def on_dragging(self, action:pg.event.Event, context:dict) -> pg.event.Event|None:
@@ -147,13 +147,13 @@ class CardNode(Node):
             if self.positionActive[0] > nextRectPos[0]:
                 self.positionActive = (self.positionActive[0] - context['cardSpacing'], self.positionActive[1])
                 info['towards'] = 'left'
-                self.switchActionOffset -= 1
+                self.moveActionOffset -= 1
             else:
                 self.positionActive = (self.positionActive[0] + context['cardSpacing'], self.positionActive[1])
                 info['towards'] = 'right'
-                self.switchActionOffset += 1
+                self.moveActionOffset += 1
             #switch will be needed for when we release the mouse
-            #the total movement is given to a CARD_SWITCH event, which dealer will truly handle
+            #the total true movement is given to a CARD_MOVE_LOCAL event, which dealer will handle
 
             return pg.event.Event(UserEvents.SCENE_CARD_MOVE, info)
 
@@ -164,9 +164,9 @@ class CardNode(Node):
         self.state = CardNode.STATE_NEUTRAL
         info = {}
         info['card'] = self.card.id
-        info['offset'] = self.switchActionOffset
+        info['offset'] = self.moveActionOffset
         return pg.event.Event(UserEvents.CARD_MOVE_LOCAL, info)
-        #if the card was moved, this action will be broadcast to dealer.py
+        #if the card was moved and released, this action will be broadcast to dealer.py
 
 class SoldierCardNode(CardNode):
     '''represents a soldier card'''
