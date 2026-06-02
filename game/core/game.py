@@ -146,7 +146,7 @@ class Game:
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.BOARD_MOVE:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE:
                 print('ACTION TO BROADCAST', action.dict)
 
             #Other events, ignored for now

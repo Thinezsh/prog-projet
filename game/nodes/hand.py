@@ -94,7 +94,7 @@ class HandNode(BoxNode):
             
             offset = action.dict.get('offset')
 
-            self.children[i], self.children[i-offset] = self.children[i-offset], self.children[i]
+            self.children.insert(i-offset, self.children.pop(i))
             #swap the cards positions back to how they were before we moved them
 
         #in any case, the cards have already been ordered locally, and what remains is to position them
