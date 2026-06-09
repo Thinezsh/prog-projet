@@ -46,7 +46,8 @@ class server:
         return localCopy
 
     def broadcastData(self, data):
-
+        for socket in self.sockets:
+            socket.send(str(data).encode())
 
     # Function to log a player disconnecting
     # This will remove them from the game data as well
@@ -54,6 +55,7 @@ class server:
         print(f"goodbye from player {player_id}")
         gameServerSemaphore.acquire()
         self.gameServerData["players"].pop(str((player_id)))
+        self.sockets.pop(str(player_id))
         if self.gameServerData["players"] == {}:
             print("NO ACTIVE GAMES ")
             # self.gameServerData["games"].pop(game_id)

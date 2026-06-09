@@ -5,7 +5,6 @@ import pygame
 from client_connection import *
 import random
 
-
 # board move example
 example_packet = (pygame.USEREVENT + 10, {"targetId": 1, "status": "move"})
 
@@ -42,18 +41,26 @@ class clientGame:
         pygame.display.update()
 
     def getGameData(self):
-        self._client.sendMsg("get_game_data")
+        self._client.sendMsg({"command":"get_game_data"})
         data = None
         attempts = 0
         while data == None and attempts < 10:
             package = self._client.recieveHeader()
-            if package != None and package["command"] == "game_data":
-                data = package["data"]
+            print(package)
+            if package != None:
+                if package["command"] == "game_data":
+                    data = package["data"]
+                else:
+                    self.handle_message(package)
             attempts += 1
         return data
 
     def handle_message(self, message):
-        if message
+        match message["command"]:
+            case "test_broadcast":
+                print(f"TEST from {message['player']}: {message['data']}")
+            case "set_id":
+                self.id = message["data"]
 
     # After connection we will then run our main game loop forever
     # Here we will continually ask the server for the newest game data, perform our own actions, send the actions back to the server so it can update the global game state
@@ -86,6 +93,8 @@ class clientGame:
                     localPlayer['position'][0] += 1
                 if keys[pygame.K_s]:
                     localPlayer['position'][1] += 1
+                if keys[pygame.K_e]:
+                    self._client.sendMsg({"command": "TEST", "data":"bangbang"})
             else:
                 print("ERROR in gamedata")
                 print(gameData)
@@ -97,7 +106,7 @@ class clientGame:
             self.drawGame(gameData)
 
             # Send player data back to server
-            self._client.sendMsg(localPlayer)
+            self._client.sendMsg({"command": "MOVE", "data":localPlayer["position"]})
             self.clock.tick(60)
 
 

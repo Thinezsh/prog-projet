@@ -20,6 +20,10 @@ Receiving Data:
 
 Sending Data:
     The data is first pickled and then the length of the pickled data is calculated. The information is then placed in it's repsective location in the message format
+
+Data is a dict, with two values
+"command" represents the event type
+"data" represents the actual data
 '''
 
 
@@ -52,13 +56,14 @@ class clientThread(threading.Thread):
             try:
                 # Wait for the client to send a command, and then process it. The client always speaks first
                 msg = self._recieveHeader()
+                print(msg)
                 if msg:
                     # Send the game data based on the get_game_data command
                     if msg["command"] == "get_game_data":
                         game = {"command":"game_data", "data":getGameServerData()}
                         self.send(game)
                         continue
-                    elif msg == "TEST":
+                    elif msg["command"] == "TEST":
                         self.broadcast({"command":"test_broadcast", "player":playerID, "data": "awawawa"})
                     # Other command is updating the game server data for this specific client
                     else:

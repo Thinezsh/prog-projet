@@ -5,6 +5,7 @@ import pygame
 class clientConnection:
     def __init__(self):
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.settimeout(0.1)
         host = '127.0.0.1'
         port = 9999
         self.headerLength = 10
