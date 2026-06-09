@@ -3,7 +3,7 @@
 # okay so we need to send events from a player to all the others if possible
 import socket
 import threading
-from server_thread import clientThread
+from server_thread import clientThread, encode_data
 
 gameServerSemaphore = threading.Semaphore()
 
@@ -32,9 +32,10 @@ class server:
         self.listenForClints()
 
     # Set the game data
-    def setGameServerData(self, data):
+    def setGameServerData(self, data, player_id):
+        print(data)
         gameServerSemaphore.acquire()
-        self.gameServerData['players'][data['id']] = data
+        self.gameServerData['players'][player_id] = data
         gameServerSemaphore.release()
         return True
 
@@ -45,9 +46,20 @@ class server:
         gameServerSemaphore.release()
         return localCopy
 
+    def getPlayerData(self, player_id):
+        gameServerSemaphore.acquire()
+        local_player_data = self.gameServerData['players'][player_id]
+        gameServerSemaphore.release()
+        return local_player_data
+
+    def setPlayerData(self, data, player_id):
+        gameServerSemaphore.acquire()
+        self.gameServerData['players'][player_id] = data
+        gameServerSemaphore.release()
+
     def broadcastData(self, data):
-        for socket in self.sockets:
-            socket.send(str(data).encode())
+        for socket_id in self.sockets:
+            self.sockets[socket_id].send(encode_data(data))
 
     # Function to log a player disconnecting
     # This will remove them from the game data as well
@@ -83,7 +95,7 @@ class server:
                     "command":"set_id",
                     "data":self.gameServerData["players"][str(self.playerCount)]['id']
                 }
-                clientsocket.send(str(data).encode())
+                clientsocket.send(encode_data(data))
 
                 # Start a new thread for this specific client
                 threading.Thread(target=clientThread,

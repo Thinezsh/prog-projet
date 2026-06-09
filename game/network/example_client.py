@@ -24,7 +24,7 @@ class clientGame:
         pygame.display.set_caption("Test Game")
         # Client network setup
         self._client = clientConnection()
-        self.id = self._client.id
+        self.id = -1
 
         # Call main game loop
         self.mainGameLoop()
@@ -76,37 +76,44 @@ class clientGame:
                     quit()
 
             # Get the full game data from the server, this calls the helper function in our clientNetwork file
-            gameData = self.getGameData()
+            # gameData = self.getGameData()
 
             # Set a local instance of the specific player from the global game data
-            localPlayer = gameData["players"][self.id]
+            # localPlayer = gameData["players"][self.id]
 
             # GAME LOGIC AREA -> First check if the game data exists though for safety
             # Perform player actions here
-            if gameData != None:
-                keys = pygame.key.get_pressed()
-                if keys[pygame.K_w]:
-                    localPlayer['position'][1] -= 1
-                if keys[pygame.K_a]:
-                    localPlayer['position'][0] -= 1
-                if keys[pygame.K_d]:
-                    localPlayer['position'][0] += 1
-                if keys[pygame.K_s]:
-                    localPlayer['position'][1] += 1
-                if keys[pygame.K_e]:
-                    self._client.sendMsg({"command": "TEST", "data":"bangbang"})
-            else:
-                print("ERROR in gamedata")
-                print(gameData)
-                continue
+            # if gameData != None:
+            should_update = False
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_w]:
+                localPlayer['position'][1] -= 1
+                should_update = True
+            if keys[pygame.K_a]:
+                localPlayer['position'][0] -= 1
+                should_update = True
+            if keys[pygame.K_d]:
+                localPlayer['position'][0] += 1
+                should_update = True
+            if keys[pygame.K_s]:
+                localPlayer['position'][1] += 1
+                should_update = True
+            if keys[pygame.K_e]:
+                self._client.sendMsg({"command": "TEST", "data":"bangbang"})
+            if should_update:
+                self._client.sendMsg({"command": "MOVE", "data":localPlayer["position"]})
+
+            # else:
+            #     print("ERROR in gamedata")
+            #     print(gameData)
+            #     continue
 
             # Now update the instance of the global game data you recieved from the server with your new player
             # Draw the updates on your screen for your local player and all other players
             gameData["players"][self.id] = localPlayer
             self.drawGame(gameData)
 
-            # Send player data back to server
-            self._client.sendMsg({"command": "MOVE", "data":localPlayer["position"]})
+            self._client.recieveHeader()
             self.clock.tick(60)
 
 

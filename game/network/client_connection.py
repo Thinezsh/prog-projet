@@ -1,24 +1,31 @@
 import socket
-import pickle
+import json
 import pygame
+# import select
+
+# ## Monitor socket for readiness
+# readable, writable, exceptional = select.select(
+#     [socket_list], [write_sockets], [error_sockets], timeout
+# )
 
 class clientConnection:
     def __init__(self):
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        self.socket.setblocking(False)
         self.socket.settimeout(0.1)
         host = '127.0.0.1'
         port = 9999
         self.headerLength = 10
         self.socket.connect((host, port))
-        self.id = self.socket.recv(256).decode()
-        print(f"Connected to {host} with id of {self.id}")
+        # self.id = self.socket.recv(256).decode()
+        # print(f"Connected to {host} with id of {self.id}")
 
     def _recieve_PickledMsg(self, msgLength):
         try:
-            # print(msgLength)
+            print(msgLength)
             msgVal = self.socket.recv(msgLength)
-            # print(msgVal)
-            return pickle.loads(msgVal)
+            print(msgVal)
+            return json.loads(msgVal)
         except socket.error as e:
             print("error in recv_PickledMsg")
             print(e)
@@ -37,7 +44,7 @@ class clientConnection:
             print(e)
 
     def sendMsg(self, msg):
-        encodedMsg = pickle.dumps(msg)
+        encodedMsg = json.dumps(msg)
         lenMsg = len(encodedMsg)
-        msg = f"{lenMsg:>{self.headerLength}}".encode()+encodedMsg
+        msg = (f"{lenMsg:>{self.headerLength}}"+encodedMsg).encode()
         self.socket.send(msg)

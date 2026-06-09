@@ -1,6 +1,6 @@
 import socket
 import threading
-import pickle
+import json
 import random
 
 # Each time a client connects, they will spawn a new thread whose main code is an instance of this class
@@ -11,38 +11,30 @@ import random
 '''
 Message Format:
   "HEADER+DATA"
-  Header -> 10 characters for int value of pickled message length. Int value is right adjusted to a length of 10
-  Data   -> Data is sent as a pickled message (serialized then encoded to bytes) and whose encoded length is denoted in the header
+  Header -> 10 characters for int value of json message length. Int value is right adjusted to a length of 10
+  Data   -> Data is sent as a json message (serialized then encoded to bytes) and whose encoded length is denoted in the header
 
 Receiving Data:
     Data is recieved first by reading 10 bytes to get the header, the recieved value is decoded and stored as the data length var
-    Then read X amount of bytes depending on the header and then depickle the message to the object that was orinally sent
+    Then read X amount of bytes depending on the header and then turn the message into a dict object
 
 Sending Data:
-    The data is first pickled and then the length of the pickled data is calculated. The information is then placed in it's repsective location in the message format
+    The data is first serialised as json and then the length of the data is calculated. The information is then placed in it's repsective location in the message format
 
 Data is a dict, with two values
 "command" represents the event type
 "data" represents the actual data
 '''
 
+def encode_data(data, header_length:int = 10):
+    encoded_message = json.dumps(data)
+    message_length = len(encoded_message)
+    return (f"{message_length:>{header_length}}"+encoded_message).encode()
+
 
 class clientThread(threading.Thread):
     def send(self, data):
-        encodedMsg = pickle.dumps(data)
-        lenMsg = len(encodedMsg)
-        msg = f"{lenMsg:>{self.headerLength}}".encode() + \
-            encodedMsg
-        # print(msg)
-        self.client.send(msg)
-
-    def broadcast(self, data):
-        encodedMsg = pickle.dumps(data)
-        lenMsg = len(encodedMsg)
-        msg = f"{lenMsg:>{self.headerLength}}".encode() + \
-            encodedMsg
-        # print(msg)
-        self.broadcast(msg)
+        self.client.send(encode_data(data))
 
 
     def __init__(self, client, getGameServerData, setGameServerData, broadcast, sayGoodbye, playerID):
@@ -59,16 +51,23 @@ class clientThread(threading.Thread):
                 print(msg)
                 if msg:
                     # Send the game data based on the get_game_data command
-                    if msg["command"] == "get_game_data":
-                        game = {"command":"game_data", "data":getGameServerData()}
-                        self.send(game)
-                        continue
-                    elif msg["command"] == "TEST":
-                        self.broadcast({"command":"test_broadcast", "player":playerID, "data": "awawawa"})
+                    match msg["command"]:
+                        case "get_game_data":
+                            game = {"command":"game_data", "data":getGameServerData()}
+                            self.send(game)
+                            continue
+                        case "TEST":
+                            broadcast({"command":"test_broadcast", "player":playerID, "data": "awawawa"})
                     # Other command is updating the game server data for this specific client
-                    else:
-                        #print(f'receive {msg}')
-                        setGameServerData(msg)
+                        case "MOVE":
+                            print(type(playerID))
+                            broadcast({"comamnd":"set_position","data":{
+                                "player":playerID,
+                                "position":msg["data"]
+                            }})
+                        case _:
+                            print(f'receive {msg}')
+                        # setGameServerData(msg)
 
                 # Handle the socket dropping and the user disconnecting here
                 else:
@@ -87,7 +86,7 @@ class clientThread(threading.Thread):
 
     def _recieve_PickledMsg(self, msgLength):
         msgVal = self.client.recv(msgLength)
-        return pickle.loads(msgVal)
+        return json.loads(msgVal)
 
     def _recieveHeader(self):
         try:
