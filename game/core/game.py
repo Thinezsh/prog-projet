@@ -4,6 +4,8 @@ import pygame.freetype
 from random import Random
 from time import time
 
+from game.network.client_connection import ClientConnection
+
 from .screen import Screen
 from .board import Board
 from .logic import Logic
@@ -44,7 +46,7 @@ class Game:
         self.random = Random()
         self.seed = 1234
         self.random.seed(self.seed)
-        
+
         self.sizeGrid = (16, 16)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
@@ -52,7 +54,9 @@ class Game:
         self.logic = Logic(self)
         self.board:Board = None
         self.dealer:Dealer = None
+        self.connection:ClientConnection = None
         #board and dealer are to be replaced whenever we start a game
+        # connection too
 
         self.sceneList:dict[int, Scene] = {     #create and store every relevant scene to keep around and open whenever necessary
             Scene.TITLE: TitleScene(self, self.screen),
@@ -86,12 +90,24 @@ class Game:
             pg.display.flip()
             #draw the scene
 
+            if self.connection:
+                self.handle_multiplayer()
+
             self.dt = self.clock.tick(Game.FPS_TARGET)
             self.tick += 1
             #wait for next tick
 
         pg.quit()
         #if loop is broken, stop the program
+
+    def handle_multiplayer(self):
+        # note: only run this function if you're sure self.connection is defined
+        packet = self.connection.recieveHeader()
+        if packet:
+            if (packet["command"]) is int:
+                self.handle(pg.event.Event(packet["command"], packet["data"]))
+            else:
+                self.handle(pg.event.Event(UserEvents.SERVER_MESSAGE, packet))
 
     def handle_all(self, actions:list[pg.event.Event]) -> None:
         '''iterates over and handles all actions'''
@@ -148,6 +164,10 @@ class Game:
             #events to transmit to the other players
             case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.CARD_FINISH | UserEvents.BOARD_MOVE:
                 print('ACTION TO BROADCAST', action.dict)
+
+            # server event
+            case UserEvents.SERVER_MESSAGE:
+                self.scene.handle(action)
 
             #Other events, ignored for now
             case _:

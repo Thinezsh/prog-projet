@@ -37,7 +37,11 @@ class clientThread(threading.Thread):
         self.client.send(encode_data(data))
 
 
-    def __init__(self, client, getGameServerData, setGameServerData, broadcast, sayGoodbye, playerID):
+    def __init__(self, client, data_dict):
+        getGameServerData = data_dict["get_game_server_data"]
+        broadcast = data_dict["broadcast_data"]
+        sayGoodbye = data_dict["bye"]
+        playerID = data_dict["player_count"]
         # Set its class variables to the instance of the socket connection
         self.client = client
         # Communication protocl defined headerLength
@@ -52,19 +56,14 @@ class clientThread(threading.Thread):
                 if msg:
                     # Send the game data based on the get_game_data command
                     match msg["command"]:
-                        case "get_game_data":
-                            game = {"command":"game_data", "data":getGameServerData()}
-                            self.send(game)
-                            continue
-                        case "TEST":
-                            broadcast({"command":"test_broadcast", "player":playerID, "data": "awawawa"})
-                    # Other command is updating the game server data for this specific client
-                        case "MOVE":
-                            print(type(playerID))
-                            broadcast({"comamnd":"set_position","data":{
-                                "player":playerID,
-                                "position":msg["data"]
-                            }})
+                        # start_ready: Used in the lobby screen.
+                        # If there are two players or more, send a "game_ready" packet to everyone.
+                        case "start_ready":
+                            data_dict["set_ready"](playerID)
+                            server_data = getGameServerData()
+                            if len(server_data["ready"]) == len(server_data["players"]) \
+                                and len(server_data["players"]) >= 2:
+                                broadcast({"command":"game_ready"})
                         case _:
                             print(f'receive {msg}')
                         # setGameServerData(msg)

@@ -8,11 +8,11 @@ import pygame
 #     [socket_list], [write_sockets], [error_sockets], timeout
 # )
 
-class clientConnection:
+class ClientConnection:
     def __init__(self):
         self.socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.socket.setblocking(False)
-        self.socket.settimeout(0.1)
+        self.socket.settimeout(0.01)
         host = '127.0.0.1'
         port = 9999
         self.headerLength = 10
@@ -20,7 +20,8 @@ class clientConnection:
         # self.id = self.socket.recv(256).decode()
         # print(f"Connected to {host} with id of {self.id}")
 
-    def _recieve_PickledMsg(self, msgLength):
+    ## Read n bytes, and treat that as a json string.
+    def _recieve_JsonMsg(self, msgLength):
         try:
             print(msgLength)
             msgVal = self.socket.recv(msgLength)
@@ -35,16 +36,18 @@ class clientConnection:
             msgLength = (str(self.socket.recv(10).decode()))
             if(msgLength):
                 msgLength = int(msgLength)
-                msg = self._recieve_PickledMsg(msgLength)
+                msg = self._recieve_JsonMsg(msgLength)
                 return msg
             else:
                 print("error in msg_recv")
         except socket.error as e:
+            if str(e) == "timed out":
+                return
             print("error in recieveHeader")
             print(e)
 
-    def sendMsg(self, msg):
+    def sendMsg(self, msg:dict):
         encodedMsg = json.dumps(msg)
         lenMsg = len(encodedMsg)
-        msg = (f"{lenMsg:>{self.headerLength}}"+encodedMsg).encode()
-        self.socket.send(msg)
+        raw_message = (f"{lenMsg:>{self.headerLength}}"+encodedMsg).encode()
+        self.socket.send(raw_message)

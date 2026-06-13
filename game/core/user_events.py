@@ -44,3 +44,7 @@ class UserEvents:
     CARD_DISCARD_LOCAL = pg.USEREVENT + 23      #HandNode -> Game -> Dealer (cards:list[int])
     CARD_DISCARD_RESPONSE = pg.USEREVENT + 24   #Dealer -> Game -> Dealer, HandNode (status:bool, cards:list[int])
     CARD_DISCARD = pg.USEREVENT + 13            #TODO : Dealer -> WEB (player:int, cards:list[int])
+    CARD_FINISH = pg.USEREVENT + 25
+
+
+    SERVER_MESSAGE = pg.USEREVENT + 40          #WEB -> a lot of things (dict is the raw packet)

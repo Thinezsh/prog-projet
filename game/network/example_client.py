@@ -40,6 +40,22 @@ class clientGame:
                              (xPos, yPos, 10, 10))
         pygame.display.update()
 
+    def get_pos_from_server(self):
+        self._client.sendMsg({"command":"get_position"})
+        data = None
+        attempts = 0
+        while data == None and attempts < 10:
+            package = self._client.recieveHeader()
+            print(package)
+            if package != None:
+                if package["command"] == "your_position":
+                    data = package["data"]
+                else:
+                    self.handle_message(package)
+            attempts += 1
+        return data
+
+
     def getGameData(self):
         self._client.sendMsg({"command":"get_game_data"})
         data = None
@@ -110,7 +126,7 @@ class clientGame:
 
             # Now update the instance of the global game data you recieved from the server with your new player
             # Draw the updates on your screen for your local player and all other players
-            gameData["players"][self.id] = localPlayer
+            # gameData["players"][self.id] = localPlayer
             self.drawGame(gameData)
 
             self._client.recieveHeader()

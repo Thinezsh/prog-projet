@@ -12,7 +12,7 @@ class server:
     def __init__(self, host, port):
         # Game server variables
          # GAME LOGIC AREA
-        self.gameServerData = {"players": {}, "games": {}}
+        self.gameServerData = {"players": {}, "ready":[]}
         self.sockets = {}
         self.playerCount = 0
 
@@ -52,6 +52,12 @@ class server:
         gameServerSemaphore.release()
         return local_player_data
 
+    def set_ready(self, player_id):
+        gameServerSemaphore.acquire()
+        if player_id not in self.gameServerData["ready"]:
+            self.gameServerData['ready'].append(player_id)
+        gameServerSemaphore.release()
+
     def setPlayerData(self, data, player_id):
         gameServerSemaphore.acquire()
         self.gameServerData['players'][player_id] = data
@@ -65,13 +71,16 @@ class server:
     # This will remove them from the game data as well
     def sayGoodbye(self, player_id, game_id):
         print(f"goodbye from player {player_id}")
+
         gameServerSemaphore.acquire()
+
         self.gameServerData["players"].pop(str((player_id)))
         self.sockets.pop(str(player_id))
-        if self.gameServerData["players"] == {}:
-            print("NO ACTIVE GAMES ")
-            # self.gameServerData["games"].pop(game_id)
+        if player_id in self.gameServerData["ready"]:
+            self.gameServerData["ready"].remove(player_id)
         print(self.gameServerData)
+        self.broadcastData({"command":"player_left", "data":player_id})
+
         gameServerSemaphore.release()
 
     # This is where we will run forever listening for clients to connect
@@ -100,14 +109,19 @@ class server:
                 # Start a new thread for this specific client
                 threading.Thread(target=clientThread,
                                  args=(clientsocket,
-                                     self.getGameServerData,
-                                     self.setGameServerData,
-                                     self.broadcastData,
-                                     self.sayGoodbye,
-                                     self.playerCount, )).start()
+                    {
+                        "player_count": self.playerCount,
+                        "get_game_server_data": self.getGameServerData,
+                        "set_game_server_data": self.setGameServerData,
+                        "broadcast_data": self.broadcastData,
+                        "bye": self.sayGoodbye,
+                        "set_ready": self.set_ready
+                    }
+                                )).start()
 
                 self.sockets[str(self.playerCount)] = clientsocket
                 # Increase the player count
+                self.broadcastData({"command":"player_joined", "data":self.playerCount})
                 self.playerCount += 1
 
             # Handle any errors that came in during the connection

@@ -19,6 +19,8 @@ from ..nodes.board import BoardNode
 from ..nodes.text import TextNode
 from ..nodes.hand import HandNode
 from ..nodes.deck import DeckNode
+
+from ..network.client_connection import ClientConnection
 #from ..nodes.card_interface import PlayerCardInterface
 #from game.nodes.group_manager import CardGroupManager
 
@@ -41,7 +43,7 @@ class GameScene(Scene):
         self.context['deckPosition'] = (0, 0)
         self.context['tileWidth'] = 10
         self.context['boardRenderSurface'] = None
-        
+
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
 
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
