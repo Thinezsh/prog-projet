@@ -217,7 +217,8 @@ class Dealer():
             return None
         #if the local player's action was invalid, don't broadcast it
 
-        return pg.event.Event(UserEvents.CARD_DRAW, action.dict)
+        action.dict['player'] = self.playerLocalIndex
+        return pg.event.Event(UserEvents.CARD_MOVE, action.dict)
 
 
     def handle_draw_deck_local(self, action:pg.event.Event) -> None|pg.event.Event:

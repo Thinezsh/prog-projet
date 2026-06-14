@@ -200,6 +200,7 @@ class Board():
             case 'none' | 'select' | 'unselect':
                 return None
             case 'move':
+                action.dict['player'] = self.playerLocalIndex
                 return pg.event.Event(UserEvents.BOARD_MOVE, action.dict)
             case _:
                 return None
