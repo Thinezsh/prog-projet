@@ -340,7 +340,6 @@ class Server():
 
     def process_events(self) -> None:
         '''process the earliest event in the inbox'''
-        print('EVENT PROCESSING NOT IMPLEMENTED')
 
         if len(self.inbox) == 0:
             return
@@ -370,6 +369,9 @@ class Server():
             case UserEvents.CARD_DISCARD:
                 earliestEvent.dict['eventType'] = UserEvents.CARD_DISCARD_GET
                 self.outbox.append(pg.event.Event(UserEvents.CARD_DISCARD_GET, earliestEvent.dict))
+            case UserEvents.PING:
+                earliestEvent.dict['eventType'] = UserEvents.PONG
+                self.outbox.append(pg.event.Event(UserEvents.PONG, earliestEvent.dict))
             case _:
                 print('INBOX WITH UNKNOWN EVENT {}'.format(eventType))
         return
@@ -420,11 +422,8 @@ class Server():
         
         if len(self.outbox) != 0:
             self.broadcast_events()
-        
-        #self.queue_message(sock, pack_message(data), player_data)
 
 def main() -> None:
-    #start = time.time()
     server = Server()
 
     try:

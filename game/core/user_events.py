@@ -18,38 +18,41 @@ class UserEvents:
     #this action is called whenever the local player drags a card onto another card's slot. superficial
     
     #custom map events
-    BOARD_PHASE_END = pg.USEREVENT + 8          #TODO : Game -> WEB (player:int, eventType:int)
-    BOARD_PHASE_END_GET = pg.USEREVENT + 9      #TODO : WEB -> Game (player:int, eventType:int)
+    BOARD_PHASE_END = pg.USEREVENT + 8          #TODO : Game -> Logic(web) (player:int, eventType:int)
+    BOARD_PHASE_END_GET = pg.USEREVENT + 9      #TODO : Logic(web) -> Game (player:int, eventType:int)
 
     BOARD_CLICK_LOCAL = pg.USEREVENT + 10       #BoardNode -> Game -> Board (position:tuple, targetId:int)
     BOARD_CLICK_RESPONSE = pg.USEREVENT + 11    #Board -> Game -> BoardNode (targetId:None|int, status:str[none, select, move, unselect])
-    BOARD_MOVE = pg.USEREVENT + 12              #Board -> Game -> WEB (player:int, targetId:None|int, status:str[none, select, move, unselect])
-    BOARD_MOVE_GET = pg.USEREVENT + 13          #TODO : WEB -> Game -> Board (player:int, eventType:int)
+    BOARD_MOVE = pg.USEREVENT + 12              #Board -> Game -> Logic(web) (player:int, targetId:None|int, status:str[none, select, move, unselect])
+    BOARD_MOVE_GET = pg.USEREVENT + 13          #TODO : Logic(web) -> Game -> Board (player:int, eventType:int)
 
     BOARD_SUMMON = pg.USEREVENT + 14            #TODO : UNFINISHED (player:int)
-    BOARD_SUMMON_GET = pg.USEREVENT + 15        #TODO : WEB -> (player:int, eventType:int)
+    BOARD_SUMMON_GET = pg.USEREVENT + 15        #TODO : Logic(web) -> (player:int, eventType:int)
 
     #custom card events
     CARD_PHASE_END = pg.USEREVENT + 16          #TODO : UNFINISHED (player:int)
-    CARD_PHASE_END_GET = pg.USEREVENT + 17      #TODO : WEB -> (player:int, eventType:int)
+    CARD_PHASE_END_GET = pg.USEREVENT + 17      #TODO : Logic(web) -> (player:int, eventType:int)
     
     CARD_MOVE_LOCAL = pg.USEREVENT + 18         #CardNode -> Game -> Dealer (card:int, offset:int)
     CARD_MOVE_RESPONSE = pg.USEREVENT + 19      #Dealer -> HandNode, Dealer (status:bool, offset:int)
-    CARD_MOVE = pg.USEREVENT + 20               #TODO : Dealer -> WEB (player:int, offset:int) #needs the card that was moved
-    CARD_MOVE_GET = pg.USEREVENT + 21           #TODO : WEB -> (player:int, eventType:int)
+    CARD_MOVE = pg.USEREVENT + 20               #TODO : Dealer -> Logic(web) (player:int, offset:int) #needs the card that was moved
+    CARD_MOVE_GET = pg.USEREVENT + 21           #TODO : Logic(web) -> (player:int, eventType:int)
     
     CARD_DRAW_LOCAL = pg.USEREVENT + 22         #CardNode -> Game -> Dealer ()
     CARD_DRAW_RESPONSE = pg.USEREVENT + 23      #Dealer -> Game -> HandNode, Dealer (status:bool)
-    CARD_DRAW = pg.USEREVENT + 24               #TODO : Dealer -> WEB (player:int)
-    CARD_DRAW_GET = pg.USEREVENT + 25           #TODO : WEB -> (player:int, eventType:int)
+    CARD_DRAW = pg.USEREVENT + 24               #TODO : Dealer -> Logic(web) (player:int)
+    CARD_DRAW_GET = pg.USEREVENT + 25           #TODO : Logic(web) -> (player:int, eventType:int)
 
     CARD_DISCARD_REQUEST = pg.USEREVENT + 26    #ButtonNode -> Game -> HandNode
     CARD_DISCARD_LOCAL = pg.USEREVENT + 27      #HandNode -> Game -> Dealer (cards:list[int])
     CARD_DISCARD_RESPONSE = pg.USEREVENT + 28   #Dealer -> Game -> Dealer, HandNode (status:bool, cards:list[int])
-    CARD_DISCARD = pg.USEREVENT + 29            #TODO : Dealer -> WEB (player:int, cards:list[int])
-    CARD_DISCARD_GET = pg.USEREVENT + 30        #TODO : WEB -> (player:int, eventType:int)
+    CARD_DISCARD = pg.USEREVENT + 29            #TODO : Dealer -> Logic(web) (player:int, cards:list[int])
+    CARD_DISCARD_GET = pg.USEREVENT + 30        #TODO : Logic(web) -> (player:int, eventType:int)
 
-    PLAYER_ADDED = pg.USEREVENT + 31            #TODO : WEB -> Game (player, eventType) 
-    MAP_INFO = pg.USEREVENT + 32                #TODO : WEB -> Game (eventType:int, playerNum, host, seed)
-    START_GAME = pg.USEREVENT + 33              #TODO : WEB -> Game (eventType:int, player:int)
+    PLAYER_ADDED = pg.USEREVENT + 31            #TODO : Logic(web) -> Game (player, eventType) 
+    MAP_INFO = pg.USEREVENT + 32                #TODO : Logic(web) -> Game (eventType:int, playerNum, host, seed)
+    START_GAME = pg.USEREVENT + 33              #TODO : Logic(web) -> Game (eventType:int, player:int)
+
+    PING = pg.USEREVENT + 33                    #WEB (player)
+    PONG = pg.USEREVENT + 33                    #WEB (player)
     
