@@ -110,12 +110,10 @@ class Client:
         '''close a socket and remove it from the selector'''
         try:
             self.selec.unregister(sock)
-            sock.shutdown(socket.SHUT_RDWR)
+            sock.close()
         except KeyError as e:
             #if the selecor was unregistered somewhere else beforehand
             print('socket already closed {}'.format(e))
-        finally:
-            sock.close()
         return None
     
     def close_network(self) -> None:
@@ -213,7 +211,7 @@ class Client:
 
         length = struct.unpack("!H", msg[:2])[0]
 
-        if length < Client.MAX_MSG_LEN and len(msg) != 2 + length:
+        if length > Client.MAX_MSG_LEN or len(msg) != 2 + length:
             print("invalid UDP message")
             return
 

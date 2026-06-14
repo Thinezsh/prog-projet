@@ -53,6 +53,6 @@ class UserEvents:
     MAP_INFO = pg.USEREVENT + 32                #TODO : Logic(web) -> Game (eventType:int, playerNum, host, seed)
     START_GAME = pg.USEREVENT + 33              #TODO : Logic(web) -> Game (eventType:int, player:int)
 
-    PING = pg.USEREVENT + 33                    #WEB (player)
-    PONG = pg.USEREVENT + 33                    #WEB (player)
+    PING = pg.USEREVENT + 34                    #WEB (player)
+    PONG = pg.USEREVENT + 35                    #WEB (player)
     
