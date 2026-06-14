@@ -1,63 +1,166 @@
-import sys
 import socket
 import selectors
-import types
+import pygame as pg
+from .user_events import UserEvents
+import json
+import struct
 
-host = sys.argv[1]
-port = int(sys.argv[2])
-num_conns = int(sys.argv[3])
+class BroadcastSocketManager():
+    '''broadcast socket manager class'''
 
-sel = selectors.DefaultSelector()
-messages = [b"Message 1 from client.", b"Message 2 from client."]
+    def __init__(self):
+        self.socketType = Client.SOCKET_SEARCHING
 
-def start_connections(host, port, num_conns):
-    server_addr = (host, port)
-    for i in range(0, num_conns):
-        connid = i + 1
-        print(f"Starting connection {connid} to {server_addr}")
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setblocking(False)
-        print(server_addr)
-        sock.connect_ex(server_addr)
-        events = selectors.EVENT_READ | selectors.EVENT_WRITE
-        data = types.SimpleNamespace(
-            addr="127.0.0.1",
-            connid=connid,
-            msg_total=sum(len(m) for m in messages),
-            recv_total=0,
-            messages=messages.copy(),
-            outb=b"",
-        )
-        sel.register(sock, events, data=data)
+class PlayerSocketManager():
+    '''manager used for the TCP player sockets'''
 
-def service_connection(key, mask):
-    sock = key.fileobj
-    data = key.data
-    if mask & selectors.EVENT_READ:
-        recv_data = sock.recv(1024)  # Should be ready to read
-        if recv_data:
-            print(f"Received {recv_data!r} from connection {data.connid}")
-            data.recv_total += len(recv_data)
-        if not recv_data or data.recv_total == data.msg_total:
-            print(f"Closing connection {data.connid}")
-            sel.unregister(sock)
-            sock.close()
+    def __init__(self, sock:socket.socket, addr:str):
+        self.socketType = Client.SOCKET_PLAYING
+
+        self.inboxStr = b""
+        self.outboxStr = b""
+
+        self.socket = sock
+        self.addr = addr
+
+class Client:
+    SOCKET_SEARCHING = 0    #socket is of type UDP discovery packet reciever
+    SOCKET_PLAYING = 1      #socket is of type TCP player interaction socket
+    
+    STATE_SEARCHING = 1
+    STATE_LOBBY = 2
+    STATE_GAME = 3
+    STATE_ENDING = 4
+    
+    MAX_MSG_LEN = 4096
+    DISCOVERY_STRING = b"SLIDESWIPE_DISCOVERY"
+
+    def __init__(self):
+        self.selec = selectors.DefaultSelector()
+
+        self.host = ''
+        self.portPlaying = 5000
+        self.portSearching = 5001
+        
+        self.inbox:list[pg.event.Event] = []
+        self.outbox:list[pg.event.Event] = []
+        
+        self.state = Client.STATE_SEARCHING
+
+        self.sockBroadcast:socket.socket = None
+
+        self.tick = 0
+
+        self.setup_discovery_socket()
+
+    def pack_message(self, event: pg.event.Event) -> bytes:
+        '''gets a message ready for expediture'''
+
+        msg = event.dict
+        msg['eventType'] = event.type
+
+        raw = json.dumps(msg).encode("utf-8")
+        return struct.pack("!H", len(raw)) + raw
+    
+    def unpack_message(self, msg:bytes) -> pg.event.Event | None:
+        '''turns a byte stream into an event'''
+        try:
+            eventMessage:dict = json.loads(msg.decode("utf-8"))
+        except Exception as e:
+            print("Bad message:", e)
             return
-    if mask & selectors.EVENT_WRITE:
-        if not data.outb and data.messages:
-            data.outb = data.messages.pop(0)
-        if data.outb:
-            print(f"Sending {data.outb!r} to connection {data.connid}")
-            sent = sock.send(data.outb)  # Should be ready to write
-            data.outb = data.outb[sent:]	
 
-start_connections(host, port, num_conns)
+        #eventType = eventMessage.get('eventType', None)
+        #proper messages will have this attribute
+        #TODO : transform dict into event with dict
 
-while True:
-    if not sel.get_map():
-        break
-    events = sel.select(timeout=1)
-    if not events:
-        continue
-    for key, mask in events:
-        service_connection(key, mask)
+        return pg.event.Event(UserEvents.MAP_INFO, eventMessage)
+
+    def close_connection(self, sock:socket.socket) -> None:
+        '''close a socket and remove it from the selector'''
+        try:
+            self.selec.unregister(sock)
+            sock.close()
+        except KeyError as e:
+            #if the selecor was unregistered somewhere else beforehand
+            print('socket already closed {}'.format(e))
+        return None
+    
+    def close_network(self) -> None:
+        '''shuts down the whole network'''
+        for key in list(self.selec.get_map().values()):
+            #create a static list of all selectors
+            self.close_connection(key.fileobj)
+            #and delete every single one
+        self.selec.close()
+        #then close the selector
+        return
+    
+
+    def setup_discovery_socket(self) -> bool:
+        '''creates the socket used for searching for servers'''
+        data = BroadcastSocketManager()
+
+        try:
+            sockBroadcast = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            #create an IPv4 UDP socket
+            sockBroadcast.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            #, that makes broadcast messages
+            sockBroadcast.setblocking(False)
+            
+        except OSError as e:
+            print("Error while setting up broadcast signal socket {}".format(e))
+            return False
+
+        print("Ready to send broadcast signals on {}".format(('255.255.255.255', self.portSearching)))
+
+        self.sockBroadcast = sockBroadcast
+        self.selec.register(sockBroadcast, selectors.EVENT_READ, data=data)
+        return True
+    
+    def search_server(self) -> None:
+        self.sockBroadcast.sendto(self.DISCOVERY_STRING, ('255.255.255.255', self.portSearching))
+        return
+
+    def manage_socket_event(self, key:selectors.SelectorKey, mask:int):
+        sock = key.fileobj
+
+        msg, addr = sock.recvfrom(1024)
+
+        if len(msg) < 2:
+            return
+        
+        length = struct.unpack("!H", msg[:2])[0]
+
+        received = self.unpack_message(msg[2:2+length])
+
+        print('NEW MESSAGE FROM {} : {}'.format(addr, received))
+
+    def run(self):
+
+        if self.tick % 10 == 0:
+            self.search_server()
+
+        events = self.selec.select(timeout=0.1)
+        for key, mask in events:
+            self.manage_socket_event(key, mask)
+        
+        self.tick += 1
+
+def main() -> None:
+    #start = time.time()
+    client = Client()
+
+    try:
+        while True:
+            client.run()
+
+    except (KeyboardInterrupt, RuntimeError):
+        print("Exiting...")
+
+    finally:
+        client.close_network()
+
+    return
+
+main()

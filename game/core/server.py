@@ -1,4 +1,3 @@
-import sys
 import socket
 import selectors
 import time
@@ -156,6 +155,7 @@ class Server():
             print(f"Error setting up TCP socket: {e}")
             return False
 
+        print('Started playing socket at {}:{}'.format(self.host, self.portPlaying))
         self.selec.register(lsock, selectors.EVENT_READ, data=None)
         #the data value being None helps us discern it from the broadcast socket and the players' sockets.
         return True
@@ -350,21 +350,26 @@ class Server():
 
         match eventType:
             case UserEvents.BOARD_PHASE_END:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.BOARD_PHASE_END_GET
+                self.outbox.append(pg.event.Event(UserEvents.BOARD_PHASE_END_GET, earliestEvent.dict))
             case UserEvents.BOARD_MOVE:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.BOARD_MOVE_GET
+                self.outbox.append(pg.event.Event(UserEvents.BOARD_MOVE_GET, earliestEvent.dict))
             case UserEvents.BOARD_SUMMON:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.BOARD_SUMMON_GET
+                self.outbox.append(pg.event.Event(UserEvents.BOARD_SUMMON_GET, earliestEvent.dict))
             case UserEvents.CARD_PHASE_END:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.CARD_PHASE_END_GET
+                self.outbox.append(pg.event.Event(UserEvents.CARD_PHASE_END_GET, earliestEvent.dict))
             case UserEvents.CARD_MOVE:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.CARD_MOVE_GET
+                self.outbox.append(pg.event.Event(UserEvents.CARD_MOVE_GET, earliestEvent.dict))
             case UserEvents.CARD_DRAW:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.CARD_DRAW_GET
+                self.outbox.append(pg.event.Event(UserEvents.CARD_DRAW_GET, earliestEvent.dict))
             case UserEvents.CARD_DISCARD:
-                pass
-            case UserEvents.PLAYER_ADDED:
-                pass
+                earliestEvent.dict['eventType'] = UserEvents.CARD_DISCARD_GET
+                self.outbox.append(pg.event.Event(UserEvents.CARD_DISCARD_GET, earliestEvent.dict))
             case _:
                 print('INBOX WITH UNKNOWN EVENT {}'.format(eventType))
         return
