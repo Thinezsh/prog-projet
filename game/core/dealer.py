@@ -105,11 +105,11 @@ class Dealer():
         turn = turn // 2
 
         return self.playerLocalIndex == turn
-    
+
     def get_phase(self) -> int:
         '''tells us the phase of whichever player's turn it is'''
         return self.get_turn() % 2
-    
+
     def is_our_phase(self) -> bool:
         '''tells us if it is the dealer's phase of whichever player's turn'''
         return self.get_phase() == 0
@@ -210,7 +210,7 @@ class Dealer():
         move(cardHand, cardIndex, cardIndex + action.dict.get('offset'))
 
         return pg.event.Event(UserEvents.CARD_MOVE_RESPONSE, info)
-    
+
     def handle_move_response(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle the response of the dealer regarding the card moving. broadcast if valid'''
         if action.dict['status'] == False:

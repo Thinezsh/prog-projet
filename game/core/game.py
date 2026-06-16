@@ -44,7 +44,7 @@ class Game:
         self.random = Random()
         self.seed = 1234
         self.random.seed(self.seed)
-        
+
         self.sizeGrid = (16, 16)
         self.sizeImg = (512, 512)               #template sizes to modify when starting game
 
@@ -146,23 +146,23 @@ class Game:
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE:
-                print('ACTION TO BROADCAST', action.dict)
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END:
+                self.logic.client.outbox.append(action)
 
             case UserEvents.NETWORK_ERROR:
                 print('NETWORK ERROR, STOP EVERYTHING')
                 self.scene.typeNext = Scene.TITLE
                 #an error from the network makes us go back to the title screen
-            
+
             case UserEvents.MAP_INFO:
                 self.manage_map_info(action.dict)
-            
+
             case UserEvents.PONG:
                 print('pong')
-            
+
             case UserEvents.START_GAME:
                 self.scene.typeNext = Scene.GAMEPLAY
-            
+
             case UserEvents.PLAYER_ADDED:
                 self.players.append(Player())
 
@@ -184,7 +184,7 @@ class Game:
         for i in range(info['playerNum']):
             self.players.append(Player())
         self.playerLocalIndex = len(self.players)
-        
+
         local_player = Player()
         self.players.append(local_player)
         self.numPlayers = len(self.players)
