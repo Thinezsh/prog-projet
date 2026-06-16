@@ -124,7 +124,7 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.MAP_ATTACK | UserEvents.MAP_SUMMON:
+            case UserEvents.BOARD_CLICK_LOCAL:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
@@ -149,6 +149,23 @@ class Game:
             case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE:
                 print('ACTION TO BROADCAST', action.dict)
 
+            case UserEvents.NETWORK_ERROR:
+                print('NETWORK ERROR, STOP EVERYTHING')
+                self.scene.typeNext = Scene.TITLE
+                #an error from the network makes us go back to the title screen
+            
+            case UserEvents.MAP_INFO:
+                self.manage_map_info(action.dict)
+            
+            case UserEvents.PONG:
+                print('pong')
+            
+            case UserEvents.START_GAME:
+                self.scene.typeNext = Scene.GAMEPLAY
+            
+            case UserEvents.PLAYER_ADDED:
+                self.players.append(Player())
+
             #Other events, ignored for now
             case _:
                 pass
@@ -159,18 +176,39 @@ class Game:
 
         return None
 
+    def manage_map_info(self, info:dict) -> None:
+        '''analyses the lobby information sent by the server'''
+        print('INFORMATION', info)
+        #INFORMATION {'eventType': 32898, 'playerNum': 0, 'host': '10.131.227.103', 'seed': 123456789}
+
+        for i in range(info['playerNum']):
+            self.players.append(Player())
+        self.playerLocalIndex = len(self.players)
+        
+        local_player = Player()
+        self.players.append(local_player)
+        self.numPlayers = len(self.players)
+
+        self.sizeGrid = info['sizeGrid']
+        self.sizeImg = (self.sizeGrid[0]*32, self.sizeGrid[1]*32)
+
+        self.seed = info['seed']
+        self.random.seed(self.seed)
+
+        return
+
     def start_game(self) -> None:
         '''code to start up a match'''
-        self.random.seed(self.seed)
+        #self.random.seed(self.seed)
         #we should be given a number from host to set the seed
         #so that the next instructions give a matching result to all players
 
-        self.players = [Player(), Player(), Player()]
+        '''self.players = [Player(), Player(), Player()]
         #we should also get a player list sometime before from the host
         self.playerLocalIndex = len(self.players)
         local_player = Player()
         self.players.append(local_player)
-        self.numPlayers = len(self.players)
+        self.numPlayers = len(self.players)'''
 
         self.board = Board(self, self.sizeGrid, self.sizeImg)
         self.board.generate_world(self.random)
@@ -208,10 +246,14 @@ class Game:
                 self.scene = self.sceneList[self.scene.typeNext]
 
             case Scene.LOBBY:
+                if self.scene.type == Scene.TITLE:
+                    self.logic.start_client()
                 self.scene = self.sceneList[self.scene.typeNext]
 
             case Scene.TITLE:
                 self.scene = self.sceneList[self.scene.typeNext]
+                if self.logic.isClientActive == True:
+                    self.logic.stop_client()
 
             case _:
                 raise NotImplementedError('Get to it {}'.format(self.scene.typeNext))

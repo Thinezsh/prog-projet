@@ -32,6 +32,7 @@ class Client:
     SOCKET_SEARCHING = 0    #socket is of type UDP discovery packet reciever
     SOCKET_PLAYING = 1      #socket is of type TCP player interaction socket
     
+    STATE_START = 0
     STATE_SEARCHING = 1
     STATE_FOUND = 2
     STATE_LOBBY = 3
@@ -42,11 +43,15 @@ class Client:
     DISCOVERY_STRING = b"SLIDESWIPE_DISCOVERY"
     TIMEOUT_THRESHOLD = 6000
 
-    SEARCH_INTERVAL = 10
-    PING_INTERVAL = 20
+    SEARCH_INTERVAL = 30*2
+    PING_INTERVAL = 30*5
 
-    def __init__(self):
+    def __init__(self, isMainScript:bool):
         self.selec = selectors.DefaultSelector()
+
+        self.selecTimeout = 0.0
+        if isMainScript == True:
+            self.selecTimeout = 1/30
 
         self.host = ''
         self.portPlaying = 5000
@@ -55,7 +60,7 @@ class Client:
         self.inbox:list[pg.event.Event] = []
         self.outbox:list[pg.event.Event] = []
         
-        self.state = Client.STATE_SEARCHING
+        self.state = Client.STATE_START
 
         self.sockBroadcast:socket.socket|None = None
         self.sockManagPlaying:PlayerSocketManager|None = None
@@ -88,7 +93,7 @@ class Client:
         try:
             eventMessage:dict = json.loads(msg.decode("utf-8"))
         except Exception as e:
-            print("Bad message:", e)
+            print("ERROR : Bad message ({})\n>>".format(msg, e))
             return None
         
         eventType = eventMessage.get('eventType', None)
@@ -100,8 +105,10 @@ class Client:
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.CARD_PHASE_END_GET | UserEvents.CARD_MOVE_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_DISCARD_GET:
                 return pg.event.Event(eventType, eventMessage)
+            case UserEvents.PONG:
+                return pg.event.Event(eventType, eventMessage)
             case _:
-                print('RECEIVED EVENT WITH BAD TYPE {}'.format(eventMessage))
+                print('ERROR : Bad message contents, no type ({})'.format(msg))
                 return None
 
         return pg.event.Event(UserEvents.MAP_INFO, eventMessage)
@@ -113,7 +120,7 @@ class Client:
             sock.close()
         except KeyError as e:
             #if the selecor was unregistered somewhere else beforehand
-            print('socket already closed {}'.format(e))
+            print('ERROR : socket already closed\n>>{}'.format(e))
         return None
     
     def close_network(self) -> None:
@@ -134,59 +141,42 @@ class Client:
             sockBroadcast = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             #create an IPv4 UDP socket
             sockBroadcast.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-            sockBroadcast.bind(('', self.portSearching))
+            sockBroadcast.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            #sockBroadcast.bind(('', self.portSearching))  # équivalent à 0.0.0.0
             #, that makes broadcast messages
             sockBroadcast.setblocking(False)
             
         except OSError as e:
-            print("Error while setting up broadcast signal socket {}".format(e))
+            print("ERROR ({}): Can't set up broadcast signal socket \n>>({})".format('255.255.255.255', e))
             return False
 
-        print("Ready to send broadcast signals on {}".format(('255.255.255.255', self.portSearching)))
+        print("STATUS (255.255.255.255):{} : Ready to send broadcast signals".format(self.portSearching))
 
         self.sockBroadcast = sockBroadcast
         self.selec.register(sockBroadcast, selectors.EVENT_READ, data=data)
         return True
-    
-    def setup_game_socket(self) -> bool:
-        '''create and customize the game socket'''
-        try:
-            sockGame = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            #create an IPv4 TCP socket
-            sockGame.setblocking(False)
-            sockGame.connect_ex((self.host, self.portPlaying))
-            
-        except OSError as e:
-            print("Error while setting up game socket {}".format(e))
-            return False
-
-        print("Getting ready to send and receive gameplay on {}".format((self.host, self.portPlaying)))
-        
-        self.sockManagPlaying = PlayerSocketManager(sockGame, self.host)
-        self.sockManagPlaying.connectionStart = self.tick
-        self.selec.register(sockGame, selectors.EVENT_READ | selectors.EVENT_WRITE, data=self.sockManagPlaying)
-        return True
 
     def search_server(self) -> None:
+        print('STATUS (255.255.255.255) : Searching for server')
         self.sockBroadcast.sendto(self.DISCOVERY_STRING, ('255.255.255.255', self.portSearching))
+        
         return
 
     def check_server_broadcast_response_valid(self, info:dict) -> bool:
         '''check if the dict sent to us from UDP broadcast has valid data'''
-        required_fields = {'playerNum', 'host', 'seed'}
-
+        required_fields = {'playerNum', 'eventType', 'host', 'seed', 'sizeGrid'}
         if not required_fields.issubset(info):
             #if the event doesn't have the following keys
             return False
         
         if not isinstance(info["playerNum"], int):
             return False
-        if info["playerNum"] < 1 or info["playerNum"] > 4:
+        if info["playerNum"] < 0 or info["playerNum"] > 3:
             return False
-    
+        
         if not isinstance(info["seed"], int):
             return False
-
+        
         if not isinstance(info["host"], str):
             return False    
         try:
@@ -195,6 +185,26 @@ class Client:
         except OSError:
             return False
         
+        return True
+    
+    def setup_game_socket(self) -> bool:
+        '''create and customize the game socket'''
+        try:
+            sockGame = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            #create an IPv4 TCP socket
+            sockGame.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sockGame.setblocking(False)
+            sockGame.connect_ex((self.host, self.portPlaying))
+            
+        except OSError as e:
+            print("ERROR ({}): Can't set up TCP socket: \n>>{}".format(self.host, e))
+            return False
+
+        print('STATUS ({}):{} : Connected to server'.format(self.host, self.portPlaying))
+        
+        self.sockManagPlaying = PlayerSocketManager(sockGame, self.host)
+        self.sockManagPlaying.connectionStart = self.tick
+        self.selec.register(sockGame, selectors.EVENT_READ | selectors.EVENT_WRITE, data=self.sockManagPlaying)
         return True
 
     def manage_server_found(self, key:selectors.SelectorKey, mask:int) -> None:
@@ -212,17 +222,17 @@ class Client:
         length = struct.unpack("!H", msg[:2])[0]
 
         if length > Client.MAX_MSG_LEN or len(msg) != 2 + length:
-            print("invalid UDP message")
+            print("ERROR : Message of invalid length.")
             return
 
         received = self.unpack_message(msg[2:])
 
         if received == None:
-            print('received random response from the UDP port, ignoring')
+            print("ERROR : Message is not JSON, ignoring")
             return
         
         if self.check_server_broadcast_response_valid(received.dict) == False:
-            print('received erroneous response from the UDP port, ignoring')
+            print('ERROR : JSON response is not properly structured, ignoring')
             return
 
         self.inbox.append(received)
@@ -230,7 +240,7 @@ class Client:
         self.host = received.dict['host']
         self.state = Client.STATE_FOUND
 
-        print('NEW VALID UDP MESSAGE FROM {} : {}'.format(addr, received))
+        print('INCOMING ({}) : NEW VALID UDP MESSAGE {}'.format(addr, received))
 
         return
 
@@ -246,7 +256,7 @@ class Client:
             #decode the message length from big endian to int
 
             if message_length > Client.MAX_MSG_LEN:
-                print('Incoming message is too big. Closing connection')
+                print("ERROR : Message is too big. Closing connection")
                 self.state = Client.STATE_ENDING
                 break
 
@@ -261,10 +271,10 @@ class Client:
             if incomingMessage != None:
                 self.inbox.append(incomingMessage)
                 self.reset_timeout()
-                print('new message {}'.format(incomingMessage))
+                print('STATUS : New message to interpret {}'.format(incomingMessage))
             else:
                 #if we received an invalid message, stop everything
-                print('invalid message from server')
+                print('STATUS : Invalid message from server, stopping')
                 self.state = Client.STATE_ENDING
 
         return
@@ -274,13 +284,6 @@ class Client:
         sock:socket.socket = key.fileobj
         data:PlayerSocketManager = key.data
         
-        if data.connected:
-            if self.tick - data.lastPing > Client.TIMEOUT_THRESHOLD:
-                print("Idle timeout")
-                self.close_connection(sock)
-                self.state = Client.STATE_ENDING
-                return
-
         if mask & selectors.EVENT_READ:
             try:
                 recv_data = sock.recv(1024)  #read what has been sent
@@ -289,11 +292,11 @@ class Client:
             
             if recv_data:   #if the data is to read
                 data.inboxStr += recv_data
-                print('recieving {} from {}'.format(recv_data, data.addr))
+                print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
                 self.parsePlayerInbox(sock, data)
 
             else:           #if the socket is closing
-                print(f"Closing connection to {data.addr}")
+                print("LEAVING ({}): Server stopped, stopping".format(data.addr))
                 
                 self.close_connection(sock)
                 self.state = Client.STATE_ENDING
@@ -304,7 +307,7 @@ class Client:
         
             if not data.connected:
                 if self.tick - data.connectionStart > Client.TIMEOUT_THRESHOLD:
-                    print('Connection Timeout')
+                    print('STATUS ({}): Connection Timeout, stopping'.format(data.addr))
                     self.close_connection(sock)
                     self.state = Client.STATE_ENDING
                     return
@@ -312,23 +315,23 @@ class Client:
                 err = sock.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
 
                 if err == 0:
-                    print("Connected!")
+                    print("STATUS ({}): Connected!".format(data.addr))
                     data.connected = True
                     data.lastPing = self.tick
                     self.set_selector_events(sock, selectors.EVENT_READ, data)
                 else:
-                    print("Connection failed")
+                    print("STATUS ({}): Couldn't connect, stopping".format(data.addr))
                     self.close_connection(sock)
                     self.state = Client.STATE_ENDING
                     return
 
             if data.outboxStr and data.connected:
-                print(f"Echoing {data.outboxStr!r} to {data.addr}")
+                print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
 
                 try:
                     sent = sock.send(data.outboxStr)  # Should be ready to write
                 except (BlockingIOError, ConnectionResetError, OSError) as e:
-                    print('Error when sending {}'.format(e))
+                    print("ERROR ({}) : Couldn't send, stopping \n>>{}".format(data.addr, e))
                     self.close_connection(sock)
                     self.state = Client.STATE_ENDING
                     return
@@ -367,7 +370,9 @@ class Client:
         return
 
     def run(self):
-        events = self.selec.select(timeout=0.1)
+
+        events = self.selec.select(timeout=self.selecTimeout)
+        
         for key, mask in events:
             self.manage_socket_event(key, mask)
         
@@ -377,15 +382,20 @@ class Client:
                 self.sockBroadcast = None
             self.setup_game_socket()
             self.state = Client.STATE_LOBBY
+        
+        if self.sockManagPlaying != None and self.sockManagPlaying.connected:
+            if self.tick - self.sockManagPlaying.lastPing > Client.TIMEOUT_THRESHOLD:
+                print("STATUS : Timeout, stopping")
+                self.close_connection(self.sockManagPlaying.socket)
+                self.state = Client.STATE_ENDING
 
         if self.state == Client.STATE_ENDING:
-            self.close_network()
             raise RuntimeError('The server stopped, or communication is erroneous')
 
         if self.state == Client.STATE_SEARCHING and self.tick % Client.SEARCH_INTERVAL == 0:
             self.search_server()
 
-        if self.state == Client.STATE_GAME and self.tick % Client.PING_INTERVAL == 0:
+        if self.state in (Client.STATE_GAME, Client.STATE_LOBBY) and self.tick % Client.PING_INTERVAL == 0:
             info = {}
             info['player'] = -1
             self.outbox.append(pg.event.Event(UserEvents.PING, info))
@@ -399,19 +409,22 @@ class Client:
         if self.sockManagPlaying != None:
             self.sockManagPlaying.lastPing = self.tick
 
-def main() -> None:
-    client = Client()
+def main(isMainScript:bool):
+    client = Client(isMainScript)
+    client.state = Client.STATE_SEARCHING
 
     try:
         while True:
             client.run()
 
-    except (KeyboardInterrupt, RuntimeError) as e:
-        print("Exiting ({})...".format(e))
+    except (KeyboardInterrupt, RuntimeError):
+        print("Exiting...")
 
     finally:
         client.close_network()
 
     return
 
-main()
+if __name__ == '__main__':
+    main(1)
+#python -m game.core.client

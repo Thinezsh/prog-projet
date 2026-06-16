@@ -4,7 +4,7 @@ import time
 import json
 import pygame as pg
 import struct
-from .user_events import UserEvents
+from user_events import UserEvents
 
 class BroadcastSocketManager():
     '''broadcast socket manager class'''
@@ -46,6 +46,7 @@ class Server():
         self.portSearching = 5001
 
         self.seed = 123456789
+        self.sizeGrid = (16, 16)
 
         self.players:list[PlayerSocketManager] = []
 
@@ -82,7 +83,7 @@ class Server():
         try:
             eventMessage:dict = json.loads(msg.decode("utf-8"))
         except Exception as e:
-            print("Bad message:", e)
+            print("ERROR : Bad message ({})\n>>".format(msg, e))
             return
 
         eventType = eventMessage.get('eventType', None)
@@ -93,8 +94,10 @@ class Server():
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.CARD_PHASE_END | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD:
                 return pg.event.Event(eventType, eventMessage)
+            case UserEvents.PING:
+                return pg.event.Event(eventType, eventMessage)
             case _:
-                print('Bad message contents : no type')
+                print('ERROR : Bad message contents, no type ({})'.format(msg))
                 return
 
         return 
@@ -130,10 +133,10 @@ class Server():
             lsock.bind((host, self.portSearching))
             lsock.setblocking(False)
         except OSError as e:
-            print("Error while setting up broadcast signal socket {}".format(e))
+            print("ERROR ({}): Can't set up broadcast signal socket \n>>({})".format(host, e))
             return False
 
-        print("Listening for broadcast signals on {}".format((host, self.portSearching)))
+        print("STATUS (__.__.__.__):{} : Listening for broadcast signals".format(self.portSearching))
 
         self.selec.register(lsock, selectors.EVENT_READ, data=BroadcastSocketManager())
 
@@ -152,10 +155,10 @@ class Server():
             lsock.setblocking(False)
             #listen for new connections without blocking
         except OSError as e:
-            print(f"Error setting up TCP socket: {e}")
+            print("ERROR ({}): Can't set up TCP socket: \n>>{}".format(self.host, e))
             return False
 
-        print('Started playing socket at {}:{}'.format(self.host, self.portPlaying))
+        print('STATUS ({}):{} : Listening for players'.format(self.host, self.portPlaying))
         self.selec.register(lsock, selectors.EVENT_READ, data=None)
         #the data value being None helps us discern it from the broadcast socket and the players' sockets.
         return True
@@ -167,7 +170,7 @@ class Server():
             sock.close()
         except KeyError as e:
             #if the selecor was unregistered somewhere else beforehand
-            print('socket already closed {}'.format(e))
+            print('ERROR : socket already closed\n>>{}'.format(e))
         return None
     
     def close_network(self) -> None:
@@ -183,14 +186,16 @@ class Server():
     def notify_searcher(self, key:selectors.SelectorKey, mask:int) -> None:
         '''informs the searching client of the server's details'''
         sock = key.fileobj
+        print('UDP SOCKET NOTIFICATION')
         try:
             data, addr = sock.recvfrom(1024)
         except BlockingIOError:
             return
 
-        print(f"Received discovery request from {addr}: {data.decode(errors='ignore')}")
+        print("JOINING ({}) : Request {}".format(addr, data.decode(errors='ignore')))
 
         if data != Server.DISCOVERY_STRING or self.state != Server.STATE_LOBBY:
+            print("LEAVING ({}) : Invalid request, or game already running")
             return None
         #check if packet was meant for us, or if we're available
 
@@ -200,9 +205,12 @@ class Server():
         info['playerNum'] = len(self.players)
         info['host'] = self.host
         info['seed'] = self.seed
+        info['sizeGrid'] = self.sizeGrid
         messageToSend = pg.event.Event(UserEvents.MAP_INFO, info)
         
         sock.sendto(self.pack_message(messageToSend), addr)
+        
+        print("SENDING ({}) : {}".format(addr, self.pack_message(messageToSend)))
 
         return
     
@@ -216,15 +224,17 @@ class Server():
             #unless of race conditions, improbable circumstances
             return
         
+        print("JOINING ({}) : player wants to join".format(addr))
+
         # Game already running → refuse connection
         if self.state != Server.STATE_LOBBY or len(self.players) >= Server.MAX_PLAYERS:
-            print(f"Refusing connection from {addr} (game already in progress)")
+            print("LEAVING ({}) : Refusing connection (game full or already in progress)".format(addr))
             conn.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
             #Instead of the normal TCP handshake on closing connection, and sends a TCP RST instead, showing an error on the client
             conn.close()    #Accepting and immediately closing the socket
             return
 
-        print(f"Accepted connection from {addr}")
+        print("JOINING ({}) : Accepted connection".format(addr))
 
         conn.setblocking(False)
 
@@ -254,7 +264,7 @@ class Server():
             #decode the message length from big endian to int
 
             if message_length > Server.MAX_MSG_LEN:
-                print('Incoming message is too big. Closing connection')
+                print("ERROR : Message is too big.")
                 self.state = Server.STATE_ENDING
                 break
 
@@ -269,9 +279,11 @@ class Server():
 
             if incomingMessage != None:
                 self.inbox.append(incomingMessage)
-                print('new message {}'.format(incomingMessage))
+                print('STATUS : New message to interpret {}'.format(incomingMessage))
             else:
-                self.state = self.STATE_ENDING
+                #if we received an invalid message, stop everything
+                print('STATUS : Invalid message from client, stopping')
+                self.state = Server.STATE_ENDING
 
         return
 
@@ -288,11 +300,11 @@ class Server():
             
             if recv_data:   #if the data is to read
                 data.inboxStr += recv_data
-                print('recieving {} from {}'.format(recv_data, data.addr))
+                print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
                 self.parsePlayerInbox(sock, data)
 
             else:           #if the socket is closing
-                print(f"Closing connection to {data.addr}")
+                print("LEAVING ({}): Player left".format(data.addr))
                 
                 self.close_connection(sock)
                 self.players.remove(data)
@@ -303,12 +315,12 @@ class Server():
         
         if mask & selectors.EVENT_WRITE:
             if data.outboxStr:
-                print(f"Echoing {data.outboxStr!r} to {data.addr}")
+                print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
 
                 try:
                     sent = sock.send(data.outboxStr)  # Should be ready to write
                 except (BlockingIOError, ConnectionResetError, OSError) as e:
-                    print('Error when sending {}'.format(e))
+                    print("ERROR ({}) : Couldn't send \n>>{}".format(data.addr, e))
                     return
                 
                 data.outboxStr = data.outboxStr[sent:]
@@ -373,7 +385,7 @@ class Server():
                 earliestEvent.dict['eventType'] = UserEvents.PONG
                 self.outbox.append(pg.event.Event(UserEvents.PONG, earliestEvent.dict))
             case _:
-                print('INBOX WITH UNKNOWN EVENT {}'.format(eventType))
+                print('ERROR : INBOX WITH UNKNOWN EVENT {}'.format(earliestEvent))
         return
     
     def broadcast_events(self) -> None:
@@ -387,7 +399,7 @@ class Server():
         #find the id of the player that has sent the event
 
         if eventPlayerId == None:
-            print('EVENT IN OUTBOX WITH INVALID DATA')
+            print('ERROR : EVENT IN OUTBOX WITH INVALID DATA {}'.format(earliestEvent))
             return
 
         playersToBroadcastTo = [sockManag for sockManag in self.players if sockManag.player != eventPlayerId]
@@ -407,17 +419,17 @@ class Server():
             self.manage_socket_event(key, mask)
         
         if self.state == Server.STATE_LOBBY:
-            if time.time() - self.timeSinceInit > 60:
+            if time.time() - self.timeSinceInit > 20:
                 self.state = Server.STATE_GAME
                 info = {}
                 info['player'] = -1
+                info['eventType'] = UserEvents.START_GAME
                 self.outbox.append(pg.event.Event(UserEvents.START_GAME, info))
 
         if len(self.inbox) != 0:
             self.process_events()
 
         if self.state == Server.STATE_ENDING:
-            self.close_network()
             raise RuntimeError('A player disconnected, or communication is erroneous')
         
         if len(self.outbox) != 0:

@@ -49,10 +49,11 @@ class UserEvents:
     CARD_DISCARD = pg.USEREVENT + 29            #TODO : Dealer -> Logic(web) (player:int, cards:list[int])
     CARD_DISCARD_GET = pg.USEREVENT + 30        #TODO : Logic(web) -> (player:int, eventType:int)
 
-    PLAYER_ADDED = pg.USEREVENT + 31            #TODO : Logic(web) -> Game (player, eventType) 
-    MAP_INFO = pg.USEREVENT + 32                #TODO : Logic(web) -> Game (eventType:int, playerNum, host, seed)
-    START_GAME = pg.USEREVENT + 33              #TODO : Logic(web) -> Game (eventType:int, player:int)
+    PLAYER_ADDED = pg.USEREVENT + 31            #Logic(web) -> Game (player, eventType)
+    MAP_INFO = pg.USEREVENT + 32                #Logic(web) -> Game (eventType:int, playerNum, host, seed, sizeGrid)
+    START_GAME = pg.USEREVENT + 33              #Logic(web) -> Game (eventType:int, player:int)
 
     PING = pg.USEREVENT + 34                    #WEB (player)
     PONG = pg.USEREVENT + 35                    #WEB (player)
     
+    NETWORK_ERROR = pg.USEREVENT + 36           #WEB -> Game
