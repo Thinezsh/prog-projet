@@ -73,7 +73,7 @@ class HandNode(BoxNode):
             case _:
                 pass
         return answer
-    
+
     def handle_move_response(self, action:pg.event.Event, context:dict) -> None:
         '''acts whenever the cards in our hand have been moved and released'''
 
@@ -91,7 +91,7 @@ class HandNode(BoxNode):
 
             if i == len(self.children):
                 raise IndexError('the card you just moved cant be found again')
-            
+
             offset = action.dict.get('offset')
 
             self.children.insert(i-offset, self.children.pop(i))
@@ -258,3 +258,10 @@ class HandNode(BoxNode):
         #then add outline
 
         return result
+
+    def draw(self, display:pg.Surface, context:dict) -> list[Node]:
+        children = super().draw(display,context)
+        children_length = len(children)
+        for c in range(children_length):
+            children[c].draw(display, context)
+        return []
