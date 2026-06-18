@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
 class Scene():
     '''A template for scenes, with collections of nodes to position, find and draw'''
-    
+
     #types of scenes
     QUIT = 0
     TITLE = 1
@@ -47,7 +47,7 @@ class Scene():
         }
 
         self.pointer = PointerNode(self, self.context)
-        
+
         self.game = game
 
         self.type:int = Scene.OTHER
@@ -56,7 +56,7 @@ class Scene():
 
         self.styleOnHover:int = 0
         #more attributes can be added to Scenes and Nodes for style and interactivity
-    
+
     def refresh(self, screen:Screen) -> None:
         '''template method to restart a scene when reopening them'''
         self.typeNext = self.type
@@ -67,9 +67,9 @@ class Scene():
         #update the mouse immediately
 
         self.reset_layout(screen)
-        
+
         return None
-    
+
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
@@ -86,7 +86,7 @@ class Scene():
                 pass
         self.pointer.handle(action, self.context)
         return answer
-    
+
     def handle_drag(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions related to dragging the mouse and returns an answer'''
         answer:None|pg.event.Event = None
@@ -145,13 +145,13 @@ class Scene():
     def draw(self) -> None:
         '''template method for drawing the scene and nodes. Painter's algorithm'''
         self.display.fill("#252525")
-        
+
         stack = self.children[:]
         #Take all children
         while len(stack):                                   #While elements to run remain
             node = stack.pop()                              #Take the last one, further back on the screen
             stack += node.draw(self.display, self.context)  #run it and get its children nodes
-        
+
         return None
 
             # debugging statement to check node hitboxes
@@ -176,7 +176,7 @@ class Scene():
         while len(stack):                               #While elements to run remain
             node = stack.pop()                          #Take the last one, further back on the screen
             stack += node.reset_layout(self.context)    #run it and get its children nodes
-        
+
         return None
 
     def get_element(self, point:tuple) -> Node|Scene:

@@ -58,7 +58,7 @@ class CharacterNode(Node):
         '''draws character on board directly instead of display'''
         context['boardRenderSurface'].blit(self.surface, self.position)
         return self.children
-    
+
     def contains(self, point:tuple):
         '''the board will manage tiles and characters'''
         return False

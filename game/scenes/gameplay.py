@@ -41,7 +41,7 @@ class GameScene(Scene):
         self.context['deckPosition'] = (0, 0)
         self.context['tileWidth'] = 10
         self.context['boardRenderSurface'] = None
-        
+
         sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
 
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
@@ -70,6 +70,8 @@ class GameScene(Scene):
         self.cardButtonsZone = GroupNode((77, 10), 'RELATIVE', (32, 96), 'ABSOLUTE', self.playerLocalHandZone, self.context)
         self.discardButton = ButtonNode(24, (0, 0), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
         self.discardButton.mouseUpFunc = self.discard_cards
+        self.discardButton = ButtonNode(24, (0, 48), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.discardButton.mouseUpFunc = self.ready_phase
 
         self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
@@ -106,6 +108,13 @@ class GameScene(Scene):
         '''button event to start discarding cards'''
         return pg.event.Event(UserEvents.CARD_DISCARD_REQUEST)
 
+    def ready_phase(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button event, but for ready round'''
+        print("I'm ready!")
+        return pg.event.Event(UserEvents.CARD_PHASE_END, {
+            "player": self.game.playerLocalIndex
+        })
+
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
         answer:None|pg.event.Event = None
@@ -116,7 +125,7 @@ class GameScene(Scene):
                 self.typeNext = Scene.SETTINGS
             case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.playerLocalHand.handle(action, self.context)
-            case UserEvents.BOARD_CLICK_RESPONSE:
+            case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET:
                 answer = self.boardAvatar.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)

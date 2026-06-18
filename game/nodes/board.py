@@ -62,9 +62,22 @@ class BoardNode(Node):
         match action.type:
             case UserEvents.BOARD_CLICK_RESPONSE:
                 answer = self.handle_click_response(action, context)
+            case UserEvents.BOARD_MOVE_GET:
+                answer = self.handle_move_get(action, context)
             case _:
                 pass
         return answer
+    
+    def handle_move_get(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''handle the move action given by another player'''
+        characterToMove:None|CharacterNode = next((characNode for characNode in self.children if characNode.character.id == action['targetId']), None)
+
+        if characterToMove == None:
+            return
+        
+        characterToMove.reset_layout()
+
+        return
 
     def handle_click_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''handle the response given by core.board to update display'''
