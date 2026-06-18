@@ -57,3 +57,5 @@ class UserEvents:
     PONG = pg.USEREVENT + 35                    #WEB (player)
 
     NETWORK_ERROR = pg.USEREVENT + 36           #WEB -> Game
+    PLAYER_READY_LOCAL = pg.USEREVENT + 37      #Scene -> Game
+    PLAYER_READY = pg.USEREVENT + 38            #Game -> WEB

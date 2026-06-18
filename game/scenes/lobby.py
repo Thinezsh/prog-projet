@@ -30,11 +30,28 @@ class LobbyScene(Scene):
         self.titleCaption = TextNode('LOBBY', 'title', 100, 'red', 'black', (50, 25), 'RELATIVE_CENTERED', self, self.context)
         #title
 
-        startButton = TextButtonNode('START', 'title', 50, 'red', 'black', (50, 60), 'RELATIVE_CENTERED', self, self.context)
-        startButton.mouseUpFunc = self.start_game
+        self.startButton = TextButtonNode('READY', 'title', 50, 'red', 'black', (50, 60), 'RELATIVE_CENTERED', self, self.context)
+        self.startButton.mouseUpFunc = self.be_ready
         #basic button to start up a game
 
-    def start_game(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+    def handle(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''Handles actions and gives back an answer'''
+        answer:None|pg.event.Event = None
+        match action.type:
+            case pg.QUIT:
+                self.typeNext = Scene.QUIT
+            case UserEvents.SCENE_OPEN_SETTINGS:
+                self.typeNext = Scene.SETTINGS
+            case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
+                answer = self.handle_drag(action)
+            case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
+                answer = self.handle_mouse(action)
+            case _:
+                pass
+        self.pointer.handle(action, self.context)
+        return answer
+
+    def be_ready(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''start the game'''
-        self.typeNext = Scene.GAMEPLAY
-        return None
+        
+        return pg.event.Event(UserEvents.PLAYER_READY_LOCAL)

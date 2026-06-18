@@ -159,12 +159,19 @@ class Game:
 
             case UserEvents.PONG:
                 print('pong')
+                self.logic.isClientConnected = True
 
             case UserEvents.START_GAME:
                 self.scene.typeNext = Scene.GAMEPLAY
 
             case UserEvents.PLAYER_ADDED:
                 self.players.append(Player())
+
+            case UserEvents.PLAYER_READY_LOCAL:
+                
+                if self.logic.isClientConnected == True and self.logic.hasClientReadied == False:
+                    self.logic.hasClientReadied = True
+                    self.logic.client.outbox.append(pg.event.Event(UserEvents.PLAYER_READY, action.dict))
 
             #Other events, ignored for now
             case _:

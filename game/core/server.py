@@ -49,6 +49,7 @@ class Server():
         self.sizeGrid = (16, 16)
 
         self.players:list[PlayerSocketManager] = []
+        self.playersReady:int = 0
 
         self.inbox:list[pg.event.Event] = []
         self.outbox:list[pg.event.Event] = []
@@ -97,6 +98,8 @@ class Server():
             case UserEvents.CARD_MOVE:
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.PING:
+                return pg.event.Event(eventType, eventMessage)
+            case UserEvents.PLAYER_READY:
                 return pg.event.Event(eventType, eventMessage)
             case _:
                 print('ERROR : Bad message contents, no type ({})'.format(msg))
@@ -387,6 +390,15 @@ class Server():
             case UserEvents.PING:
                 earliestEvent.dict['eventType'] = UserEvents.PONG
                 self.outbox.append(pg.event.Event(UserEvents.PONG, earliestEvent.dict))
+            case UserEvents.PLAYER_READY:
+                self.playersReady += 1
+                if self.playersReady == len(self.players):
+                    #If all players are ready, start the game
+                    self.state = Server.STATE_GAME
+                    info = {}
+                    info['player'] = -1
+                    info['eventType'] = UserEvents.START_GAME
+                    self.outbox.append(pg.event.Event(UserEvents.START_GAME, info))
             case _:
                 print('ERROR : INBOX WITH UNKNOWN EVENT {}'.format(earliestEvent))
         return
@@ -420,14 +432,6 @@ class Server():
         events = self.selec.select(timeout=0.1)
         for key, mask in events:
             self.manage_socket_event(key, mask)
-
-        if self.state == Server.STATE_LOBBY:
-            if time.time() - self.timeSinceInit > 20:
-                self.state = Server.STATE_GAME
-                info = {}
-                info['player'] = -1
-                info['eventType'] = UserEvents.START_GAME
-                self.outbox.append(pg.event.Event(UserEvents.START_GAME, info))
 
         if len(self.inbox) != 0:
             self.process_events()

@@ -22,6 +22,8 @@ class Logic():
         self.client:Client|None = None
         self.isClientActive = False
         self.isClientReady = False  #used for making client run every other frame
+        self.isClientConnected = False
+        self.hasClientReadied = False
 
         self.game = game
 
@@ -30,6 +32,8 @@ class Logic():
         self.client = Client(False)
         self.client.state = Client.STATE_SEARCHING
         self.isClientActive = True
+        self.isClientConnected = False
+        self.hasClientReadied = False
         return
     
     def stop_client(self) -> None:
@@ -38,6 +42,7 @@ class Logic():
             self.client.close_network()
         self.client = None
         self.isClientActive = False
+        self.hasClientReadied = False
         return
 
     def poll(self) -> list[pg.event.Event]:

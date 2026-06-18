@@ -77,6 +77,17 @@ class Board():
                 pass
         return answer
     
+    def handle_move_get(self, action:pg.event.Event) -> None:
+        '''handle a move event from another player'''
+        targetEntity:None|Character = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)
+
+        if targetEntity == None:
+            return
+        
+        targetEntity.position = action.dict['position']
+
+        return
+    
     def handle_move_response(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle move events sent by other players'''
         

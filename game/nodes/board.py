@@ -70,12 +70,12 @@ class BoardNode(Node):
     
     def handle_move_get(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''handle the move action given by another player'''
-        characterToMove:None|CharacterNode = next((characNode for characNode in self.children if characNode.character.id == action['targetId']), None)
+        characterToMove:None|CharacterNode = next((characNode for characNode in self.children if characNode.character.id == action.dict['targetId']), None)
 
         if characterToMove == None:
             return
         
-        characterToMove.reset_layout()
+        characterToMove.reset_layout(context)
 
         return
 
