@@ -148,9 +148,82 @@ class Dealer():
                 result = self.handle_discard_get(action)
             case UserEvents.CARD_DRAW_GET:
                 result = self.handle_draw_get(action)
+            case UserEvents.CARD_CONSUME_LOCAL:
+                result = self.handle_consume_local(action)
+            case UserEvents.CARD_CONSUME_RESPONSE:
+                result = self.handle_consume_response(action)
+            case UserEvents.CARD_CONSUME_GET:
+                result = self.handle_consume_get(action)
             case _:
                 pass
         return result
+    
+    def handle_consume_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle other people consuming cards'''
+        #(status:bool, player, eventType, modCard:int, solCard:int)
+        handToConsumeCardsFrom = self.find_card_hand(action.dict['modCard'])
+
+        idsOfHand = [card.id for card in handToConsumeCardsFrom.cards]
+
+        modCard = idsOfHand.index(action.dict['modCard'])
+        solCard = idsOfHand.index(action.dict['solCard'])
+
+        handToConsumeCardsFrom.cards[modCard].apply_modifier(handToConsumeCardsFrom.cards[solCard])
+
+        Deck.cards.insert(0, handToConsumeCardsFrom.cards.pop(modCard))
+        
+        return
+
+    def handle_consume_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''broadcast consume response'''
+        if action.dict['status'] == True:
+            action.dict['player'] = self.playerLocalIndex
+            return pg.event.Event(UserEvents.CARD_CONSUME, action.dict)
+        else:
+            return None
+
+    def handle_consume_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle consuming cards'''
+        cardsToDiscard = action.dict.get('cards')
+
+        info = {}
+        info['status'] = False
+        
+        if not (self.is_our_turn() and self.is_our_phase()):
+            return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
+
+        if len(cardsToDiscard) != 2:
+            return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
+        
+        handToManipulate = self.players[self.playerLocalIndex]
+        idsOfHand = [card.id for card in handToManipulate.cards]
+
+        firstCard = idsOfHand.index(cardsToDiscard[0])
+        secondCard = idsOfHand.index(cardsToDiscard[1])
+
+        if isinstance(handToManipulate.cards[firstCard], ModifierCard) and isinstance(handToManipulate.cards[secondCard], SoldierCard):
+            modCard = firstCard
+            info['modCard'] = cardsToDiscard[0]
+            solCard = secondCard
+            info['solCard'] = cardsToDiscard[1]
+        elif isinstance(handToManipulate.cards[firstCard], SoldierCard) and isinstance(handToManipulate.cards[secondCard], ModifierCard):
+            solCard = firstCard
+            info['solCard'] = cardsToDiscard[0]
+            modCard = secondCard
+            info['modCard'] = cardsToDiscard[1]
+        else:
+            return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
+        
+        handToManipulate.cards[modCard].apply_modifier(handToManipulate.cards[solCard])
+        #apply the modifier to the card
+
+        Deck.cards.insert(0, handToManipulate.cards.pop(modCard))
+        
+        info['status'] = True
+
+        print('eiubzeipubz', info)
+
+        return pg.event.Event(UserEvents.CARD_CONSUME_RESPONSE, info)
     
     def handle_discard_get(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles other players' discard'''
@@ -166,7 +239,7 @@ class Dealer():
 
         for id in action.dict['cards']:
             indexOfCardToRemove = idsOfHand.index(id)
-            handToDiscardCardsFrom.cards.pop(indexOfCardToRemove)
+            Deck.cards.insert(0, handToDiscardCardsFrom.cards.pop(indexOfCardToRemove))
             idsOfHand.pop(indexOfCardToRemove)
 
         return None

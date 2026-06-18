@@ -128,11 +128,11 @@ class Game:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
-            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_DRAW_GET:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_CONSUME_LOCAL | UserEvents.CARD_CONSUME_GET:
                 answer = self.dealer.handle(action)
 
             #event that needs to be handled by both dealer and scene
-            case UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
+            case UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE | UserEvents.CARD_CONSUME_RESPONSE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
 
@@ -158,12 +158,12 @@ class Game:
                 answer = self.board.handle(action)
                 self.scene.handle(action)
 
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_CONSUME_REQUEST:
                 answer = self.sceneList[Scene.GAMEPLAY].handle(action)
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END | UserEvents.BOARD_PHASE_END:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END | UserEvents.BOARD_PHASE_END | UserEvents.CARD_CONSUME:
                 self.logic.client.outbox.append(action)
 
             case UserEvents.NETWORK_ERROR:

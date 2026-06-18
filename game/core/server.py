@@ -94,7 +94,7 @@ class Server():
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.CARD_PHASE_END | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD:
                 return pg.event.Event(eventType, eventMessage)
-            case UserEvents.CARD_MOVE:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_CONSUME:
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.PING:
                 return pg.event.Event(eventType, eventMessage)
@@ -386,6 +386,9 @@ class Server():
             case UserEvents.CARD_DISCARD:
                 earliestEvent.dict['eventType'] = UserEvents.CARD_DISCARD_GET
                 self.outbox.append(pg.event.Event(UserEvents.CARD_DISCARD_GET, earliestEvent.dict))
+            case UserEvents.CARD_CONSUME:
+                earliestEvent.dict['eventType'] = UserEvents.CARD_CONSUME_GET
+                self.outbox.append(pg.event.Event(UserEvents.CARD_CONSUME_GET, earliestEvent.dict))
             case UserEvents.PING:
                 earliestEvent.dict['eventType'] = UserEvents.PONG
                 self.outbox.append(pg.event.Event(UserEvents.PONG, earliestEvent.dict))

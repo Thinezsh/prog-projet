@@ -68,11 +68,37 @@ class HandNode(BoxNode):
                 self.handle_draw_response(action, context)
             case UserEvents.CARD_DISCARD_REQUEST:
                 answer = self.handle_discard_request(action, context)
+            case UserEvents.CARD_CONSUME_REQUEST:
+                answer = self.handle_consume_request(action, context)
             case UserEvents.CARD_DISCARD_RESPONSE:
                 self.handle_discard_response(action, context)
+            case UserEvents.CARD_CONSUME_RESPONSE:
+                self.handle_consume_response(action, context)
             case _:
                 pass
         return answer
+    
+    def handle_consume_response(self, action:pg.event.Event, context:dict) -> None:
+        if action.dict['status'] == False:
+            return
+        
+        idsOfHand = [cNode.card.id for cNode in self.children]
+        modCard = idsOfHand.index(action.dict['modCard'])
+        solCard = idsOfHand.index(action.dict['solCard'])
+
+        self.children.pop(modCard)
+
+        self.reset_layout(context)
+
+        return
+
+    def handle_consume_request(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''get all cards marked as consumed and transmit the data to dealer'''
+        discarded_cards:list[int] = [cardNode.card.id for cardNode in self.children if cardNode.state == CardNode.STATE_SELECTED]
+        info = {}
+        info['cards'] = discarded_cards
+
+        return pg.event.Event(UserEvents.CARD_CONSUME_LOCAL, info)
 
     def handle_move_response(self, action:pg.event.Event, context:dict) -> None:
         '''acts whenever the cards in our hand have been moved and released'''

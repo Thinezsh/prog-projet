@@ -103,7 +103,7 @@ class Client:
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.BOARD_PHASE_END_GET | UserEvents.BOARD_MOVE_GET | UserEvents.BOARD_SUMMON_GET:
                 return pg.event.Event(eventType, eventMessage)
-            case UserEvents.CARD_PHASE_END_GET | UserEvents.CARD_MOVE_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_DISCARD_GET:
+            case UserEvents.CARD_PHASE_END_GET | UserEvents.CARD_MOVE_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_CONSUME_GET:
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.PONG:
                 return pg.event.Event(eventType, eventMessage)

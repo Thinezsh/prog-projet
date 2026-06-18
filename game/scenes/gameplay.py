@@ -141,7 +141,7 @@ class GameScene(Scene):
                 self.typeNext = Scene.QUIT
             case UserEvents.SCENE_OPEN_SETTINGS:
                 self.typeNext = Scene.SETTINGS
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_DISCARD_RESPONSE | UserEvents.CARD_CONSUME_REQUEST | UserEvents.CARD_CONSUME_RESPONSE:
                 answer = self.playerLocalHand.handle(action, self.context)
             case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET:
                 answer = self.boardAvatar.handle(action, self.context)
