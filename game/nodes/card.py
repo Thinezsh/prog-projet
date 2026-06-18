@@ -18,6 +18,8 @@ class CardNode(Node):
     carte_base:pg.Surface = None
     carte_border:pg.Surface = None
 
+    font:pg.freetype.Font = None
+
     suit_color = {
         SoldierCard.SUIT_SPADES:    "#5b66b2",
         SoldierCard.SUIT_HEARTS:    "#b2625b",
@@ -60,6 +62,7 @@ class CardNode(Node):
             CardNode.carte_back = pg.image.load(resources.image('carte_back.png'))
             CardNode.carte_base = pg.image.load(resources.image('carte_base.png'))
             CardNode.carte_border = pg.image.load(resources.image('carte_border.png'))
+            CardNode.font = pg.freetype.Font(resources.font("main.ttf"))
 
         return None
 
@@ -181,10 +184,35 @@ class SoldierCardNode(CardNode):
         surface = CardNode.carte_base.copy()
         surface.fill(CardNode.suit_color[card.suit], None, pg.BLEND_RGBA_MULT)
         face = ""
+        icon = ""
+
+        # infos
+        rank_text = self.font.render(f"{card.data.weapon_type}", pg.Color("#000000bb"), None, size=32)[0]
+        atktext = self.font.render(f"{card.data.attack}", pg.Color("#000000bb"), None, size=16)[0]
+        deftext = self.font.render(f"{card.data.defense}", pg.Color("#000000bb"), None, size=16)[0]
+        spdtext = self.font.render(f"{card.data.speed}", pg.Color("#000000bb"), None, size=16)[0]
+        rantext = self.font.render(f"{card.data.range}", pg.Color("#000000bb"), None, size=16)[0]
+        surface.blit(atktext, (96,8))
+        surface.blit(deftext, (100,22))
+        surface.blit(spdtext, (123,8))
+        surface.blit(rantext, (127,22))
+        surface.blit(rank_text, (16,16))
+
         if card.suit == SoldierCard.SUIT_HEARTS: #and card.id < 0:
             face = "kinghearts_face.png"
+            icon = "symbol_hearts.png"
         if card.suit == SoldierCard.SUIT_SPADES:
             face = "kingspades_face.png"
+            icon = "symbol_spades.png"
+        if card.suit == SoldierCard.SUIT_DIAMONDS:
+            face = "kingdiamonds_face.png"
+            icon = "symbol_diamonds.png"
+        if card.suit == SoldierCard.SUIT_CLUBS:
+            face = "kingclubs_face.png"
+            icon = "symbol_clubs.png"
+        if icon != "":
+            iconimage = pg.image.load(resources.image(icon)).convert_alpha()
+            surface.blit(iconimage, (0,0))
         if face != "":
             kingface = pg.image.load(resources.image(face))
             kingface.blit(surface, (0, 0))
