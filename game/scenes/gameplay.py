@@ -149,5 +149,7 @@ class GameScene(Scene):
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.handle_mouse(action)
+            case _:
+                pass
         self.pointer.handle(action, self.context)
         return answer

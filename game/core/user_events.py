@@ -35,14 +35,14 @@ class UserEvents:
 
     CARD_DRAW_LOCAL = pg.USEREVENT + 22         #CardNode -> Game -> Dealer ()
     CARD_DRAW_RESPONSE = pg.USEREVENT + 23      #Dealer -> Game -> HandNode, Dealer (status:bool)
-    CARD_DRAW = pg.USEREVENT + 24               #TODO : Dealer -> Logic(web) (player:int)
-    CARD_DRAW_GET = pg.USEREVENT + 25           #TODO : Logic(web) -> (player:int, eventType:int)
+    CARD_DRAW = pg.USEREVENT + 24               #Dealer -> Logic(web) (player:int)
+    CARD_DRAW_GET = pg.USEREVENT + 25           #Logic(web) -> (player:int, eventType:int)
 
     CARD_DISCARD_REQUEST = pg.USEREVENT + 26    #ButtonNode -> Game -> HandNode
     CARD_DISCARD_LOCAL = pg.USEREVENT + 27      #HandNode -> Game -> Dealer (cards:list[int])
     CARD_DISCARD_RESPONSE = pg.USEREVENT + 28   #Dealer -> Game -> Dealer, HandNode (status:bool, cards:list[int])
-    CARD_DISCARD = pg.USEREVENT + 29            #TODO : Dealer -> Logic(web) (player:int, cards:list[int])
-    CARD_DISCARD_GET = pg.USEREVENT + 30        #TODO : Logic(web) -> (player:int, eventType:int)
+    CARD_DISCARD = pg.USEREVENT + 29            #Dealer -> Logic(web) (player:int, cards:list[int])
+    CARD_DISCARD_GET = pg.USEREVENT + 30        #Logic(web) -> (player:int, eventType:int)
 
     PLAYER_ADDED = pg.USEREVENT + 31            #Logic(web) -> Game (player, eventType)
     MAP_INFO = pg.USEREVENT + 32                #Logic(web) -> Game (eventType:int, playerNum, host, seed, sizeGrid)
@@ -66,7 +66,7 @@ class UserEvents:
     BOARD_SUMMON = pg.USEREVENT + 53            #TODO : Game -> WEB
     BOARD_SUMMON_GET = pg.USEREVENT + 48        #TODO : Logic(web) -> Board
 
-    BOARD_PHASE_END_LOCAL = pg.USEREVENT + 49   #TODO : Scene -> Board
-    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#TODO : Board -> Scene, Board
-    BOARD_PHASE_END = pg.USEREVENT + 51         #TODO : Game -> WEB
-    BOARD_PHASE_END_GET = pg.USEREVENT + 52      #TODO : Logic(web) -> Game
+    BOARD_PHASE_END_LOCAL = pg.USEREVENT + 49   #Scene -> Board
+    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#Board -> Scene, Board (status)
+    BOARD_PHASE_END = pg.USEREVENT + 51         #Game -> WEB (status, player)
+    BOARD_PHASE_END_GET = pg.USEREVENT + 52     #Logic(web) -> Game (eventType, status, player)

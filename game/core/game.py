@@ -124,11 +124,11 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.BOARD_CLICK_LOCAL:
+            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.BOARD_PHASE_END_LOCAL:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
-            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_DRAW_GET:
                 answer = self.dealer.handle(action)
 
             #event that needs to be handled by both dealer and scene
@@ -141,6 +141,13 @@ class Game:
                     self.turn += 1
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
+            
+            case UserEvents.BOARD_PHASE_END_RESPONSE:
+                if action.dict['status'] == True:
+                    self.turn += 1
+                answer = self.board.handle(action)
+                self.scene.handle(action)
+            #events that need to be handled by both Game, Dealer/Game, and Scene
             
             case UserEvents.CARD_PHASE_END_GET | UserEvents.BOARD_PHASE_END_GET:
                 self.turn += 1
@@ -156,7 +163,7 @@ class Game:
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END | UserEvents.BOARD_PHASE_END:
                 self.logic.client.outbox.append(action)
 
             case UserEvents.NETWORK_ERROR:
@@ -176,6 +183,7 @@ class Game:
 
             case UserEvents.PLAYER_ADDED:
                 self.players.append(Player())
+                self.numPlayers += 1
 
             case UserEvents.PLAYER_READY_LOCAL:
                 
@@ -219,13 +227,6 @@ class Game:
         #self.random.seed(self.seed)
         #we should be given a number from host to set the seed
         #so that the next instructions give a matching result to all players
-
-        '''self.players = [Player(), Player(), Player()]
-        #we should also get a player list sometime before from the host
-        self.playerLocalIndex = len(self.players)
-        local_player = Player()
-        self.players.append(local_player)
-        self.numPlayers = len(self.players)'''
 
         self.board = Board(self, self.sizeGrid, self.sizeImg)
         self.board.generate_world(self.random)

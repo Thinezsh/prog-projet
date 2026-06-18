@@ -73,10 +73,39 @@ class Board():
                 answer = self.handle_click_response(action)
             case UserEvents.BOARD_MOVE_GET:
                 answer = self.handle_move_get(action)
+            case UserEvents.BOARD_PHASE_END_LOCAL:
+                answer = self.handle_phase_end_local(action)
+            case UserEvents.BOARD_PHASE_END_RESPONSE:
+                answer = self.handle_phase_end_response(action)
             case _:
                 pass
         return answer
     
+    def handle_phase_end_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle the local player ending board phase'''
+        info = {}
+        
+        if self.is_our_turn() and self.is_our_phase():
+            info['status'] = True
+        else:
+            info['status'] = False
+
+        return pg.event.Event(UserEvents.BOARD_PHASE_END_RESPONSE, info)
+
+    def handle_phase_end_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''see if we need to broadcast the board turn end'''
+        action.dict['player'] = self.playerLocalIndex
+        if action.dict['status'] == True:
+            allies = [charac for charac in self.entities if charac.card.team_id == self.playerLocalIndex]
+            print(allies)
+            for ally in allies:
+                ally.actionnable = True
+            #after the player ended their turn, their units can move again, but it's not their turn anymore
+
+            return pg.event.Event(UserEvents.BOARD_PHASE_END, action.dict)
+        else:
+            return None
+
     def handle_move_get(self, action:pg.event.Event) -> None:
         '''handle a move event from another player'''
         targetEntity:None|Character = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)

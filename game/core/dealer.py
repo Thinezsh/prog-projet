@@ -144,9 +144,40 @@ class Dealer():
                 result = self.handle_phase_end_local(action)
             case UserEvents.CARD_PHASE_END_RESPONSE:
                 result = self.handle_phase_end_response(action)
+            case UserEvents.CARD_DISCARD_GET:
+                result = self.handle_discard_get(action)
+            case UserEvents.CARD_DRAW_GET:
+                result = self.handle_draw_get(action)
             case _:
                 pass
         return result
+    
+    def handle_discard_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles other players' discard'''
+        print(action.dict)
+        handToDiscardCardsFrom = self.find_card_hand(action.dict['cards'][0])
+
+        print('aoufoaeb', action.dict)
+
+        if handToDiscardCardsFrom == None:
+            return
+
+        idsOfHand = [card.id for card in handToDiscardCardsFrom.cards]
+
+        for id in action.dict['cards']:
+            indexOfCardToRemove = idsOfHand.index(id)
+            handToDiscardCardsFrom.cards.pop(indexOfCardToRemove)
+            idsOfHand.pop(indexOfCardToRemove)
+
+        return None
+    
+    def handle_draw_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handles other players' draw'''
+        handInQuestion = self.players[action.dict['player']]
+        
+        handInQuestion.cards.append(Deck.cards.pop())
+        
+        return None
     
     def handle_phase_end_local(self, action) -> None|pg.event.Event:
         '''handle player wanting to end phase'''
@@ -272,7 +303,9 @@ class Dealer():
             info['status'] = False
         else:
             info['status'] = True
+            print([card.id for card in cardHand.cards])
             cardHand.cards.append(Deck.cards.pop())
+            print([card.id for card in cardHand.cards])
 
         return pg.event.Event(UserEvents.CARD_DRAW_RESPONSE, info)
 
