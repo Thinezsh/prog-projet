@@ -137,7 +137,7 @@ class Game:
                 self.scene.handle(action)
 
             #event that needs to be handled by both board and scene
-            case UserEvents.BOARD_CLICK_RESPONSE:
+            case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET:
                 answer = self.board.handle(action)
                 self.scene.handle(action)
 

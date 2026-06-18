@@ -24,7 +24,7 @@ class UserEvents:
     BOARD_CLICK_LOCAL = pg.USEREVENT + 10       #BoardNode -> Game -> Board (position:tuple, targetId:int)
     BOARD_CLICK_RESPONSE = pg.USEREVENT + 11    #Board -> Game -> BoardNode (targetId:None|int, status:str[none, select, move, unselect])
     BOARD_MOVE = pg.USEREVENT + 12              #Board -> Game -> Logic(web) (player:int, targetId:None|int, status:str[none, select, move, unselect])
-    BOARD_MOVE_GET = pg.USEREVENT + 13          #TODO : Logic(web) -> Game -> Board (player:int, eventType:int)
+    BOARD_MOVE_GET = pg.USEREVENT + 13          #Logic(web) -> Game -> Board (player:int, eventType:int, targetId:None|int, status:str[none, select, move, unselect], [position:tuple])
 
     BOARD_SUMMON = pg.USEREVENT + 14            #TODO : UNFINISHED (player:int)
     BOARD_SUMMON_GET = pg.USEREVENT + 15        #TODO : Logic(web) -> (player:int, eventType:int)

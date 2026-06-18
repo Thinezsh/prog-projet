@@ -71,10 +71,24 @@ class Board():
                 answer = self.handle_click(action)
             case UserEvents.BOARD_CLICK_RESPONSE:
                 answer = self.handle_click_response(action)
+            case UserEvents.BOARD_MOVE_GET:
+                answer = self.handle_move_get(action)
             case _:
                 pass
         return answer
     
+    def handle_move_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle move events sent by other players'''
+        
+        targetEntity:None|Character = next((entity for entity in self.entities if entity.id == action['targetId']), None)
+
+        if action['status'] != 'move' or targetEntity == None:
+            return
+        
+        targetEntity.position = action['position']
+
+        return
+
     def handle_click(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handles a click from the user'''
         is_at_position = lambda entity : entity.position[0] == action.dict['position'][0] and entity.position[1] == action.dict['position'][1]
