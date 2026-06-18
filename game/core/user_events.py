@@ -10,13 +10,13 @@ class UserEvents:
     #custom screen events
     TOGGLE_FULLSCREEN = pg.USEREVENT + 4        #Any -> Screen ()
     TOGGLE_ASPECT_RATIO = pg.USEREVENT + 5      #Any -> Screen ()
-    
+
     #custom scene events
     SCENE_OPEN_SETTINGS = pg.USEREVENT + 6      #Any -> Scene ()
-    
+
     SCENE_CARD_MOVE = pg.USEREVENT + 7          #CardNode -> Game -> HandNode (card:int, towards:str)
     #this action is called whenever the local player drags a card onto another card's slot. superficial
-    
+
     #custom map events
     BOARD_PHASE_END = pg.USEREVENT + 8          #TODO : Game -> Logic(web) (player:int, eventType:int)
     BOARD_PHASE_END_GET = pg.USEREVENT + 9      #TODO : Logic(web) -> Game (player:int, eventType:int)
@@ -32,12 +32,12 @@ class UserEvents:
     #custom card events
     CARD_PHASE_END = pg.USEREVENT + 16          #TODO : UNFINISHED (player:int)
     CARD_PHASE_END_GET = pg.USEREVENT + 17      #TODO : Logic(web) -> (player:int, eventType:int)
-    
+
     CARD_MOVE_LOCAL = pg.USEREVENT + 18         #CardNode -> Game -> Dealer (card:int, offset:int)
-    CARD_MOVE_RESPONSE = pg.USEREVENT + 19      #Dealer -> HandNode, Dealer (status:bool, offset:int)
-    CARD_MOVE = pg.USEREVENT + 20               #TODO : Dealer -> Logic(web) (player:int, offset:int) #needs the card that was moved
+    CARD_MOVE_RESPONSE = pg.USEREVENT + 19      #Dealer -> HandNode, Dealer (status:bool, card:int, offset:int)
+    CARD_MOVE = pg.USEREVENT + 20               #TODO : Dealer -> Logic(web) (player:int, card:int, offset:int) #needs the card that was moved
     CARD_MOVE_GET = pg.USEREVENT + 21           #TODO : Logic(web) -> (player:int, eventType:int)
-    
+
     CARD_DRAW_LOCAL = pg.USEREVENT + 22         #CardNode -> Game -> Dealer ()
     CARD_DRAW_RESPONSE = pg.USEREVENT + 23      #Dealer -> Game -> HandNode, Dealer (status:bool)
     CARD_DRAW = pg.USEREVENT + 24               #TODO : Dealer -> Logic(web) (player:int)
@@ -55,5 +55,5 @@ class UserEvents:
 
     PING = pg.USEREVENT + 34                    #WEB (player)
     PONG = pg.USEREVENT + 35                    #WEB (player)
-    
+
     NETWORK_ERROR = pg.USEREVENT + 36           #WEB -> Game

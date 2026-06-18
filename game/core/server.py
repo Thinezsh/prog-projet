@@ -63,7 +63,7 @@ class Server():
     def set_selector_events(self, sock:socket.socket, events:int, data:PlayerSocketManager):
         '''modify what the selector listens for in a socket'''
         self.selec.modify(sock, events, data=data)
-    
+
     def queue_message(self, sock:socket.socket, message:bytes, data:PlayerSocketManager):
         '''ready the socket to send data'''
         data.outboxStr += message
@@ -77,7 +77,7 @@ class Server():
 
         raw = json.dumps(msg).encode("utf-8")
         return struct.pack("!H", len(raw)) + raw
-    
+
     def unpack_message(self, msg:bytes) -> pg.event.Event | None:
         '''turns a byte stream into an event'''
         try:
@@ -94,13 +94,15 @@ class Server():
                 return pg.event.Event(eventType, eventMessage)
             case UserEvents.CARD_PHASE_END | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD:
                 return pg.event.Event(eventType, eventMessage)
+            case UserEvents.CARD_MOVE:
+                return pg.event.Event(eventType, eventMessage)
             case UserEvents.PING:
                 return pg.event.Event(eventType, eventMessage)
             case _:
                 print('ERROR : Bad message contents, no type ({})'.format(msg))
                 return
 
-        return 
+        return
 
     def set_lan_ip(self) -> None:
         '''puts the machine's address for internet connections in self.host . localhost if error'''
@@ -110,7 +112,7 @@ class Server():
         #create an IPv4 UDP socket
         try:
             s.connect(("8.8.8.8", 80))
-            #find route to google.com. UDP only does routing on connect, contrary to TCP 
+            #find route to google.com. UDP only does routing on connect, contrary to TCP
             ip = s.getsockname()[0]
             #use the socket address used to get there, it will be the interface for internet
         except OSError:
@@ -172,7 +174,7 @@ class Server():
             #if the selecor was unregistered somewhere else beforehand
             print('ERROR : socket already closed\n>>{}'.format(e))
         return None
-    
+
     def close_network(self) -> None:
         '''shuts down the whole network'''
         for key in list(self.selec.get_map().values()):
@@ -182,7 +184,7 @@ class Server():
         self.selec.close()
         #then close the selector
         return
-    
+
     def notify_searcher(self, key:selectors.SelectorKey, mask:int) -> None:
         '''informs the searching client of the server's details'''
         sock = key.fileobj
@@ -207,13 +209,13 @@ class Server():
         info['seed'] = self.seed
         info['sizeGrid'] = self.sizeGrid
         messageToSend = pg.event.Event(UserEvents.MAP_INFO, info)
-        
+
         sock.sendto(self.pack_message(messageToSend), addr)
-        
+
         print("SENDING ({}) : {}".format(addr, self.pack_message(messageToSend)))
 
         return
-    
+
     def manage_new_connection(self, key, mask) -> None:
         '''handles the new connection of a client'''
         sock = key.fileobj
@@ -223,7 +225,7 @@ class Server():
         except BlockingIOError:
             #unless of race conditions, improbable circumstances
             return
-        
+
         print("JOINING ({}) : player wants to join".format(addr))
 
         # Game already running → refuse connection
@@ -251,10 +253,10 @@ class Server():
         # Register the new client socket
         self.selec.register(conn, selectors.EVENT_READ, data=data)
         return
-    
+
     def parsePlayerInbox(self, sock:socket.socket, data:PlayerSocketManager) -> None:
         '''read what has been sent by the socket and try to understand it'''
-        
+
         while True:
             if len(data.inboxStr) < 2:
                 #if the inbox is not even long enough to extract a message length
@@ -291,13 +293,13 @@ class Server():
         '''handles new socket event from players'''
         sock:socket.socket = key.fileobj
         data:PlayerSocketManager = key.data
-        
+
         if mask & selectors.EVENT_READ:
             try:
                 recv_data = sock.recv(1024)  #read what has been sent
             except (ConnectionResetError, OSError):
                 recv_data = b''
-            
+
             if recv_data:   #if the data is to read
                 data.inboxStr += recv_data
                 print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
@@ -305,14 +307,14 @@ class Server():
 
             else:           #if the socket is closing
                 print("LEAVING ({}): Player left".format(data.addr))
-                
+
                 self.close_connection(sock)
                 self.players.remove(data)
 
                 self.state = Server.STATE_ENDING
 
                 return
-        
+
         if mask & selectors.EVENT_WRITE:
             if data.outboxStr:
                 print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
@@ -322,18 +324,18 @@ class Server():
                 except (BlockingIOError, ConnectionResetError, OSError) as e:
                     print("ERROR ({}) : Couldn't send \n>>{}".format(data.addr, e))
                     return
-                
+
                 data.outboxStr = data.outboxStr[sent:]
-            
+
             else: #if there is nothing more to write
                 self.set_selector_events(sock, selectors.EVENT_READ, data)
                 #stop write events from firing
-        
-        return 
+
+        return
 
     def manage_socket_event(self, key:selectors.SelectorKey, mask:int) -> None:
         '''manage the socket event that was fired'''
-        
+
         if key.data == None:    #helps identify the listening socket
             #means a player wants to join
             self.manage_new_connection(key, mask)
@@ -373,6 +375,7 @@ class Server():
                 earliestEvent.dict['eventType'] = UserEvents.CARD_PHASE_END_GET
                 self.outbox.append(pg.event.Event(UserEvents.CARD_PHASE_END_GET, earliestEvent.dict))
             case UserEvents.CARD_MOVE:
+                print("CARD_MOVE: "+str(earliestEvent.dict))
                 earliestEvent.dict['eventType'] = UserEvents.CARD_MOVE_GET
                 self.outbox.append(pg.event.Event(UserEvents.CARD_MOVE_GET, earliestEvent.dict))
             case UserEvents.CARD_DRAW:
@@ -387,7 +390,7 @@ class Server():
             case _:
                 print('ERROR : INBOX WITH UNKNOWN EVENT {}'.format(earliestEvent))
         return
-    
+
     def broadcast_events(self) -> None:
         '''process the earliest event in the outbox'''
 
@@ -417,7 +420,7 @@ class Server():
         events = self.selec.select(timeout=0.1)
         for key, mask in events:
             self.manage_socket_event(key, mask)
-        
+
         if self.state == Server.STATE_LOBBY:
             if time.time() - self.timeSinceInit > 20:
                 self.state = Server.STATE_GAME
@@ -431,7 +434,7 @@ class Server():
 
         if self.state == Server.STATE_ENDING:
             raise RuntimeError('A player disconnected, or communication is erroneous')
-        
+
         if len(self.outbox) != 0:
             self.broadcast_events()
 
