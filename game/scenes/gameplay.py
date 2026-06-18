@@ -42,7 +42,7 @@ class GameScene(Scene):
         self.context['tileWidth'] = 10
         self.context['boardRenderSurface'] = None
 
-        sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 158), 'ABSOLUTE', self, self.context)
+        sideBar = GroupNode((8, 8), 'ABSOLUTE_TOP_RIGHT', (32, 190), 'ABSOLUTE', self, self.context)
 
         parameters = ButtonNode(16, (0, 0), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         parameters.mouseUpFunc = self.open_settings
@@ -52,6 +52,9 @@ class GameScene(Scene):
         self.mapReset = ButtonNode(18, (0, 126), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
         #create a sidebar which contains navigation buttons
         #functions tied later due to ordering
+
+        self.endBoardPhase = ButtonNode(26, (0, 158), 'ABSOLUTE_TOP_LEFT', sideBar, self.context)
+        self.endBoardPhase.mouseUpFunc = self.ready_phase_board
 
         fpscounter = FPSNode('title', 40, 'red', 'black', (0, 0), 'ABSOLUTE_TOP_LEFT', self, self.context)
         #basic fps counter
@@ -67,18 +70,23 @@ class GameScene(Scene):
 
         self.playerLocalHandZone = BoxNode('black', 'red', (0, 0), 'ABSOLUTE_BOTTOM_CENTER', (100, 33), 'RELATIVE', self, self.context)
 
-        self.cardButtonsZone = GroupNode((77, 10), 'RELATIVE', (32, 96), 'ABSOLUTE', self.playerLocalHandZone, self.context)
+        self.cardButtonsZone = GroupNode((77, 10), 'RELATIVE', (32, 128), 'ABSOLUTE', self.playerLocalHandZone, self.context)
+        
         self.discardButton = ButtonNode(24, (0, 0), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
         self.discardButton.mouseUpFunc = self.discard_cards
         
-        self.endPhaseButton = ButtonNode(26, (0, 48), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
-        self.endPhaseButton.mouseUpFunc = self.ready_phase
+        self.endCardPhaseButton = ButtonNode(26, (0, 32), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.endCardPhaseButton.mouseUpFunc = self.ready_phase_card
+
+        self.consumeButton = ButtonNode(28, (0, 64), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.consumeButton.mouseUpFunc = self.consume
+
+        self.summonButton = ButtonNode(30, (0, 96), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.summonButton.mouseUpFunc = self.summon
 
         self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
         self.deck = DeckNode((3, 3), 'RELATIVE_TOP_RIGHT', self.playerLocalHandZone, self.context)
-
-        # TODO: no ready button yet? how are we going to implement that
 
     def refresh(self, screen:Screen) -> None:
         '''update mouse position, start up board and dealer properly, now that we have values'''
@@ -109,9 +117,21 @@ class GameScene(Scene):
         '''button event to start discarding cards'''
         return pg.event.Event(UserEvents.CARD_DISCARD_REQUEST)
 
-    def ready_phase(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
-        '''button event, but for ready round'''
+    def ready_phase_card(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button event to end card phase'''
         return pg.event.Event(UserEvents.CARD_PHASE_END_LOCAL)
+    
+    def ready_phase_board(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''button event to end board phase'''
+        return pg.event.Event(UserEvents.BOARD_PHASE_END_LOCAL)
+
+    def consume(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''callback function fired from button'''
+        return pg.event.Event(UserEvents.CARD_CONSUME_REQUEST)
+
+    def summon(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        '''callback function fired from button'''
+        return pg.event.Event(UserEvents.BOARD_SUMMON_REQUEST)
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''

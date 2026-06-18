@@ -163,7 +163,6 @@ class Dealer():
     def handle_phase_end_response(self, action) -> None|pg.event.Event:
         '''if the phase end was valid, broadcast'''
         if action.dict['status'] == True:
-            print('peinfzpeignezpin')
             return pg.event.Event(UserEvents.CARD_PHASE_END, action.dict)
         
         return None
@@ -199,6 +198,9 @@ class Dealer():
         info = {}
         info['status'] = False
         info['cards'] = []
+
+        if not (self.is_our_turn() and self.is_our_phase()):
+            return pg.event.Event(UserEvents.CARD_DISCARD_RESPONSE, info)
 
         cardIndex = 0
         while cardIndex < len(handToManipulate.cards):
@@ -237,7 +239,7 @@ class Dealer():
         info['card'] = action.card
         info['offset'] = action.dict.get('offset')
 
-        if action.dict.get('offset') == 0:
+        if action.dict.get('offset') == 0 or not (self.is_our_turn() and self.is_our_phase()):
             return pg.event.Event(UserEvents.CARD_MOVE_RESPONSE, info)
         #if the card was moved in place, don't do anything
 
@@ -266,7 +268,7 @@ class Dealer():
 
         cardHand = self.players[self.playerLocalIndex]
 
-        if len(cardHand.cards) >= cardHand.cardLimit and len(Deck.cards) > 0:
+        if len(cardHand.cards) >= cardHand.cardLimit or len(Deck.cards) == 0 or not(self.is_our_turn() and self.is_our_phase()):
             info['status'] = False
         else:
             info['status'] = True

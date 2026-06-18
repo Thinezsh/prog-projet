@@ -17,23 +17,16 @@ class UserEvents:
     SCENE_CARD_MOVE = pg.USEREVENT + 7          #CardNode -> Game -> HandNode (card:int, towards:str)
     #this action is called whenever the local player drags a card onto another card's slot. superficial
 
-    #custom map events
-    BOARD_PHASE_END = pg.USEREVENT + 8          #TODO : Game -> Logic(web) (player:int, eventType:int)
-    BOARD_PHASE_END_GET = pg.USEREVENT + 9      #TODO : Logic(web) -> Game (player:int, eventType:int)
-
     BOARD_CLICK_LOCAL = pg.USEREVENT + 10       #BoardNode -> Game -> Board (position:tuple, targetId:int)
     BOARD_CLICK_RESPONSE = pg.USEREVENT + 11    #Board -> Game -> BoardNode (targetId:None|int, status:str[none, select, move, unselect])
     BOARD_MOVE = pg.USEREVENT + 12              #Board -> Game -> Logic(web) (player:int, targetId:None|int, status:str[none, select, move, unselect])
     BOARD_MOVE_GET = pg.USEREVENT + 13          #Logic(web) -> Game -> Board (player:int, eventType:int, targetId:None|int, status:str[none, select, move, unselect], [position:tuple])
 
-    BOARD_SUMMON = pg.USEREVENT + 14            #TODO : UNFINISHED (player:int)
-    BOARD_SUMMON_GET = pg.USEREVENT + 15        #TODO : Logic(web) -> (player:int, eventType:int)
-
     #custom card events
-    CARD_PHASE_END_LOCAL = pg.USEREVENT + 39    #Button -> Dealer
-    CARD_PHASE_END_RESPONSE = pg.USEREVENT + 40 #Dealer -> Scene, Dealer (player:int, status:bool)
-    CARD_PHASE_END = pg.USEREVENT + 16          #TODO : UNFINISHED (player:int)
-    CARD_PHASE_END_GET = pg.USEREVENT + 17      #TODO : Logic(web) -> (player:int, eventType:int)
+    CARD_PHASE_END_LOCAL = pg.USEREVENT + 14    #Button -> Dealer
+    CARD_PHASE_END_RESPONSE = pg.USEREVENT + 15 #Dealer -> Scene, Dealer (player:int, status:bool)
+    CARD_PHASE_END = pg.USEREVENT + 16          #Game -> WEB (player:int)
+    CARD_PHASE_END_GET = pg.USEREVENT + 17      #WEB -> Game (player:int, eventType:int)
 
     CARD_MOVE_LOCAL = pg.USEREVENT + 18         #CardNode -> Game -> Dealer (card:int, offset:int)
     CARD_MOVE_RESPONSE = pg.USEREVENT + 19      #Dealer -> HandNode, Dealer (status:bool, card:int, offset:int)
@@ -61,3 +54,19 @@ class UserEvents:
     NETWORK_ERROR = pg.USEREVENT + 36           #WEB -> Game
     PLAYER_READY_LOCAL = pg.USEREVENT + 37      #Scene -> Game
     PLAYER_READY = pg.USEREVENT + 38            #Game -> WEB
+
+    CARD_CONSUME_REQUEST = pg.USEREVENT + 41    #TODO : Scene -> Hand
+    CARD_CONSUME_LOCAL = pg.USEREVENT + 42      #TODO : Hand -> Dealer
+    CARD_CONSUME_RESPONSE = pg.USEREVENT + 43   #TODO : Dealer -> Scene, Dealer
+    CARD_CONSUME = pg.USEREVENT + 44            #TODO : Game -> WEB
+
+    BOARD_SUMMON_REQUEST = pg.USEREVENT + 45    #TODO : Scene -> Hand
+    BOARD_SUMMON_LOCAL = pg.USEREVENT + 46      #TODO : Hand -> Board
+    BOARD_SUMMON_RESPONSE = pg.USEREVENT + 47   #TODO : Board -> Scene, Board
+    BOARD_SUMMON = pg.USEREVENT + 53            #TODO : Game -> WEB
+    BOARD_SUMMON_GET = pg.USEREVENT + 48        #TODO : Logic(web) -> Board
+
+    BOARD_PHASE_END_LOCAL = pg.USEREVENT + 49   #TODO : Scene -> Board
+    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#TODO : Board -> Scene, Board
+    BOARD_PHASE_END = pg.USEREVENT + 51         #TODO : Game -> WEB
+    BOARD_PHASE_END_GET = pg.USEREVENT + 52      #TODO : Logic(web) -> Game
