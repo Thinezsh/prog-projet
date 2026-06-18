@@ -23,6 +23,7 @@ class HandNode(BoxNode):
     def __init__(self, position:tuple, positionMode:int, size:tuple, sizeMode:int, parent:Scene|Node, context:dict):
         super().__init__('black', 'blue', position, positionMode, size, sizeMode, parent, context)
         self.hand:Hand = None
+        self.invert_children = True
         self.cardSpacing = 0
         self.pairstext = TextNode(
             "a\nb\nc\nd\be",
@@ -260,8 +261,6 @@ class HandNode(BoxNode):
         return result
 
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
-        children = super().draw(display,context)
-        children_length = len(children)
-        for c in range(children_length):
-            children[c].draw(display, context)
-        return []
+        children = super().draw(display,context).copy()
+        children.reverse()
+        return children

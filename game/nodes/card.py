@@ -2,6 +2,9 @@ from __future__ import annotations
 import pygame as pg
 import random
 
+from game.nodes import button
+from game.nodes.textbutton import TextButtonNode
+
 from ..core import resources
 from ..core.node import Node
 from ..core.cards import Card, SoldierCard, ModifierCard
@@ -100,7 +103,7 @@ class CardNode(Node):
         if self.border_color.a != 0:
             display.blit(self.border_texture, self.rect)
         self.rect.top = self.rect.top + y_offset
-        #pg.draw.rect(display, "#00FF88", self.rect, width=2)
+        # pg.draw.rect(display, "#00FF88", self.rect, width=2)
 
         return self.children
 
@@ -157,6 +160,8 @@ class CardNode(Node):
                 self.moveActionOffset += 1
             #switch will be needed for when we release the mouse
             #the total true movement is given to a CARD_MOVE_LOCAL event, which dealer will handle
+
+            self.reset_layout(context)
 
             return pg.event.Event(UserEvents.SCENE_CARD_MOVE, info)
 
@@ -227,3 +232,34 @@ class ModifierCardNode(CardNode):
         CardNode.load_faces()
         self.surface = CardNode.carte_back.copy()
         super().__init__(card, parent, context)
+        self.button = TextButtonNode(
+            "UPGRADE", "console", 16,
+            pg.Color("red"), pg.Color("black"), (0,0),
+            "RELATIVE_TOP_RIGHT", self, context
+        )
+        self.button.mouseUpFunc = self.use_card
+
+    def draw(self, display, context) -> list[Node]:
+        children = super().draw(display, context).copy()
+        if self.state != CardNode.STATE_SELECTED:
+            children.remove(self.button)
+        return children
+
+    def run(self, context: dict) -> list[Node]:
+        return super().run(context)
+        self.button.reset_layout()
+
+    def use_card(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        selected = [cardNode for cardNode in self.parent.children if cardNode.state == CardNode.STATE_SELECTED]
+        selected.remove(self)
+        if len(selected) != 1 or not issubclass(selected[0].__class__, SoldierCardNode):
+            return None
+
+        card:SoldierCardNode = selected[0]
+        print(f"Modify card: {card}")
+
+        self.card.apply_modifier(card.card)
+        card.setup_surface(card.card)
+        return pg.event.Event(UserEvents.CARD_DESTROY_LOCAL, {
+            "": card
+        })

@@ -26,7 +26,7 @@ class Node:
         self.children:list[Node] = []
         self.surface = surface
         self.rect = self.surface.get_rect()
-        
+
         self.position = position
         self.positionMode = positionMode
         self.reset_layout(context)
@@ -37,6 +37,8 @@ class Node:
 
         self.styleOnHover = 0
         #more attributes can be added to Scenes and Nodes for style and interactivity
+
+        self.invert_children = False
 
     def reset_layout(self, context:dict) -> list[Node]:
         '''template method to reposition the element on the screen'''
@@ -56,7 +58,7 @@ class Node:
                 self.rect.centerx = self.parent.rect.centerx + self.position[0]
                 self.rect.bottom = self.parent.rect.bottom - self.position[1]
             #absolute positionning methods only work with pixels
-        
+
             case 'RELATIVE':
                 self.rect.topleft = (self.parent.rect.left + int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
             case 'RELATIVE_CENTERED':
@@ -64,23 +66,23 @@ class Node:
             case 'RELATIVE_TOP_RIGHT':
                 self.rect.topright = (self.parent.rect.right - int((self.position[0]/100) * self.parent.rect.width), self.parent.rect.top + int((self.position[1]/100) * self.parent.rect.height))
             #relative positionning methods can work with a percentage of the parent's dimensions and their position
-        
+
         return self.children
-    
+
     def reset_layout_local(self, context:dict) -> None:
         '''template method to reposition elements local to the node, below them'''
         stack = self.children[:]
         while len(stack):
             node = stack.pop()
             stack += node.reset_layout(context)
-        
+
         return
 
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         '''template method to draw the element on the screen'''
         display.blit(self.surface, self.rect)
-        #pg.draw.rect(display, "#00FF88", self.rect, width=2)
-        
+        # pg.draw.rect(display, "#00FF88", self.rect, width=2)
+
         return self.children
 
     def run(self, context:dict) -> list[Node]:
