@@ -24,5 +24,5 @@ class PlayerCharacter(Character):
 
     def __init__(self, position:tuple, index:int, team_id:int):
         super().__init__(position, -team_id)
-        self.card = SoldierCard(-team_id, SoldierCard.WEAPON_MAIN, index, team_id)
+        self.card = SoldierCard(-team_id-1, SoldierCard.WEAPON_MAIN, index, team_id)
         self.data = self.card.data

@@ -54,7 +54,6 @@ class Server():
         self.inbox:list[pg.event.Event] = []
         self.outbox:list[pg.event.Event] = []
 
-        self.timeSinceInit = time.time()
         self.state = Server.STATE_LOBBY
 
         self.set_lan_ip()

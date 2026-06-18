@@ -35,8 +35,8 @@ class UserEvents:
 
     CARD_MOVE_LOCAL = pg.USEREVENT + 18         #CardNode -> Game -> Dealer (card:int, offset:int)
     CARD_MOVE_RESPONSE = pg.USEREVENT + 19      #Dealer -> HandNode, Dealer (status:bool, card:int, offset:int)
-    CARD_MOVE = pg.USEREVENT + 20               #TODO : Dealer -> Logic(web) (player:int, card:int, offset:int) #needs the card that was moved
-    CARD_MOVE_GET = pg.USEREVENT + 21           #TODO : Logic(web) -> (player:int, eventType:int)
+    CARD_MOVE = pg.USEREVENT + 20               #Dealer -> Logic(web) (status, player:int, card:int, offset:int)
+    CARD_MOVE_GET = pg.USEREVENT + 21           #Logic(web) -> (status, player:int, card:int, offset:int)
 
     CARD_DRAW_LOCAL = pg.USEREVENT + 22         #CardNode -> Game -> Dealer ()
     CARD_DRAW_RESPONSE = pg.USEREVENT + 23      #Dealer -> Game -> HandNode, Dealer (status:bool)

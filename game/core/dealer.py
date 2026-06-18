@@ -138,9 +138,27 @@ class Dealer():
                 result = self.handle_discard_response(action)
             case UserEvents.CARD_MOVE_RESPONSE:
                 result = self.handle_move_response(action)
+            case UserEvents.CARD_MOVE_GET:
+                result = self.handle_move_get(action)
             case _:
                 pass
         return result
+
+    def handle_move_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        '''handle card moving from other players'''
+        #(status, player:int, card:int, offset:int)
+        def move(hand:Hand, index1:int, index2:int) -> None:
+            pluckedCard = hand.cards.pop(index1)
+            hand.cards.insert(index2, pluckedCard)
+            return None
+
+        handToMove = next((player for player in self.players if player.team_id == action.dict['player']), None)
+        
+        cardIndex = [card.id for card in handToMove.cards].index(action.dict['card'])
+
+        move(handToMove, cardIndex, cardIndex + action.dict.get('offset'))
+
+        return
 
     def can_be_discardable(self, card:Card, hand:Hand) -> bool:
         '''custom check to find if a card can be discarded'''

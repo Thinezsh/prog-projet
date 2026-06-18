@@ -262,6 +262,6 @@ class HandNode(BoxNode):
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         children = super().draw(display,context)
         children_length = len(children)
-        for c in range(children_length):
+        for c in range(children_length-1, -1, -1):
             children[c].draw(display, context)
         return []
