@@ -35,7 +35,7 @@ class HandNode(BoxNode):
         )
 
     def set_hand(self, hand:Hand, context:dict) -> None:
-        '''takes hand and creates cards'''
+        '''takes hand and creates cardNodes'''
 
         self.hand = hand
 

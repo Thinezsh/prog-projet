@@ -23,6 +23,6 @@ class PlayerCharacter(Character):
     '''represents a player on the board'''
 
     def __init__(self, position:tuple, index:int, team_id:int):
-        super().__init__(position, -team_id)
-        self.card = SoldierCard(-team_id-1, SoldierCard.WEAPON_MAIN, index, team_id)
+        super().__init__(position, index)
+        self.card = SoldierCard(index, SoldierCard.WEAPON_MAIN, team_id, team_id)
         self.data = self.card.data

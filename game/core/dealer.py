@@ -140,9 +140,33 @@ class Dealer():
                 result = self.handle_move_response(action)
             case UserEvents.CARD_MOVE_GET:
                 result = self.handle_move_get(action)
+            case UserEvents.CARD_PHASE_END_LOCAL:
+                result = self.handle_phase_end_local(action)
+            case UserEvents.CARD_PHASE_END_RESPONSE:
+                result = self.handle_phase_end_response(action)
             case _:
                 pass
         return result
+    
+    def handle_phase_end_local(self, action) -> None|pg.event.Event:
+        '''handle player wanting to end phase'''
+        info = {}
+        info['player'] = self.playerLocalIndex
+
+        if self.is_our_turn() and self.is_our_phase():
+            info['status'] = True
+        else:
+            info['status'] = False
+        
+        return pg.event.Event(UserEvents.CARD_PHASE_END_RESPONSE, info)
+
+    def handle_phase_end_response(self, action) -> None|pg.event.Event:
+        '''if the phase end was valid, broadcast'''
+        if action.dict['status'] == True:
+            print('peinfzpeignezpin')
+            return pg.event.Event(UserEvents.CARD_PHASE_END, action.dict)
+        
+        return None
 
     def handle_move_get(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle card moving from other players'''
@@ -198,10 +222,6 @@ class Dealer():
         info['player'] = self.playerLocalIndex
         info['cards'] = action.dict.get('cards')
         return pg.event.Event(UserEvents.CARD_DISCARD, info)
-
-    def is_our_turn(self) -> bool:
-        '''tells if it is our turn'''
-        return self.gameObject.is_our_turn()
 
     def handle_move_local(self, action:pg.event.Event) -> None|pg.event.Event:
         '''the card needs to insert itself somewhere else. for the local player'''

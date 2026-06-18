@@ -128,13 +128,23 @@ class Game:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
-            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL:
                 answer = self.dealer.handle(action)
 
             #event that needs to be handled by both dealer and scene
             case UserEvents.CARD_MOVE_RESPONSE | UserEvents.CARD_DRAW_RESPONSE | UserEvents.CARD_DISCARD_RESPONSE:
                 answer = self.dealer.handle(action)
                 self.scene.handle(action)
+
+            case UserEvents.CARD_PHASE_END_RESPONSE:
+                if action.dict['status'] == True:
+                    self.turn += 1
+                answer = self.dealer.handle(action)
+                self.scene.handle(action)
+            
+            case UserEvents.CARD_PHASE_END_GET | UserEvents.BOARD_PHASE_END_GET:
+                self.turn += 1
+                answer = None
 
             #event that needs to be handled by both board and scene
             case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET:

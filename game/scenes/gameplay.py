@@ -70,8 +70,9 @@ class GameScene(Scene):
         self.cardButtonsZone = GroupNode((77, 10), 'RELATIVE', (32, 96), 'ABSOLUTE', self.playerLocalHandZone, self.context)
         self.discardButton = ButtonNode(24, (0, 0), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
         self.discardButton.mouseUpFunc = self.discard_cards
-        self.discardButton = ButtonNode(24, (0, 48), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
-        self.discardButton.mouseUpFunc = self.ready_phase
+        
+        self.endPhaseButton = ButtonNode(26, (0, 48), 'ABSOLUTE_TOP_LEFT', self.cardButtonsZone, self.context)
+        self.endPhaseButton.mouseUpFunc = self.ready_phase
 
         self.playerLocalHand = HandNode((15, 15), 'ABSOLUTE_BOTTOM_LEFT', (75, 90), 'RELATIVE', self.playerLocalHandZone, self.context)
 
@@ -110,10 +111,7 @@ class GameScene(Scene):
 
     def ready_phase(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         '''button event, but for ready round'''
-        print("I'm ready!")
-        return pg.event.Event(UserEvents.CARD_PHASE_END, {
-            "player": self.game.playerLocalIndex
-        })
+        return pg.event.Event(UserEvents.CARD_PHASE_END_LOCAL)
 
     def handle(self, action:pg.event.Event) -> None|pg.event.Event:
         '''Handles actions and gives back an answer'''
@@ -131,7 +129,5 @@ class GameScene(Scene):
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:
                 answer = self.handle_mouse(action)
-            case _:
-                pass
         self.pointer.handle(action, self.context)
         return answer

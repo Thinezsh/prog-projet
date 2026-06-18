@@ -132,7 +132,7 @@ class Board():
                 #and the player clicked on an empty, accessible tile, move the character
                 entityToMove = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)
 
-                if entityToMove.actionnable == False:
+                if entityToMove.actionnable == False or not (self.is_our_turn() and self.is_our_phase()):
                     info['targetId'] = action.dict['targetId']
                     info['status'] = 'none'
                 #unless the character has already moved
@@ -316,7 +316,7 @@ class Board():
 
         positionner = iter(position_iterator(len(players)))
         for i, player in enumerate(players):
-            character = PlayerCharacter(next(positionner), i % 4, player.team_id)
+            character = PlayerCharacter(next(positionner), -i-1, player.team_id)
             self.entities.append(character)
             player.character = character
             #we create a character for each player and tie them to that character

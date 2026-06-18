@@ -30,6 +30,8 @@ class UserEvents:
     BOARD_SUMMON_GET = pg.USEREVENT + 15        #TODO : Logic(web) -> (player:int, eventType:int)
 
     #custom card events
+    CARD_PHASE_END_LOCAL = pg.USEREVENT + 39    #Button -> Dealer
+    CARD_PHASE_END_RESPONSE = pg.USEREVENT + 40 #Dealer -> Scene, Dealer (player:int, status:bool)
     CARD_PHASE_END = pg.USEREVENT + 16          #TODO : UNFINISHED (player:int)
     CARD_PHASE_END_GET = pg.USEREVENT + 17      #TODO : Logic(web) -> (player:int, eventType:int)
 
