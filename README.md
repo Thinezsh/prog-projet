@@ -15,3 +15,7 @@ Il à été conçu par :
 
 `slideswipe`
 `python -m game.core.server`
+
+## ancienne modélisation du jeu
+
+`https://drive.google.com/drive/folders/1xkLrCY5cenieRcjQo4k3GEO_2xnPvomZ`
