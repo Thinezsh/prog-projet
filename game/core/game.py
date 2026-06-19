@@ -124,11 +124,11 @@ class Game:
                 self.scene.reset_layout(self.screen)
 
             #events handled by the board
-            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.BOARD_PHASE_END_LOCAL:
+            case UserEvents.BOARD_CLICK_LOCAL | UserEvents.BOARD_PHASE_END_LOCAL | UserEvents.BOARD_SUMMON_FETCH:
                 answer = self.board.handle(action)
 
             #events handled by the Dealer
-            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_CONSUME_LOCAL | UserEvents.CARD_CONSUME_GET:
+            case UserEvents.CARD_DRAW_LOCAL | UserEvents.CARD_DISCARD_LOCAL | UserEvents.CARD_MOVE_LOCAL | UserEvents.CARD_MOVE_GET | UserEvents.CARD_PHASE_END_LOCAL | UserEvents.CARD_DISCARD_GET | UserEvents.CARD_DRAW_GET | UserEvents.CARD_CONSUME_LOCAL | UserEvents.CARD_CONSUME_GET | UserEvents.BOARD_SUMMON_LOCAL | UserEvents.BOARD_SUMMON_GET:
                 answer = self.dealer.handle(action)
 
             #event that needs to be handled by both dealer and scene
@@ -154,16 +154,16 @@ class Game:
                 answer = None
 
             #event that needs to be handled by both board and scene
-            case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET:
+            case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET | UserEvents.BOARD_SUMMON_GET_FETCH | UserEvents.BOARD_SUMMON_RESPONSE:
                 answer = self.board.handle(action)
                 self.scene.handle(action)
 
-            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_CONSUME_REQUEST:
+            case UserEvents.SCENE_CARD_MOVE | UserEvents.CARD_DISCARD_REQUEST | UserEvents.CARD_CONSUME_REQUEST | UserEvents.BOARD_SUMMON_REQUEST:
                 answer = self.sceneList[Scene.GAMEPLAY].handle(action)
             #gameplay events. Could have been in scene if the user couldn't open settings during gameplay
 
             #events to transmit to the other players
-            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END | UserEvents.BOARD_PHASE_END | UserEvents.CARD_CONSUME:
+            case UserEvents.CARD_MOVE | UserEvents.CARD_DRAW | UserEvents.CARD_DISCARD | UserEvents.BOARD_MOVE | UserEvents.CARD_PHASE_END | UserEvents.BOARD_PHASE_END | UserEvents.CARD_CONSUME | UserEvents.BOARD_SUMMON:
                 self.logic.client.outbox.append(action)
 
             case UserEvents.NETWORK_ERROR:

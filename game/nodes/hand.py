@@ -71,13 +71,23 @@ class HandNode(BoxNode):
             case UserEvents.CARD_CONSUME_REQUEST:
                 answer = self.handle_consume_request(action, context)
             case UserEvents.CARD_DISCARD_RESPONSE:
-                self.handle_discard_response(action, context)
+                answer = self.handle_discard_response(action, context)
             case UserEvents.CARD_CONSUME_RESPONSE:
-                self.handle_consume_response(action, context)
+                answer = self.handle_consume_response(action, context)
+            case UserEvents.BOARD_SUMMON_REQUEST:
+                answer = self.handle_summon_request(action, context)
             case _:
                 pass
         return answer
     
+    def handle_summon_request(self, action:pg.event.Event, context:dict) -> None:
+        '''give all the cards we wish to summon'''
+        summoned_cards:list[int] = [cardNode.card.id for cardNode in self.children if cardNode.state == CardNode.STATE_SELECTED]
+        info = {}
+        info['cards'] = summoned_cards
+
+        return pg.event.Event(UserEvents.BOARD_SUMMON_LOCAL, info)
+
     def handle_consume_response(self, action:pg.event.Event, context:dict) -> None:
         if action.dict['status'] == False:
             return

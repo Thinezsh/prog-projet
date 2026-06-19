@@ -154,10 +154,40 @@ class Dealer():
                 result = self.handle_consume_response(action)
             case UserEvents.CARD_CONSUME_GET:
                 result = self.handle_consume_get(action)
+            case UserEvents.BOARD_SUMMON_LOCAL:
+                result = self.handle_summon_local(action)
+            case UserEvents.BOARD_SUMMON_GET:
+                result = self.handle_summon_get(action)
             case _:
                 pass
         return result
     
+    def handle_summon_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        handToUse = self.players[action.dict['player']]
+        action.dict['card'] = next((card for card in handToUse.cards if card.id == action.dict['card']))
+
+        return pg.event.Event(UserEvents.BOARD_SUMMON_GET_FETCH, action.dict)
+    
+    def handle_summon_local(self, action:pg.event.Event) -> None|pg.event.Event:
+        
+        cardsToSummon = action.dict['cards']
+
+        if len(cardsToSummon) != 1:
+            return None
+
+        handInQuestion = self.find_card_hand(cardsToSummon[0])
+
+        info = {}
+        info['card'] = next((cardObj for cardObj in handInQuestion.cards if cardObj.id in cardsToSummon), None)
+
+        if info['card'] == None:
+            return None
+        
+        if isinstance(info['card'], ModifierCard):
+            return None
+
+        return pg.event.Event(UserEvents.BOARD_SUMMON_FETCH, info)
+
     def handle_consume_get(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle other people consuming cards'''
         #(status:bool, player, eventType, modCard:int, solCard:int)
@@ -248,7 +278,9 @@ class Dealer():
         '''handles other players' draw'''
         handInQuestion = self.players[action.dict['player']]
         
-        handInQuestion.cards.append(Deck.cards.pop())
+        card = Deck.cards.pop()
+        card.team_id = handInQuestion.team_id
+        handInQuestion.cards.append(card)
         
         return None
     
@@ -377,7 +409,9 @@ class Dealer():
         else:
             info['status'] = True
             print([card.id for card in cardHand.cards])
-            cardHand.cards.append(Deck.cards.pop())
+            card = Deck.cards.pop()
+            card.team_id = cardHand.team_id
+            cardHand.cards.append(card)
             print([card.id for card in cardHand.cards])
 
         return pg.event.Event(UserEvents.CARD_DRAW_RESPONSE, info)

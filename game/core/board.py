@@ -6,7 +6,7 @@ from typing import Callable
 
 from .noise import Noise
 from .player import Player
-from .character import PlayerCharacter, Character
+from .character import PlayerCharacter, Character, SoldierCharacter
 from .user_events import UserEvents
 
 from typing import TYPE_CHECKING
@@ -77,10 +77,52 @@ class Board():
                 answer = self.handle_phase_end_local(action)
             case UserEvents.BOARD_PHASE_END_RESPONSE:
                 answer = self.handle_phase_end_response(action)
+            case UserEvents.BOARD_SUMMON_FETCH:
+                answer = self.handle_summon_fetch(action)
+            case UserEvents.BOARD_SUMMON_RESPONSE:
+                answer = self.handle_summon_response(action)
+            case UserEvents.BOARD_SUMMON_GET_FETCH:
+                answer = self.handle_summon_get_fetch(action)
             case _:
                 pass
         return answer
     
+    def handle_summon_get_fetch(self, action:pg.event.Event) -> None|pg.event.Event:
+        chara = SoldierCharacter(action.dict['position'], action.dict['card'])
+        self.entities.append(chara)
+        return
+    
+    def handle_summon_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        ''''''
+        action.dict['player'] = self.playerLocalIndex
+        return pg.event.Event(UserEvents.BOARD_SUMMON, action.dict)
+
+    def handle_summon_fetch(self, action:pg.event.Event) -> None|pg.event.Event:
+
+        cardToSummon = action.dict['card']
+
+        if not (self.is_our_turn() and self.is_our_phase()):
+            return None
+
+        if cardToSummon.id in [entity.id for entity in self.entities]:
+            return None
+        
+        cardsTeam = cardToSummon.team_id
+
+        playerCharac = next((entity for entity in self.entities if entity.id == -cardsTeam-1))
+        
+        if playerCharac.position[1] == 0:
+            return None
+        
+        character = SoldierCharacter((playerCharac.position[0], playerCharac.position[1]-1) , cardToSummon)
+        self.entities.append(character)
+        character.actionnable = False
+
+        info = {}
+        info['card'] = cardToSummon.id
+        info['position'] = (playerCharac.position[0], playerCharac.position[1]-1)
+        return pg.event.Event(UserEvents.BOARD_SUMMON_RESPONSE, info)
+
     def handle_phase_end_local(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle the local player ending board phase'''
         info = {}

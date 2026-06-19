@@ -29,6 +29,8 @@ class CharacterNode(Node):
         SoldierCard.WEAPON_MAIN: 10
     }
 
+    healthRect = pg.rect.Rect(0, 28, 32, 4)
+
     def __init__(self, character:Character, parent:dict, context:dict):
         if not CharacterNode.initialised:
             CharacterNode.atlas = pg.image.load(resources.image('atlasCHR.png')).convert()
@@ -57,6 +59,14 @@ class CharacterNode(Node):
     def draw(self, display:pg.Surface, context:dict) -> list[Node]:
         '''draws character on board directly instead of display'''
         context['boardRenderSurface'].blit(self.surface, self.position)
+        remainingHealth = self.card.data.health / 20
+
+        healthBar = CharacterNode.healthRect.copy()
+        healthBar.topleft = self.position
+        healthBar.width = int(remainingHealth * 32)
+
+        pg.draw.rect(context['boardRenderSurface'], 'red', healthBar)
+
         return self.children
 
     def contains(self, point:tuple):

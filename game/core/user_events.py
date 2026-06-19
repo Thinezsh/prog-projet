@@ -56,18 +56,21 @@ class UserEvents:
     PLAYER_READY = pg.USEREVENT + 36            #Game -> WEB
 
     CARD_CONSUME_REQUEST = pg.USEREVENT + 37    #Scene -> Hand
-    CARD_CONSUME_LOCAL = pg.USEREVENT + 38      #Hand -> Dealer (cards:list[Card])
+    CARD_CONSUME_LOCAL = pg.USEREVENT + 38      #Hand -> Dealer (cards:list[int])
     CARD_CONSUME_RESPONSE = pg.USEREVENT + 39   #Dealer -> Scene, Dealer (status:bool, modCard:int, solCard:int)
     CARD_CONSUME = pg.USEREVENT + 40            #Game -> WEB (status:bool, player, modCard:int, solCard:int)
     CARD_CONSUME_GET = pg.USEREVENT + 41        #Logic(web) -> Game (status:bool, player, eventType, modCard:int, solCard:int)
 
-    BOARD_SUMMON_REQUEST = pg.USEREVENT + 42    #TODO : Scene -> Hand
-    BOARD_SUMMON_LOCAL = pg.USEREVENT + 43      #TODO : Hand -> Board
-    BOARD_SUMMON_RESPONSE = pg.USEREVENT + 44   #TODO : Board -> Scene, Board
-    BOARD_SUMMON = pg.USEREVENT + 45            #TODO : Game -> WEB
-    BOARD_SUMMON_GET = pg.USEREVENT + 46        #TODO : Logic(web) -> Board
+    BOARD_SUMMON_REQUEST = pg.USEREVENT + 42    #Scene -> Hand 
+    BOARD_SUMMON_LOCAL = pg.USEREVENT + 43      #Hand -> Dealer (cards:list[int])
+    BOARD_SUMMON_FETCH = pg.USEREVENT + 44      #Dealer -> Board (card:Card)
+    BOARD_SUMMON_RESPONSE = pg.USEREVENT + 45   #Board -> Scene, Board (card:int, position:tuple)
+    BOARD_SUMMON = pg.USEREVENT + 46            #Game -> WEB (player:int, card:int, position:tuple)
+    BOARD_SUMMON_GET = pg.USEREVENT + 47        #Logic(web) -> Board (player:int, typeEvent:int, card:int, position:tuple)
+    BOARD_SUMMON_GET_FETCH = pg.USEREVENT + 48  #Dealer -> Board, Scene (player:int, typeEvent:int, card:Card, position:tuple)
 
-    BOARD_PHASE_END_LOCAL = pg.USEREVENT + 47   #Scene -> Board
-    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 48#Board -> Scene, Board (status)
-    BOARD_PHASE_END = pg.USEREVENT + 49         #Game -> WEB (status, player)
-    BOARD_PHASE_END_GET = pg.USEREVENT + 50     #Logic(web) -> Game (eventType, status, player)
+    BOARD_PHASE_END_LOCAL = pg.USEREVENT + 49   #Scene -> Board
+    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#Board -> Scene, Board (status)
+    BOARD_PHASE_END = pg.USEREVENT + 51         #Game -> WEB (status, player)
+    BOARD_PHASE_END_GET = pg.USEREVENT + 52     #Logic(web) -> Dealer (eventType, status, player)
+    
