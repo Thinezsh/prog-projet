@@ -4,7 +4,7 @@ import time
 import json
 import pygame as pg
 import struct
-from user_events import UserEvents
+from .user_events import UserEvents
 
 class BroadcastSocketManager():
     '''broadcast socket manager class'''

@@ -10,3 +10,8 @@ Il à été conçu par :
 ## requis
 
 `pip install -r requirements.txt`
+
+## démarrage
+
+`slideswipe`
+`python -m game.core.server`
