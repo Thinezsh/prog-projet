@@ -86,7 +86,8 @@ class Board():
                 answer = self.handle_summon_get_fetch(action)
             case UserEvents.BOARD_PHASE_END_GET:
                 print('OUCH', action.dict)
-                #answer = self.handle_phase_end_get(action)
+                answer = self.handle_phase_end_get(action)
+                print('ozeinf', answer)
             case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
                 deadUnits = action.dict['dead']
                 self.remove_dead(deadUnits)
@@ -98,8 +99,6 @@ class Board():
         self.do_end_turn_calculations(action.dict['player'])
         deadUnits = self.find_dead()
         action.dict['dead'] = [deadUnit.id for deadUnit in deadUnits]
-        print('onzgilzuebg', action.dict['dead'])
-        #print('onzgilzuebg', action.dict)
         return pg.event.Event(UserEvents.BOARD_PHASE_END_GET_RESPONSE, action.dict)
 
     def handle_summon_get_fetch(self, action:pg.event.Event) -> None|pg.event.Event:
@@ -192,7 +191,6 @@ class Board():
 
         for unit in self.entities:
             if unit.card.data.health < 1:
-                print(unit.id, unit.card.data.health)
                 dead.append(unit)
         
         return dead

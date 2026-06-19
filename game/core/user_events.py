@@ -73,5 +73,5 @@ class UserEvents:
     BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#Board -> Scene, Board (status, dead:list[int])
     BOARD_PHASE_END = pg.USEREVENT + 51         #Game -> WEB (status, player)
     BOARD_PHASE_END_GET = pg.USEREVENT + 52     #Logic(web) -> Board (eventType, status, player)
-    BOARD_PHASE_END_GET_RESPONSE = pg.USEREVENT + 52#Board -> Dealer, Card, BoardNode (eventType, status, player)
+    BOARD_PHASE_END_GET_RESPONSE = pg.USEREVENT + 53#Board -> Dealer, Card, BoardNode (eventType, status, player)
     

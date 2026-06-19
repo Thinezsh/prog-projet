@@ -154,11 +154,12 @@ class Game:
                 answer = self.board.handle(action)
                 self.turn += 1
             
-            #case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
-            #    self.board.handle(answer)
-            #    self.dealer.handle(answer)
-            #    self.sceneList[Scene.GAMEPLAY].handle(answer)
-            #    answer = None
+            case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                print('ozienfoezin')
+                self.board.handle(action)
+                self.dealer.handle(action)
+                self.sceneList[Scene.GAMEPLAY].handle(action)
+                answer = None
 
             case UserEvents.CARD_PHASE_END_GET:
                 self.turn += 1
