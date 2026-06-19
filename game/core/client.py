@@ -240,7 +240,7 @@ class Client:
         self.host = received.dict['host']
         self.state = Client.STATE_FOUND
 
-        print('INCOMING ({}) : NEW VALID UDP MESSAGE {}'.format(addr, received))
+        #print('INCOMING ({}) : NEW VALID UDP MESSAGE {}'.format(addr, received))
 
         return
 
@@ -292,7 +292,7 @@ class Client:
             
             if recv_data:   #if the data is to read
                 data.inboxStr += recv_data
-                print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
+                #print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
                 self.parsePlayerInbox(sock, data)
 
             else:           #if the socket is closing
@@ -326,7 +326,7 @@ class Client:
                     return
 
             if data.outboxStr and data.connected:
-                print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
+                #print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
 
                 try:
                     sent = sock.send(data.outboxStr)  # Should be ready to write

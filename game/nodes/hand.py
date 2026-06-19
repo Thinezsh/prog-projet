@@ -76,9 +76,28 @@ class HandNode(BoxNode):
                 answer = self.handle_consume_response(action, context)
             case UserEvents.BOARD_SUMMON_REQUEST:
                 answer = self.handle_summon_request(action, context)
+            case UserEvents.BOARD_PHASE_END_RESPONSE:
+                answer = self.handle_board_phase_end_response(action, context)
+            case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                answer = self.handle_board_phase_end_response(action, context)
             case _:
                 pass
         return answer
+    
+    def handle_board_phase_end_response(self, action:pg.event.Event, context:dict) -> None:
+        if action.dict['status'] == False:
+            return
+        
+        deadUnits = action.dict['dead']
+        idsOfHand = [cardNod.card.id for cardNod in self.children]
+
+        for dead in deadUnits:
+            if dead in idsOfHand:
+                deadIndex = idsOfHand.index(dead)
+                idsOfHand.pop(deadIndex)
+                self.children.pop(deadIndex)
+        
+        return
     
     def handle_summon_request(self, action:pg.event.Event, context:dict) -> None:
         '''give all the cards we wish to summon'''

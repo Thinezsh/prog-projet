@@ -8,6 +8,7 @@ from .noise import Noise
 from .player import Player
 from .character import PlayerCharacter, Character, SoldierCharacter
 from .user_events import UserEvents
+from .cards import SoldierCard
 
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
@@ -83,10 +84,24 @@ class Board():
                 answer = self.handle_summon_response(action)
             case UserEvents.BOARD_SUMMON_GET_FETCH:
                 answer = self.handle_summon_get_fetch(action)
+            case UserEvents.BOARD_PHASE_END_GET:
+                print('OUCH', action.dict)
+                #answer = self.handle_phase_end_get(action)
+            case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                deadUnits = action.dict['dead']
+                self.remove_dead(deadUnits)
             case _:
                 pass
         return answer
     
+    def handle_phase_end_get(self, action:pg.event.Event) -> None|pg.event.Event:
+        self.do_end_turn_calculations(action.dict['player'])
+        deadUnits = self.find_dead()
+        action.dict['dead'] = [deadUnit.id for deadUnit in deadUnits]
+        print('onzgilzuebg', action.dict['dead'])
+        #print('onzgilzuebg', action.dict)
+        return pg.event.Event(UserEvents.BOARD_PHASE_END_GET_RESPONSE, action.dict)
+
     def handle_summon_get_fetch(self, action:pg.event.Event) -> None|pg.event.Event:
         chara = SoldierCharacter(action.dict['position'], action.dict['card'])
         self.entities.append(chara)
@@ -129,21 +144,75 @@ class Board():
         
         if self.is_our_turn() and self.is_our_phase():
             info['status'] = True
+            self.do_end_turn_calculations(self.playerLocalIndex)
+            deadUnits = self.find_dead()
+            info['dead'] = [deadUnit.id for deadUnit in deadUnits]
         else:
             info['status'] = False
 
         return pg.event.Event(UserEvents.BOARD_PHASE_END_RESPONSE, info)
 
+    def get_adjacent_units(self, position:tuple) -> tuple[Character]:
+        adjacent_squares = (
+            (position[0], position[1]-1),
+            (position[0]+1, position[1]),
+            (position[0], position[1]+1),
+            (position[0]-1, position[1])
+        )
+        adjacentUnits:list[Character] = []
+        for unit in self.entities:
+            if unit.position in adjacent_squares:
+                adjacentUnits.append(unit)
+        
+        return adjacentUnits
+
+    def do_end_turn_calculations(self, team:int):
+        allies = [charac for charac in self.entities if charac.card.team_id == team]
+        print(allies)
+        for ally in allies:
+            ally.actionnable = True
+            #after the player ended their turn, their units can move again, but it's not their turn anymore
+            adjacentUnits = self.get_adjacent_units(ally.position)
+        
+            match ally.card.data.weapon_type:
+                case SoldierCard.WEAPON_MEDIC:
+                    adjacentAllies = [adjacentUnit for adjacentUnit in adjacentUnits if adjacentUnit.card.team_id == team]
+                    for adjAlly in adjacentAllies:
+                        adjAlly.card.data.health += 4
+                case _:
+                    adjacentEnemies = [adjacentUnit for adjacentUnit in adjacentUnits if adjacentUnit.card.team_id != team]
+                    for adjEnemy in adjacentEnemies:
+                        adjEnemy.card.data.health -= ally.card.data.attack
+                        print('DAMAGE!', adjEnemy.card.data.health)
+        
+        return
+
+    def find_dead(self) -> list[Character]:
+        dead:list[Character] = []
+
+        for unit in self.entities:
+            if unit.card.data.health < 1:
+                print(unit.id, unit.card.data.health)
+                dead.append(unit)
+        
+        return dead
+
+    def remove_dead(self, deadUnits:list[int]) -> None:
+        indexUnit = 0
+        while indexUnit < len(self.entities):
+            unit = self.entities[indexUnit]
+            if unit.id in deadUnits:
+                self.entities.pop(indexUnit)
+            else:
+                indexUnit += 1
+
     def handle_phase_end_response(self, action:pg.event.Event) -> None|pg.event.Event:
         '''see if we need to broadcast the board turn end'''
         action.dict['player'] = self.playerLocalIndex
         if action.dict['status'] == True:
-            allies = [charac for charac in self.entities if charac.card.team_id == self.playerLocalIndex]
-            print(allies)
-            for ally in allies:
-                ally.actionnable = True
-            #after the player ended their turn, their units can move again, but it's not their turn anymore
-
+            deadUnits = action.dict['dead']
+            self.remove_dead(deadUnits)
+            
             return pg.event.Event(UserEvents.BOARD_PHASE_END, action.dict)
         else:
             return None
@@ -162,12 +231,12 @@ class Board():
     def handle_move_response(self, action:pg.event.Event) -> None|pg.event.Event:
         '''handle move events sent by other players'''
         
-        targetEntity:None|Character = next((entity for entity in self.entities if entity.id == action['targetId']), None)
+        targetEntity:None|Character = next((entity for entity in self.entities if entity.id == action.dict['targetId']), None)
 
-        if action['status'] != 'move' or targetEntity == None:
+        if action.dict['status'] != 'move' or targetEntity == None:
             return
         
-        targetEntity.position = action['position']
+        targetEntity.position = action.dict['position']
 
         return
 
@@ -362,7 +431,7 @@ class Board():
                 case 2:
                     corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )
                     yield (0, 0)
-                    yield corner
+                    yield (1, 0)
                 case 3:
                     corner = ( int(self.sizeGrid[0] - 1), int(self.sizeGrid[1] - 1) )   # 1    #
                     cornerPeak = (int(((3**0.5)/2)*corner[0]), corner[1]//2)            #    3 #

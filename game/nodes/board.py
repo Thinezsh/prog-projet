@@ -68,10 +68,30 @@ class BoardNode(Node):
                 answer = self.handle_summon_response(action, context)
             case UserEvents.BOARD_SUMMON_GET_FETCH:
                 answer = self.handle_summon_get_fetch(action, context)
+            case UserEvents.BOARD_PHASE_END_RESPONSE:
+                answer = self.handle_board_phase_end_response(action, context)
+            case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                answer = self.handle_board_phase_end_response(action, context)
             case _:
                 pass
         return answer
     
+    def handle_board_phase_end_response(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
+        if action.dict['status'] == False:
+            return
+        
+        deadUnits = action.dict['dead']
+        indexUnit = 0
+        while indexUnit < len(self.children):
+            unit = self.children[indexUnit]
+            if unit.card.id in deadUnits:
+                self.children.pop(indexUnit)
+            else:
+                indexUnit += 1
+
+        self.update_map_display(context)
+        return
+
     def handle_summon_get_fetch(self, action:pg.event.Event, context:dict) -> None|pg.event.Event:
         entity = next((entity for entity in self.boardLogic.entities if entity.id == action.dict['card'].id))
         charaNode = CharacterNode(entity, self, context)

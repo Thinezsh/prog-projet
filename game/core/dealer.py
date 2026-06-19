@@ -158,9 +158,32 @@ class Dealer():
                 result = self.handle_summon_local(action)
             case UserEvents.BOARD_SUMMON_GET:
                 result = self.handle_summon_get(action)
+            case UserEvents.BOARD_PHASE_END_RESPONSE:
+                result = self.handle_board_phase_end_response(action)
+            case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                result = self.handle_board_phase_end_response(action)
             case _:
                 pass
         return result
+    
+    def handle_board_phase_end_response(self, action:pg.event.Event) -> None|pg.event.Event:
+        if action.dict['status'] == False:
+            return
+        
+        deadUnits = action.dict['dead']
+
+        for deadUnit in deadUnits:
+            deadUnitHand = self.find_card_hand(deadUnit)
+            idsOfHand = [card.id for card in deadUnitHand.cards]
+
+            indexOfDead = idsOfHand.index(deadUnit)
+
+            deadCard = deadUnitHand.pop(indexOfDead)
+            idsOfHand.pop(indexOfDead)
+
+            Deck.insert(0, deadCard)
+
+        return 
     
     def handle_summon_get(self, action:pg.event.Event) -> None|pg.event.Event:
         handToUse = self.players[action.dict['player']]

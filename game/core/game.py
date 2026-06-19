@@ -146,10 +146,21 @@ class Game:
                 if action.dict['status'] == True:
                     self.turn += 1
                 answer = self.board.handle(action)
+                self.dealer.handle(action)
                 self.scene.handle(action)
             #events that need to be handled by both Game, Dealer/Game, and Scene
             
-            case UserEvents.CARD_PHASE_END_GET | UserEvents.BOARD_PHASE_END_GET:
+            case UserEvents.BOARD_PHASE_END_GET:
+                answer = self.board.handle(action)
+                self.turn += 1
+            
+            #case UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+            #    self.board.handle(answer)
+            #    self.dealer.handle(answer)
+            #    self.sceneList[Scene.GAMEPLAY].handle(answer)
+            #    answer = None
+
+            case UserEvents.CARD_PHASE_END_GET:
                 self.turn += 1
                 answer = None
 

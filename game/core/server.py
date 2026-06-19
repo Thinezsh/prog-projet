@@ -214,7 +214,7 @@ class Server():
 
         sock.sendto(self.pack_message(messageToSend), addr)
 
-        print("SENDING ({}) : {}".format(addr, self.pack_message(messageToSend)))
+        #print("SENDING ({}) : {}".format(addr, self.pack_message(messageToSend)))
 
         return
 
@@ -304,7 +304,7 @@ class Server():
 
             if recv_data:   #if the data is to read
                 data.inboxStr += recv_data
-                print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
+                #print('INCOMING ({}) : Receiving data {}'.format(data.addr, recv_data))
                 self.parsePlayerInbox(sock, data)
 
             else:           #if the socket is closing
@@ -319,7 +319,7 @@ class Server():
 
         if mask & selectors.EVENT_WRITE:
             if data.outboxStr:
-                print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
+                #print("SENDING ({}) : {}".format(data.addr, data.outboxStr))
 
                 try:
                     sent = sock.send(data.outboxStr)  # Should be ready to write

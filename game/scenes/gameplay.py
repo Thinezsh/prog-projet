@@ -145,6 +145,9 @@ class GameScene(Scene):
                 answer = self.playerLocalHand.handle(action, self.context)
             case UserEvents.BOARD_CLICK_RESPONSE | UserEvents.BOARD_MOVE_GET | UserEvents.BOARD_SUMMON_RESPONSE | UserEvents.BOARD_SUMMON_GET_FETCH:
                 answer = self.boardAvatar.handle(action, self.context)
+            case UserEvents.BOARD_PHASE_END_RESPONSE | UserEvents.BOARD_PHASE_END_GET_RESPONSE:
+                self.boardAvatar.handle(action, self.context)
+                self.playerLocalHand.handle(action, self.context)
             case UserEvents.DRAG_START | UserEvents.DRAGGING | UserEvents.DRAG_END:
                 answer = self.handle_drag(action)
             case pg.MOUSEBUTTONDOWN | pg.MOUSEBUTTONUP | pg.MOUSEMOTION:

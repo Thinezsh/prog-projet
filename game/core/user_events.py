@@ -70,7 +70,8 @@ class UserEvents:
     BOARD_SUMMON_GET_FETCH = pg.USEREVENT + 48  #Dealer -> Board, Scene (player:int, typeEvent:int, card:Card, position:tuple)
 
     BOARD_PHASE_END_LOCAL = pg.USEREVENT + 49   #Scene -> Board
-    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#Board -> Scene, Board (status)
+    BOARD_PHASE_END_RESPONSE = pg.USEREVENT + 50#Board -> Scene, Board (status, dead:list[int])
     BOARD_PHASE_END = pg.USEREVENT + 51         #Game -> WEB (status, player)
-    BOARD_PHASE_END_GET = pg.USEREVENT + 52     #Logic(web) -> Dealer (eventType, status, player)
+    BOARD_PHASE_END_GET = pg.USEREVENT + 52     #Logic(web) -> Board (eventType, status, player)
+    BOARD_PHASE_END_GET_RESPONSE = pg.USEREVENT + 52#Board -> Dealer, Card, BoardNode (eventType, status, player)
     
